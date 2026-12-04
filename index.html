@@ -4,62 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SVH Mediengenerator</title>
-<link rel="stylesheet" href="app.css?v=2026-12-04b">
+<link rel="stylesheet" href="app.css?v=2026-12-04d">
 </head>
 <body>
 
+<main class="wrap">
 <div class="top">
   <div class="brand">SV Hohentengen · Tischtennis &amp; Fußball</div>
   <h1>Mediengenerator</h1>
-  <p class="lede">Abteilung und Anlass wählen, Format wählen, Texte und Foto einsetzen, Bild speichern — fertig für Instagram, WhatsApp oder die Pinnwand. Am Layout kann nichts verrutschen.</p>
+  <p class="lede">In vier Schritten zum fertigen Bild für Instagram, WhatsApp oder die Pinnwand. Am Layout kann nichts verrutschen.</p>
+  <div class="dots" id="dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="dots-l" id="dots-l"></div>
 </div>
 
-<div class="step">
-  <div class="step-t">1 · Abteilung</div>
-  <div class="segs" id="depts"></div>
-</div>
+<!-- Geführter Ablauf: immer nur ein Schritt ist offen. Erledigte Schritte
+     schrumpfen zu einer Zeile (.step-sum) und lassen sich wieder öffnen,
+     spätere stehen gestrichelt als Ausblick da. Gesteuert von goStep() in app.js. -->
+<section class="step" id="st1" data-step="1">
+  <button type="button" class="step-sum" data-goto="1"><span class="sum-k">1 · Anlass</span><span class="sum-v"></span><span class="sum-e">ändern</span></button>
+  <div class="step-body">
+    <div class="step-q">Was willst du erstellen?</div>
+    <div class="step-n">Tippe auf den Anlass – es geht dann direkt weiter.</div>
+    <div class="segs depts" id="depts"></div>
+    <div class="segs" id="occs"></div>
+  </div>
+</section>
 
-<div class="step">
-  <div class="step-t">2 · Anlass</div>
-  <div class="segs" id="occs"></div>
-</div>
+<section class="step" id="st2" data-step="2">
+  <button type="button" class="step-sum" data-goto="2"><span class="sum-k">2 · Format &amp; Design</span><span class="sum-v"></span><span class="sum-e">ändern</span></button>
+  <div class="step-body">
+    <div class="step-q">Wo soll es hin?</div>
+    <div class="segs" id="fmts"></div>
+    <div class="step-q step-q2">Wie soll es aussehen?</div>
+    <div class="dirs" id="designs"></div>
+    <button type="button" class="primary step-next" data-goto="3">Weiter zu den Inhalten</button>
+  </div>
+</section>
 
-<div class="step">
-  <div class="step-t">3 · Format</div>
-  <div class="segs" id="fmts"></div>
-</div>
+<section class="step" id="st3" data-step="3">
+  <button type="button" class="step-sum" data-goto="3"><span class="sum-k">3 · Inhalte</span><span class="sum-v"></span><span class="sum-e">ändern</span></button>
+</section>
 
-<div class="step">
-  <div class="step-t">4 · Design</div>
-  <div class="dirs" id="designs"></div>
-</div>
-
+<!-- Schritt 3 (Felder) und 4 (Bild + Export) teilen sich den Editor: am
+     Computer steht die Vorschau beim Ausfüllen schon daneben, am Handy
+     erst in Schritt 4. -->
 <div class="editor" id="editor" hidden>
   <div class="panel">
-    <div class="step-t" style="margin:0">5 · Inhalte</div>
+    <div class="step-q" style="margin:0">Foto und Texte</div>
     <div id="fields"></div>
+    <button type="button" class="primary step-next" data-goto="4">Weiter zum fertigen Bild</button>
   </div>
   <div class="stage">
     <div class="step-t" id="stage-title" style="margin:0"></div>
     <div class="frame" id="frame"><div></div></div>
     <div class="btns" id="btns">
-      <button type="button" class="primary" id="save-one">Bild speichern</button>
-      <button type="button" class="ghost" id="preview-video" hidden>▶ Vorschau</button>
-      <button type="button" class="ghost" id="save-video" hidden>Video speichern</button>
-      <button type="button" class="ghost" id="save-pack" hidden>Alle Formate als Paket</button>
+      <button type="button" class="primary xb" id="save-one"><span class="xb-t">Bild erstellen</span><span class="xb-s">Danach teilen (Instagram, WhatsApp) oder speichern</span></button>
+      <div class="xb-h" id="video-h" hidden>Als Video mit Bewegung</div>
+      <button type="button" class="ghost xb" id="preview-video" hidden><span class="xb-t">▶ Bewegung ansehen</span><span class="xb-s">Spielt die Animation hier im Bild ab – es wird nichts gespeichert</span></button>
+      <button type="button" class="ghost xb" id="save-video" hidden><span class="xb-t">Video erstellen</span><span class="xb-s">MP4 für Story oder Reel – braucht etwas länger als ein Bild</span></button>
+      <div class="xb-h" id="pack-h" hidden>Mehrere Formate</div>
+      <button type="button" class="ghost xb" id="save-pack" hidden><span class="xb-t">Alle Formate auf einmal</span><span class="xb-s"></span></button>
     </div>
     <div class="hint" id="hint"></div>
   </div>
 </div>
 
+<section class="step" id="st4" data-step="4">
+  <button type="button" class="step-sum" data-goto="4"><span class="sum-k">4 · Speichern &amp; Teilen</span><span class="sum-v"></span><span class="sum-e"></span></button>
+</section>
+
 <div class="foot">
   Fotogalerie pflegen: <a href="fotos-verwalten.html">Fotos verwalten</a>
 </div>
+</main>
 
 <div id="render-slot"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"></script>
-<script src="app.js?v=2026-12-04b"></script>
-<script src="video.js?v=2026-12-04b"></script>
+<script src="app.js?v=2026-12-04d"></script>
+<script src="video.js?v=2026-12-04d"></script>
 </body>
 </html>
