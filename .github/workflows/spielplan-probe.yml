@@ -1,0 +1,29 @@
+# Einmaliger Test: Ist der Spielplan von GitHub aus abrufbar? Wird wieder gelöscht.
+name: Spielplan-Probe
+on:
+  push:
+    branches: [claude/spielplan-probe]
+    paths: [.github/workflows/spielplan-probe.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Seiten abrufen
+        run: |
+          mkdir -p probe
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+          get() { curl -sS -L -A "$UA" -H 'Accept-Language: de-DE,de;q=0.9' -D "probe/$1.headers" -o "probe/$1.html" -w "$1 %{http_code} %{size_download} %{url_effective}\n" "$2" >> probe/status.txt || echo "$1 FEHLER" >> probe/status.txt; }
+          get mytt-spielplan 'https://www.mytischtennis.de/click-tt/TTBW/26--27/verein/2058044/SV_Hohentengen/spielplan'
+          get clicktt-suche 'https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubSearch?searchFor=Hohentengen&federation=TTBW'
+          get clicktt-spielplan 'https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubMeetings?club=2058044'
+          cat probe/status.txt
+      - name: Ergebnis in den Branch legen
+        run: |
+          git config user.name 'github-actions'
+          git config user.email 'github-actions@users.noreply.github.com'
+          git add probe
+          git commit -m 'Spielplan-Probe: abgerufene Seiten'
+          git push
