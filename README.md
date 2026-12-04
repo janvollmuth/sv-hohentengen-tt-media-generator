@@ -160,6 +160,24 @@ dort ist man schon auf dem Account.
 Instagram-Account und Hashtags sind **fest** (`fixed: true`, kein Eingabefeld).
 Ändern nur im Code bei `insta` bzw. `hashtags` in `app.js`.
 
+### Beitragstext
+
+Nach „Bild speichern“, „Alle Formate als Paket“ und „Video speichern“ zeigt
+das Fenster einen fertigen Beitragstext mit den Angaben aus dem Bild und den
+Hashtags (`captionFor()` in `app.js`, ein Absatz je Anlass). Er lässt sich
+dort noch ändern. „Teilen“ legt ihn zugleich in die Zwischenablage, denn
+Instagram übernimmt beim Teilen nur die Datei; „Text kopieren“ geht immer.
+Beim reinen A4-Aushang gibt es keinen Beitragstext.
+
+### Vorschläge beim Tippen
+
+Gegner (auch in Wochenvorschau und Ergebnissen der Woche), Halle, Liga und
+Sportplatz merken sich, was zuletzt **exportiert** wurde – nicht jeden
+Tippstand. Beim nächsten Tippen schlägt das Gerät die Einträge vor (bis zu 40
+je Art und Abteilung, neueste zuerst, Beispielwerte wie „TTC Musterstadt“
+ausgenommen). Gespeichert wird nur auf dem jeweiligen Gerät
+(`localStorage`, Schlüssel `svh-media-generator-verlauf`).
+
 ### Wochenvorschau
 
 Anlass `wochenvorschau` (nur im Saison-Design, alle vier Formate): Zeitraum

@@ -509,6 +509,45 @@ function persist() {
   } catch (e) {}
 }
 
+/* ---------- Verlauf: zuletzt benutzte Gegner, Hallen, Ligen ----------
+   Gemerkt wird erst beim Export (was im Bild stand, nicht jeder Tippstand),
+   pro Abteilung, höchstens VERLAUF_MAX Einträge, neueste zuerst. Beim
+   Tippen schlägt das Gerät sie dann über eine datalist vor. */
+var VERLAUF_STORE = 'svh-media-generator-verlauf';
+var VERLAUF_MAX = 40;
+var verlauf = {};
+try { verlauf = JSON.parse(localStorage.getItem(VERLAUF_STORE) || '{}') || {}; } catch (e) { verlauf = {}; }
+function verlaufArt(f) {
+  if (f.id === 'gegner' || /^(wv|we)Gegner\d$/.test(f.id)) return 'gegner';
+  if (f.id === 'halle' || f.id === 'liga' || f.id === 'sportplatz') return f.id;
+  return null;
+}
+function verlaufListe(art, occ) {
+  return verlauf[deptOf(occ) + ':' + art] || [];
+}
+function merkeVerlauf(occ) {
+  var dept = deptOf(occ), geaendert = false;
+  FIELDS.forEach(function (f) {
+    var art = verlaufArt(f);
+    if (!art || f.computed) return;
+    if (f.dependsOn) {
+      var dep = fieldById(f.dependsOn);
+      if (dep && !String(valueOf(dep, occ) || '').trim()) return;
+    }
+    var val = String(valueOf(f, occ) || '').trim();
+    var std = f.defs ? (f.defs[dept] || '') : (f.def || '');
+    /* Beispielwerte (TTC Musterstadt …) nicht in den Verlauf. */
+    if (!val || val === std) return;
+    var k = dept + ':' + art;
+    var liste = (verlauf[k] || []).filter(function (x) { return x.toLowerCase() !== val.toLowerCase(); });
+    liste.unshift(val);
+    verlauf[k] = liste.slice(0, VERLAUF_MAX);
+    geaendert = true;
+  });
+  if (!geaendert) return;
+  try { localStorage.setItem(VERLAUF_STORE, JSON.stringify(verlauf)); } catch (e) {}
+}
+
 function valueOf(f, occ) {
   /* Feste Werte: gespeicherte Eingaben aus früheren Versionen ignorieren. */
   if (f.fixed) return f.defs ? (f.defs[deptOf(occ)] || '') : (f.def || '');
@@ -1527,6 +1566,21 @@ function fieldBlock(f, occ) {
   if (typing) input.addEventListener('blur', function () { if (paintTimer) paintNow(); });
   if (f.picker) input.addEventListener('change', function () { if (f.rebuild) buildFields(); });
   wrap.appendChild(head); wrap.appendChild(input);
+  /* Vorschläge aus dem Verlauf (Gegner, Halle, Liga). */
+  var art = typing && verlaufArt(f);
+  var vorschlaege = art ? verlaufListe(art, occ) : [];
+  if (vorschlaege.length) {
+    var dl = document.createElement('datalist');
+    dl.id = 'dl-' + f.id;
+    vorschlaege.forEach(function (t) {
+      var o = document.createElement('option');
+      o.value = t;
+      dl.appendChild(o);
+    });
+    input.setAttribute('list', dl.id);
+    input.setAttribute('autocomplete', 'off');
+    wrap.appendChild(dl);
+  }
   if (check) { wrap.appendChild(check); showCheck(); }
   if (f.subtitle) {
     var note = document.createElement('div');
@@ -1943,12 +1997,156 @@ function downloadAll(files) {
   }, Promise.resolve());
 }
 
+/* ---------- Beitragstext ----------
+   Instagram übernimmt beim Teilen keinen Text, nur die Datei. Darum bietet
+   das Fenster nach dem Export einen fertigen Beitragstext an (änderbar) und
+   legt ihn beim Teilen in die Zwischenablage — in Instagram nur noch
+   „Einfügen“. Die Hashtags hängen immer unten dran. */
+function captionFor(occ) {
+  var v = resolved(occ);
+  var z = [];
+  function add(s) { if (s != null) z.push(s); }
+  function zeile() {
+    var teile = Array.prototype.slice.call(arguments).filter(function (t) { return String(t || '').trim(); });
+    return teile.join(' · ');
+  }
+  function spiele(pre, fn) {
+    var out = [];
+    for (var i = 1; i <= 6; i++) {
+      if (!String(v[pre + 'Team' + i] || '').trim()) continue;
+      out.push(fn(i));
+    }
+    return out;
+  }
+  switch (occ) {
+    case 'ankuendigung':
+      add('Heimspiel! 🏓');
+      add(v.heim + ' gegen ' + v.gegner);
+      add(zeile(v.liga));
+      add('');
+      add('📅 ' + zeile(v.datum, v.uhrzeit ? v.uhrzeit + ' Uhr' : ''));
+      add('📍 ' + v.halle);
+      add('');
+      add(zeile(v.zusatz));
+      add(zeile(v.verpflegung));
+      break;
+    case 'erinnerung':
+      add('Heute Abend ist Heimspiel! 🏓');
+      add(v.paarung + (v.uhrzeit ? ', ' + v.uhrzeit + ' Uhr' : ''));
+      add('📍 ' + v.halle);
+      add('');
+      add(zeile(v.zusatz));
+      add(zeile(v.verpflegung));
+      break;
+    case 'ergebnis':
+      add((v.ausgang ? v.ausgang + '! ' : '') + v.heim + ' ' + v.punkteHeim + ':' + v.punkteGast + ' gegen ' + v.gegner);
+      add(zeile(v.liga, v.datum));
+      add('');
+      add(zeile(v.zusatz));
+      break;
+    case 'wochenvorschau':
+      add('Unsere Spiele diese Woche (' + v.wvZeitraum + '):');
+      add('');
+      spiele('wv', function (i) {
+        var ort = v['wvOrt' + i] === 'Auswärts' ? 'auswärts' : 'zu Hause';
+        return '🏓 ' + zeile(v['wvTermin' + i] ? v['wvTermin' + i] + ' Uhr' : '') + (v['wvTermin' + i] ? ': ' : '') +
+          v['wvTeam' + i] + ' gegen ' + v['wvGegner' + i] + ' (' + ort + ')';
+      }).forEach(add);
+      add('');
+      add(zeile(v.zusatz));
+      break;
+    case 'ergebnisse':
+      add('Unsere Ergebnisse der Woche (' + v.weZeitraum + '):');
+      add('');
+      spiele('we', function (i) {
+        var h = v['weHeim' + i], g = v['weGast' + i];
+        var stand = h !== '' && g !== '' ? ' ' + h + ':' + g + ' ' : ' – ';
+        return '🏓 ' + v['weTeam' + i] + stand + v['weGegner' + i];
+      }).forEach(add);
+      add('');
+      add(zeile(v.zusatz));
+      break;
+    case 'portrait':
+      add('Aus der Mannschaft: ' + v.spielerName);
+      add(zeile(v.spielerRolle));
+      add('');
+      add(zeile(v.text));
+      break;
+    case 'werbung':
+      add(zeile(v.titel));
+      add('');
+      add(zeile(v.text));
+      add('');
+      add('🕖 Training: ' + v.zeiten);
+      add('✉️ ' + v.kontakt);
+      break;
+    case 'nachricht':
+      add(zeile(v.titel));
+      add('');
+      add(zeile(v.text));
+      break;
+    case 'fbSpieltag':
+      add('Spieltag! ⚽');
+      add(v.heim + ' gegen ' + v.gegner);
+      add(zeile(v.liga, v.spieltag));
+      add('');
+      add('📅 ' + zeile(v.datum, v.anstoss ? v.anstoss + ' Uhr' : ''));
+      add('📍 ' + v.sportplatz);
+      add('');
+      add(zeile(v.zusatz));
+      break;
+    case 'fbErinnerung':
+      add('Heute ist Spieltag! ⚽');
+      add(v.heim + ' gegen ' + v.gegner + (v.anstoss ? ', Anstoß ' + v.anstoss + ' Uhr' : ''));
+      add('📍 ' + v.sportplatz);
+      add('');
+      add(zeile(v.zusatz));
+      add(zeile(v.verpflegung));
+      break;
+    case 'fbErgebnis':
+      add((v.ausgang ? v.ausgang + '! ' : '') + v.heim + ' ' + v.toreHeim + ':' + v.toreGast + ' gegen ' + v.gegner);
+      add(zeile(v.liga, v.halbzeit ? 'Halbzeit ' + v.halbzeit : ''));
+      add('');
+      add(zeile(v.zusatz));
+      break;
+  }
+  var tags = String(v.hashtags || '').split('|').map(function (t) { return t.trim(); }).filter(Boolean).join(' ');
+  if (tags) { add(''); add(tags); }
+  /* Leerzeilen zusammenfassen, leere Zeilen am Anfang/Ende weg. */
+  return z.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '');
+}
+
+/* In die Zwischenablage. Muss im selben Tipp wie das Teilen passieren,
+   sonst verweigern Safari und Chrome den Zugriff. Fallback für alte Browser
+   über ein verstecktes Textfeld. */
+function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return copyTextAlt(text); });
+    }
+  } catch (e) {}
+  return Promise.resolve(copyTextAlt(text));
+}
+function copyTextAlt(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+
 /* Fertige Dateien: teilen (geht direkt nach Instagram/WhatsApp) oder speichern.
    Die Auswahl kommt immer — Teilen ist nur dort möglich, wo der Browser es
    anbietet (Handy ja; Desktop und eingebettete Vorschau meist nicht). */
 function deliver(files) {
   files = files.filter(Boolean);
   if (!files.length) return Promise.resolve();
+  merkeVerlauf(state.occasion);
   var canShare = !!(navigator.share && navigator.canShare && navigator.canShare({ files: files }));
 
   return new Promise(function (done) {
@@ -1976,6 +2174,40 @@ function deliver(files) {
 
     sheet.appendChild(h); sheet.appendChild(sub);
 
+    /* Beitragstext: nicht beim reinen A4-Aushang, der wird gedruckt. */
+    var nurA4 = files.every(function (f) { return /-a4(-|\.)/.test(f.name); });
+    var capText = nurA4 ? '' : captionFor(state.occasion);
+    var capBox = null, capMsg = null;
+    if (capText) {
+      var capHead = document.createElement('div');
+      capHead.className = 'sheet-cap-h';
+      var capLab = document.createElement('label');
+      capLab.textContent = 'Beitragstext';
+      capLab.setAttribute('for', 'sheet-cap');
+      var capBtn = document.createElement('button');
+      capBtn.type = 'button';
+      capBtn.className = 'sheet-cap-b';
+      capBtn.textContent = 'Text kopieren';
+      capHead.appendChild(capLab); capHead.appendChild(capBtn);
+      capBox = document.createElement('textarea');
+      capBox.id = 'sheet-cap';
+      capBox.className = 'sheet-cap';
+      capBox.value = capText;
+      capBox.rows = 7;
+      capBox.spellcheck = false;
+      capMsg = document.createElement('div');
+      capMsg.className = 'sheet-note';
+      capMsg.textContent = canShare
+        ? 'Beim Teilen landet der Text in der Zwischenablage — in Instagram nur noch einfügen.'
+        : 'Kann hier noch angepasst werden.';
+      capBtn.addEventListener('click', function () {
+        copyText(capBox.value).then(function (ok) {
+          capMsg.textContent = ok ? 'Kopiert ✓ — in Instagram oder WhatsApp einfügen.' : 'Kopieren ging nicht — Text markieren und von Hand kopieren.';
+        });
+      });
+      sheet.appendChild(capHead); sheet.appendChild(capBox); sheet.appendChild(capMsg);
+    }
+
     var save = document.createElement('button');
     save.type = 'button';
     save.className = 'sheet-b' + (canShare ? '' : ' primary');
@@ -1988,6 +2220,9 @@ function deliver(files) {
       share.className = 'sheet-b primary';
       share.textContent = 'Teilen → Instagram, WhatsApp …';
       share.addEventListener('click', function () {
+        /* Kopieren und Teilen im selben Tipp starten, nicht nacheinander
+           abwarten: beide brauchen die frische Nutzeraktion. */
+        if (capBox) copyText(capBox.value);
         close(function () { return navigator.share({ files: files, title: 'SVH Media' }); });
       });
       sheet.appendChild(share);
