@@ -163,7 +163,7 @@ var FIELDS = [
     } },
   /* Wochenvorschau: bis zu sechs Spiele. Ohne Mannschaft verschwindet die
      Zeile im Bild, und die übrigen Felder dieses Spiels werden ausgeblendet. */
-  { id: 'wvZeitraum', label: 'Woche', picker: 'week', rebuild: true, def: isoDate(WOCHE),
+  { id: 'wvZeitraum', label: 'Woche', picker: 'week', rebuild: true, spielplanWoche: true, def: isoDate(WOCHE),
     subtitle: 'Einen beliebigen Tag der Woche wählen – Kalenderwoche und Zeitraum werden daraus gebildet.' },
   { id: 'wvTeam1', label: 'Mannschaft', group: 'Spiel 1', short: true, optional: true, rebuild: true, def: 'SV Hohentengen', options: ['', 'SV Hohentengen', 'SV Hohentengen 2', 'SV Hohentengen 3', 'SV Hohentengen U19', 'SV Hohentengen U19 2'] },
   { id: 'wvGegner1', label: 'Gegner', group: 'Spiel 1', short: true, optional: true, dependsOn: 'wvTeam1', def: 'TTC Musterstadt', max: 26 },
@@ -191,7 +191,7 @@ var FIELDS = [
   { id: 'wvOrt6', label: 'Ort', group: 'Spiel 6', short: true, dependsOn: 'wvTeam6', def: 'Heim', options: ['Heim', 'Auswärts'] },
   /* Ergebnisse der Woche: bis zu sechs Spiele. Punkte per Auswahl (kein
      Tippen), Sieg/Remis/Niederlage wird daraus gebildet. */
-  { id: 'weZeitraum', label: 'Woche', picker: 'week', rebuild: true, def: isoDate(WOCHE),
+  { id: 'weZeitraum', label: 'Woche', picker: 'week', rebuild: true, spielplanWoche: true, def: isoDate(WOCHE),
     subtitle: 'Einen beliebigen Tag der Woche wählen – Kalenderwoche und Zeitraum werden daraus gebildet.' },
   { id: 'weTeam1', label: 'Mannschaft', group: 'Spiel 1', short: true, optional: true, rebuild: true, def: 'SV Hohentengen', options: ['', 'SV Hohentengen', 'SV Hohentengen 2', 'SV Hohentengen 3', 'SV Hohentengen U19', 'SV Hohentengen U19 2'] },
   { id: 'weGegner1', label: 'Gegner', group: 'Spiel 1', short: true, optional: true, dependsOn: 'weTeam1', def: 'TTC Musterstadt', max: 26 },
@@ -1328,6 +1328,7 @@ function buildOccasions() {
   });
 }
 function pickOccasion(id) {
+  spWocheVorbereiten(id);
   state.occasion = id;
   state.dept = deptOf(id);
   var fmts = formatsFor(id);
@@ -1603,6 +1604,7 @@ function spielplanLaden() {
          mitten im Tippen. */
       var fokus = document.activeElement;
       if (SP_ANLAESSE[state.occasion] && !(fokus && fieldsBox.contains(fokus))) buildFields();
+      renderAnstehend();
     });
 }
 function spAktiv() {
@@ -1657,7 +1659,11 @@ function spWocheUebernehmen(occ, spiele) {
   var wd = parseIsoDate(valueOf(fieldById(vor + 'Zeitraum'), occ));
   if (!wd) return 0;
   var mo = isoDate(mondayOf(wd)), so = isoDate(plusDays(mondayOf(wd), 6));
-  var liste = spiele.filter(function (s) { return s.d >= mo && s.d <= so; }).slice(0, 6);
+  /* Merken, welche Woche zuletzt aus dem Spielplan kam (siehe spWocheVorbereiten). */
+  state.values['spWoche:' + occ] = mo;
+  /* Vorschau in der laufenden Woche: schon gespielte Tage weglassen. */
+  var ab = vor === 'wv' && isoDate(new Date()) > mo ? isoDate(new Date()) : mo;
+  var liste = spiele.filter(function (s) { return s.d >= ab && s.d <= so; }).slice(0, 6);
   for (var i = 1; i <= 6; i++) {
     var s = liste[i - 1];
     spSetze(vor + 'Team' + i, occ, s ? s.team : '');
@@ -1713,16 +1719,30 @@ function spielplanBlock(occ) {
   }
 
   if (aktiv && art === 'woche') {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'ghost sp-b';
+    /* Die Woche füllt sich von selbst (beim Wählen des Anlasses und beim
+       Wechsel der Woche). Der Knopf holt nur den Spielplan-Stand zurück,
+       falls man unten etwas verändert hat. */
     var wf = fieldById(occ === 'wochenvorschau' ? 'wvZeitraum' : 'weZeitraum');
-    b.textContent = 'Spiele aus ' + (fmtPicker(wf, valueOf(wf, occ)).split(' · ')[0] || 'dieser Woche') + ' übernehmen';
-    b.addEventListener('click', function () {
-      var n = spWocheUebernehmen(occ, aktiv.spiele);
-      fertig(n ? n + (n === 1 ? ' Spiel' : ' Spiele') + ' übernommen – unten prüfen.' : 'In dieser Woche steht kein Spiel im Spielplan. Unten bei „Woche“ eine andere wählen.');
-    });
-    box.appendChild(b);
+    var kw = fmtPicker(wf, valueOf(wf, occ)).split(' · ')[0] || 'dieser Woche';
+    var wd = parseIsoDate(valueOf(wf, occ));
+    var anzahl = wd ? spWocheSpiele(aktiv.spiele, mondayOf(wd), false).length : 0;
+    /* Hinweis passend zur Füllung: gab es nur schon gespielte Spiele? */
+    var auto = document.createElement('div');
+    auto.className = 'f-check';
+    auto.textContent = anzahl ? 'Spiele aus ' + kw + ' sind eingetragen – die Woche unten wechseln, um eine andere zu laden.'
+      : 'In ' + kw + ' steht kein Spiel im Spielplan. Unten bei „Woche“ eine andere wählen.';
+    box.appendChild(auto);
+    if (anzahl) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ghost sp-b sp-b2';
+      b.textContent = 'Änderungen verwerfen, neu aus dem Spielplan';
+      b.addEventListener('click', function () {
+        var n = spWocheUebernehmen(occ, aktiv.spiele);
+        fertig(n + (n === 1 ? ' Spiel' : ' Spiele') + ' neu übernommen.');
+      });
+      box.appendChild(b);
+    }
   } else if (aktiv) {
     var heute = isoDate(new Date());
     var liste = aktiv.spiele.filter(function (s) {
@@ -1784,6 +1804,7 @@ function spielplanBlock(occ) {
       return;
     }
     spSpeichern(spiele);
+    renderAnstehend();
     var heim = spiele.filter(function (s) { return s.heimspiel; }).length;
     fertig(spiele.length + ' Spiele erkannt (' + heim + ' daheim, ' + (spiele.length - heim) + ' auswärts).');
   });
@@ -1793,7 +1814,7 @@ function spielplanBlock(occ) {
     zurueck.type = 'button';
     zurueck.className = 'ghost sp-b';
     zurueck.textContent = 'Wieder den automatischen Spielplan nutzen';
-    zurueck.addEventListener('click', function () { spLoeschen(); fertig(''); });
+    zurueck.addEventListener('click', function () { spLoeschen(); renderAnstehend(); fertig(''); });
     det.appendChild(zurueck);
   }
   box.appendChild(det);
@@ -1940,6 +1961,8 @@ function fieldBlock(f, occ) {
   var typing = !opts && !f.picker;
   input.addEventListener(opts ? 'change' : 'input', function () {
     setValue(f, occ, input.value);
+    /* Neue Woche gewählt: Spiele dieser Woche gleich aus dem Spielplan. */
+    if (f.spielplanWoche && spAktiv()) spWocheUebernehmen(occ, spAktiv().spiele);
     showCount();
     showCheck();
     grow();
@@ -2196,6 +2219,123 @@ document.addEventListener('click', function (e) {
   var n = parseInt(b.getAttribute('data-goto'), 10);
   if (n !== state.step) goStep(n);
 });
+
+
+/* ---------- Was steht an? ----------
+   Aus dem Spielplan (automatisch oder von Hand) schlägt Schritt 1 die
+   Beiträge vor, die gerade dran sind. Ein Tipp füllt die Felder und springt
+   wie ein Tipp auf den Anlass weiter.
+
+   Welche Woche passt? Wochenvorschau: Mo–Sa die laufende Woche, sonntags
+   schon die nächste. Ergebnisse der Woche: Mo–Mi die vergangene, ab
+   Donnerstag die laufende Woche. */
+function spWocheFuer(occ, heute) {
+  var tag = heute.getDay(); /* 0 = So */
+  var mo = mondayOf(heute);
+  if (occ === 'wochenvorschau') return tag === 0 ? plusDays(mo, 7) : mo;
+  return tag >= 1 && tag <= 3 ? plusDays(mo, -7) : mo;
+}
+function spWocheSpiele(spiele, mo, nurMitErgebnis) {
+  var von = isoDate(mo), bis = isoDate(plusDays(mo, 6));
+  return spiele.filter(function (s) { return s.d >= von && s.d <= bis && (!nurMitErgebnis || s.h !== ''); });
+}
+/* Beim Wählen von Wochenvorschau / Ergebnisse der Woche: passende Woche
+   einstellen und füllen – aber nur, wenn diese Woche nicht schon aus dem
+   Spielplan kam. Wer dort danach etwas geändert hat, behält es. */
+function spWocheVorbereiten(occ) {
+  if (occ !== 'wochenvorschau' && occ !== 'ergebnisse') return;
+  var aktiv = spAktiv();
+  if (!aktiv) return;
+  var f = fieldById(occ === 'wochenvorschau' ? 'wvZeitraum' : 'weZeitraum');
+  var ziel = spWocheFuer(occ, new Date());
+  if (state.values['spWoche:' + occ] === isoDate(ziel)) return;
+  setValue(f, occ, isoDate(ziel));
+  spWocheUebernehmen(occ, aktiv.spiele);
+}
+
+function anstehendeVorschlaege(spiele, jetzt) {
+  var heute = isoDate(jetzt);
+  var zeit = pad2(jetzt.getHours()) + ':' + pad2(jetzt.getMinutes());
+  var vor3 = isoDate(plusDays(jetzt, -3)), in7 = isoDate(plusDays(jetzt, 7));
+  var out = [];
+  function paar(s) { return s.heimspiel ? s.team + ' – ' + s.gegner : s.gegner + ' – ' + s.team; }
+
+  /* Heute daheim, noch nicht vorbei: Erinnerung. */
+  spiele.filter(function (s) { return s.heimspiel && s.d === heute && s.h === '' && s.t >= zeit; }).slice(0, 2)
+    .forEach(function (s) {
+      out.push({ occ: 'erinnerung', was: 'Erinnerung', wann: 'Heute ' + s.t + ' Uhr', text: paar(s), spiel: s });
+    });
+  /* Die letzten drei Tage mit Ergebnis: Ergebnis posten, neuestes zuerst. */
+  spiele.filter(function (s) { return s.h !== '' && s.d >= vor3 && s.d <= heute; }).reverse().slice(0, 3)
+    .forEach(function (s) {
+      var stand = s.heimspiel ? s.h + ':' + s.g : s.g + ':' + s.h;
+      out.push({ occ: 'ergebnis', was: 'Ergebnis', wann: s.d === heute ? 'Heute' : s.d === isoDate(plusDays(jetzt, -1)) ? 'Gestern' : fmtTag(parseIsoDate(s.d)), text: paar(s) + ' ' + stand, spiel: s });
+    });
+  /* Wochenbeiträge. */
+  var weMo = spWocheFuer('ergebnisse', jetzt), weN = spWocheSpiele(spiele, weMo, true).length;
+  if (weN >= 2) out.push({ occ: 'ergebnisse', was: 'Ergebnisse der Woche', wann: 'KW ' + isoWeek(weMo), text: weN + ' Spiele mit Ergebnis' });
+  var wvMo = spWocheFuer('wochenvorschau', jetzt), wvN = spWocheSpiele(spiele, wvMo, false).filter(function (s) { return s.d >= heute; }).length;
+  if (wvN) out.push({ occ: 'wochenvorschau', was: 'Wochenvorschau', wann: 'KW ' + isoWeek(wvMo), text: wvN + (wvN === 1 ? ' Spiel' : ' Spiele') });
+  /* Nächste Heimspiele (morgen bis in 7 Tagen): ankündigen. */
+  spiele.filter(function (s) { return s.heimspiel && s.d > heute && s.d <= in7; }).slice(0, 2)
+    .forEach(function (s) {
+      out.push({ occ: 'ankuendigung', was: 'Heimspiel ankündigen', wann: fmtTag(parseIsoDate(s.d)) + ' ' + s.t + ' Uhr', text: paar(s), spiel: s });
+    });
+  return out.slice(0, 4);
+}
+
+function anstehendWaehlen(v) {
+  if (v.spiel) {
+    spUebernehmen(v.spiel, v.occ);
+  } else {
+    /* Wochenbeitrag: Woche setzen und füllen, auch wenn sie schon drinsteht. */
+    var f = fieldById(v.occ === 'wochenvorschau' ? 'wvZeitraum' : 'weZeitraum');
+    setValue(f, v.occ, isoDate(spWocheFuer(v.occ, new Date())));
+    spWocheUebernehmen(v.occ, spAktiv().spiele);
+  }
+  persist();
+  paintAll();
+  pickOccasion(v.occ);
+}
+
+function renderAnstehend() {
+  var box = document.getElementById('anstehend');
+  if (!box) return;
+  box.innerHTML = '';
+  var aktiv = spAktiv();
+  var liste = aktiv && state.dept !== 'fb' ? anstehendeVorschlaege(aktiv.spiele, new Date()) : [];
+  box.hidden = !liste.length;
+  if (!liste.length) return;
+  var h = document.createElement('div');
+  h.className = 'an-h';
+  h.textContent = 'Steht gerade an';
+  if (aktiv.quelle === 'auto') {
+    var beta = document.createElement('span');
+    beta.className = 'beta';
+    beta.textContent = 'Beta';
+    h.appendChild(document.createTextNode(' '));
+    h.appendChild(beta);
+  }
+  box.appendChild(h);
+  liste.forEach(function (v) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'an-b';
+    var k = document.createElement('span');
+    k.className = 'an-k';
+    k.textContent = v.was + ' · ' + v.wann;
+    var t = document.createElement('span');
+    t.className = 'an-t';
+    t.textContent = v.text;
+    b.appendChild(k); b.appendChild(t);
+    b.addEventListener('click', function () { anstehendWaehlen(v); });
+    box.appendChild(b);
+  });
+  var n = document.createElement('div');
+  n.className = 'an-n';
+  n.textContent = 'Ein Tipp füllt alles aus dem Spielplan aus – oder unten selbst einen Anlass wählen.';
+  box.appendChild(n);
+}
 
 /* ---------- Ansicht ---------- */
 function sync() {
@@ -2796,3 +2936,4 @@ packBtn.addEventListener('click', function () {
 boot();
 FONTS_READY.then(buildFontCSS);
 spielplanLaden();
+renderAnstehend();
