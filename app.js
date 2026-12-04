@@ -1842,7 +1842,13 @@ function sync() {
   stepView(node);
 
   var fmt = formatById(state.format);
-  var scale = Math.min(FRAME_W / fmt.w, FRAME_H / fmt.h);
+  /* Schritt 4 am Computer: das fertige Bild darf größer sein. */
+  var fw = FRAME_W, fh = FRAME_H;
+  if (state.step === 4 && window.innerWidth >= 900) {
+    fh = Math.max(FRAME_H, Math.min(820, window.innerHeight - 120));
+    fw = Math.round(fh * FRAME_W / FRAME_H);
+  }
+  var scale = Math.min(fw / fmt.w, fh / fmt.h);
   frame.style.width = Math.round(fmt.w * scale) + 'px';
   frame.style.height = Math.round(fmt.h * scale) + 'px';
   var holder = frame.firstElementChild;
