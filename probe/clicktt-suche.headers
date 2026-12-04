@@ -1,0 +1,17 @@
+HTTP/2 200 
+content-type: text/html; charset=utf-8
+content-length: 36908
+x-webobjects-loadaverage: 163
+x-varnish: 718734186
+accept-ranges: bytes
+strict-transport-security: max-age=16000000; includeSubDomains;
+expires: Fri, 04 Dec 2026 15:25:15 GMT
+cache-control: max-age=0, no-cache, no-store
+pragma: no-cache
+date: Fri, 04 Dec 2026 15:25:15 GMT
+set-cookie: nusportingress=1796397916.138.28561.480353|dbe8e3c86ae7c91a8451f2ccd8d56f7d; Path=/cgi-bin/WebObjects/nuLigaTTDE.woa/; Secure; HttpOnly; SameSite=None
+set-cookie: routeid_nuligattde=.nuligattde_8080; version="1"; path=/; secure; HttpOnly
+alt-svc: h3=":443"; ma=93600
+akamai-cache-status: NotCacheable from child
+akamai-grn: 0.4858ca17.1796397915.fd926e3d
+

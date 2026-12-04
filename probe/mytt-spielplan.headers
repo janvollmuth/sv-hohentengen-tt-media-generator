@@ -1,0 +1,16 @@
+HTTP/2 302 
+content-length: 110
+content-type: text/plain; charset=utf-8
+date: Fri, 04 Dec 2026 15:25:14 GMT
+location: /verify?from=%2Fclick-tt%2FTTBW%2F26--27%2Fverein%2F2058044%2FSV_Hohentengen%2Fspielplan
+vary: Accept, Accept-Encoding
+
+HTTP/2 429 
+content-type: text/html; charset=utf-8
+date: Fri, 04 Dec 2026 15:25:14 GMT
+server-timing: render;desc="renderToPipeableStream";dur=9.9
+vary: Accept-Encoding
+www-authenticate: Basic
+x-container: rcc44koog8og0sgg0wwcs0kg-20261204T120254
+x-instance: f89927cad4ea
+
