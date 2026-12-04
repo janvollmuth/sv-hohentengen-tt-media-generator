@@ -248,3 +248,9 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-ca
   .editor.at4 .stage{width:auto;column-gap:56px}
   .editor.at4 .btns,.editor.at4 .hint{width:380px;max-width:380px}
 }
+/* Spielplan aus click-TT (Schritt 3) */
+.sp{display:flex;flex-direction:column;gap:10px}
+.sp-b{width:100%}
+.sp-ein summary{cursor:pointer;color:#F5F2EE;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;letter-spacing:0.1em;text-transform:uppercase;padding:4px 0}
+.sp-ein[open]{display:flex;flex-direction:column;gap:10px}
+.sp-ein .sp-ta{min-height:96px;overflow:auto;font-size:16px}

@@ -191,7 +191,7 @@ var FIELDS = [
   { id: 'wvOrt6', label: 'Ort', group: 'Spiel 6', short: true, dependsOn: 'wvTeam6', def: 'Heim', options: ['Heim', 'Auswärts'] },
   /* Ergebnisse der Woche: bis zu sechs Spiele. Punkte per Auswahl (kein
      Tippen), Sieg/Remis/Niederlage wird daraus gebildet. */
-  { id: 'weZeitraum', label: 'Woche', picker: 'week', def: isoDate(WOCHE),
+  { id: 'weZeitraum', label: 'Woche', picker: 'week', rebuild: true, def: isoDate(WOCHE),
     subtitle: 'Einen beliebigen Tag der Woche wählen – Kalenderwoche und Zeitraum werden daraus gebildet.' },
   { id: 'weTeam1', label: 'Mannschaft', group: 'Spiel 1', short: true, optional: true, rebuild: true, def: 'SV Hohentengen', options: ['', 'SV Hohentengen', 'SV Hohentengen 2', 'SV Hohentengen 3', 'SV Hohentengen U19', 'SV Hohentengen U19 2'] },
   { id: 'weGegner1', label: 'Gegner', group: 'Spiel 1', short: true, optional: true, dependsOn: 'weTeam1', def: 'TTC Musterstadt', max: 26 },
@@ -1426,6 +1426,270 @@ function occasionById(id) {
 }
 
 /* ---------- Eingabefelder ---------- */
+/* ---------- Spielplan aus click-TT ----------
+   Man kopiert den Vereinsspielplan (Tabelle) aus click-TT oder myTischtennis
+   und fügt ihn einmal ein. Daraus werden Heimspiel, Erinnerung, Ergebnis,
+   Wochenvorschau und Ergebnisse der Woche vorausgefüllt. Gespeichert wird
+   nur auf dem Gerät.
+
+   Der Leser ist bewusst tolerant: Zellen dürfen durch Tabs, Zeilenumbrüche
+   oder mehrere Leerzeichen getrennt sein (je nach Browser und Gerät beim
+   Kopieren). Ein Spiel beginnt an einer Uhrzeit; ein Datum gilt, bis ein
+   neues kommt (click-TT schreibt es bei mehreren Spielen am selben Tag nur
+   einmal). Die eigene Mannschaft erkennt man an „Hohentengen“, der Gegner
+   ist die Nachbarzelle. */
+var SPIELPLAN_STORE = 'svh-media-generator-spielplan';
+var spielplan = null;
+try { spielplan = JSON.parse(localStorage.getItem(SPIELPLAN_STORE) || 'null'); } catch (e) { spielplan = null; }
+var SP_ANLAESSE = { ankuendigung: 'heim', erinnerung: 'heim', ergebnis: 'ergebnis', wochenvorschau: 'woche', ergebnisse: 'woche' };
+
+function spZeit(z) {
+  var m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(z);
+  if (!m) return null;
+  /* „6:10“ wäre auch ein Spielstand: als Uhrzeit nur ab 8 Uhr und volle
+     5 Minuten. */
+  var h = Number(m[1]), mi = Number(m[2]);
+  if (h < 8 || mi % 5) return null;
+  return pad2(h) + ':' + m[2];
+}
+function spDatum(z) {
+  var m = /(\d{1,2})\.(\d{1,2})\.(\d{2,4})/.exec(z);
+  if (!m) return null;
+  var j = Number(m[3]); if (j < 100) j += 2000;
+  return j + '-' + pad2(Number(m[2])) + '-' + pad2(Number(m[1]));
+}
+function spIstVerein(z) {
+  if (!/[A-Za-zÄÖÜäöüß]{3}/.test(z)) return false;
+  if (/^(Mo|Di|Mi|Do|Fr|Sa|So)\.?$/i.test(z)) return false;
+  if (/^(Bericht|Spielbericht|Ergebnis|genehmigt|verlegt|nicht gespielt|kampflos|Spiellokal|Halle|Liga|Tag|Datum|Zeit|Heimmannschaft|Gastmannschaft|Spiele|Nr\.?)$/i.test(z)) return false;
+  return true;
+}
+/* Eigene Mannschaft auf die Schreibweise der Auswahlliste bringen:
+   „SV Hohentengen II“ → „SV Hohentengen 2“, Jugend → U19. */
+function spEigeneMannschaft(z) {
+  var roem = /\b(III|II|I|3|2|1)\s*$/.exec(z.replace(/\s*\(.*\)\s*$/, ''));
+  var nr = roem ? ({ I: 1, II: 2, III: 3 }[roem[1]] || Number(roem[1])) : 1;
+  var jugend = /jugend|jungen|U\s?1[5-9]|nachwuchs/i.test(z);
+  var name = 'SV Hohentengen' + (jugend ? ' U19' : '') + (nr > 1 ? ' ' + nr : '');
+  var liste = (fieldById('heim').optionsByDept || {}).tt || [];
+  return liste.indexOf(name) > -1 ? name : null;
+}
+
+function spielplanLesen(text) {
+  var zellen = [];
+  String(text || '').replace(/\r/g, '').split(/\t|\n| {2,}/).forEach(function (z) {
+    z = z.replace(/ /g, ' ').trim();
+    if (!z) return;
+    /* „Sa. 05.10.2026 18:00“ in einer Zelle: Datum und Zeit abtrennen. */
+    var d = /(\d{1,2}\.\d{1,2}\.\d{2,4})/.exec(z);
+    if (d) {
+      zellen.push(d[1]);
+      z = z.replace(d[1], ' ').replace(/^(Mo|Di|Mi|Do|Fr|Sa|So)\.?\s+/i, '').trim();
+    }
+    var t = /(?:^|\s)(\d{1,2}:\d{2})(?:\s*v)?(?:\s|$)/.exec(z);
+    if (t && spZeit(t[1]) && z.replace(t[0], ' ').trim().length <= 3) {
+      zellen.push(t[1]);
+      z = '';
+    }
+    if (z) zellen.push(z);
+  });
+
+  var spiele = [], datum = null, reihe = null;
+  function abschliessen() {
+    if (!reihe || !reihe.datum) { reihe = null; return; }
+    var z = reihe.zellen, i, eigen = -1;
+    for (i = 0; i < z.length; i++) if (/hohentengen/i.test(z[i])) { eigen = i; break; }
+    if (eigen < 0) { reihe = null; return; }
+    /* Heim steht vor Gast. Nachbar rechts ist ein Verein → wir sind Heim. */
+    var heimspiel, gegner;
+    var rechts = z[eigen + 1], links = z[eigen - 1];
+    if (rechts && spIstVerein(rechts) && !/^\d+:\d+$/.test(rechts)) { heimspiel = true; gegner = rechts; }
+    else if (links && spIstVerein(links)) { heimspiel = false; gegner = links; }
+    else { reihe = null; return; }
+    var team = spEigeneMannschaft(z[eigen]);
+    if (!team) { reihe = null; return; }
+    var stand = null;
+    for (i = eigen + 1; i < z.length; i++) {
+      var s = /^(\d{1,2}):(\d{1,2})$/.exec(z[i]);
+      if (s) { stand = [s[1], s[2]]; break; }
+    }
+    spiele.push({
+      d: reihe.datum, t: reihe.zeit, team: team,
+      gegner: gegner.replace(/\s*\(.*\)\s*$/, ''), heimspiel: heimspiel,
+      h: stand ? (heimspiel ? stand[0] : stand[1]) : '',
+      g: stand ? (heimspiel ? stand[1] : stand[0]) : ''
+    });
+    reihe = null;
+  }
+  zellen.forEach(function (z) {
+    var d = spDatum(z);
+    if (d && /^\d{1,2}\.\d{1,2}\.\d{2,4}$/.test(z)) { abschliessen(); datum = d; return; }
+    var t = spZeit(z);
+    if (t) {
+      abschliessen();
+      reihe = { datum: datum, zeit: t, zellen: [] };
+      return;
+    }
+    if (reihe) reihe.zellen.push(z);
+  });
+  abschliessen();
+  spiele.sort(function (a, b) { return (a.d + a.t) < (b.d + b.t) ? -1 : 1; });
+  return spiele;
+}
+
+function spSpeichern(spiele) {
+  spielplan = { spiele: spiele, stand: isoDate(new Date()) };
+  try { localStorage.setItem(SPIELPLAN_STORE, JSON.stringify(spielplan)); } catch (e) {}
+}
+function spLabel(s) {
+  var d = parseIsoDate(s.d);
+  var paar = s.heimspiel ? s.team + ' – ' + s.gegner : s.gegner + ' – ' + s.team;
+  /* Stand in der Reihenfolge der Paarung, wie in click-TT. */
+  var stand = s.h === '' ? '' : ' · ' + (s.heimspiel ? s.h + ':' + s.g : s.g + ':' + s.h);
+  return fmtTag(d) + ' ' + s.t + ' · ' + paar + stand;
+}
+function spSetze(id, occ, val) { setValue(fieldById(id), occ, val); }
+function spAusgang(h, g) {
+  h = Number(h); g = Number(g);
+  return h > g ? 'Sieg' : h < g ? 'Niederlage' : 'Unentschieden';
+}
+
+/* Ein Spiel in Heimspiel / Erinnerung / Ergebnis übernehmen. */
+function spUebernehmen(s, occ) {
+  spSetze('heim', occ, s.team);
+  spSetze('gegner', occ, s.gegner);
+  spSetze('datum', occ, s.d);
+  spSetze('uhrzeit', occ, s.t);
+  if (s.h !== '') {
+    spSetze('punkteHeim', occ, s.h);
+    spSetze('punkteGast', occ, s.g);
+    spSetze('ausgang', occ, spAusgang(s.h, s.g));
+  }
+}
+/* Alle Spiele der gewählten Woche in Wochenvorschau / Ergebnisse der Woche. */
+function spWocheUebernehmen(occ) {
+  var vor = occ === 'wochenvorschau' ? 'wv' : 'we';
+  var wd = parseIsoDate(valueOf(fieldById(vor + 'Zeitraum'), occ));
+  if (!wd) return 0;
+  var mo = isoDate(mondayOf(wd)), so = isoDate(plusDays(mondayOf(wd), 6));
+  var liste = spielplan.spiele.filter(function (s) { return s.d >= mo && s.d <= so; }).slice(0, 6);
+  for (var i = 1; i <= 6; i++) {
+    var s = liste[i - 1];
+    spSetze(vor + 'Team' + i, occ, s ? s.team : '');
+    spSetze(vor + 'Gegner' + i, occ, s ? s.gegner : '');
+    if (vor === 'wv') {
+      spSetze('wvTermin' + i, occ, s ? s.d + 'T' + s.t : '');
+      spSetze('wvOrt' + i, occ, s && !s.heimspiel ? 'Auswärts' : 'Heim');
+    } else {
+      spSetze('weHeim' + i, occ, s ? s.h : '');
+      spSetze('weGast' + i, occ, s ? s.g : '');
+    }
+  }
+  return liste.length;
+}
+
+function spielplanBlock(occ) {
+  var art = SP_ANLAESSE[occ];
+  if (!art || deptOf(occ) !== 'tt') return null;
+  var box = document.createElement('div');
+  box.className = 'sp';
+  var head = document.createElement('div');
+  head.className = 'sect';
+  head.textContent = 'Aus dem Spielplan';
+  box.appendChild(head);
+  var msg = document.createElement('div');
+  msg.className = 'f-note';
+
+  function fertig(text) {
+    persist();
+    paintNow();
+    buildFields();
+    var neu = document.querySelector('.sp .f-note');
+    if (neu && text) neu.textContent = text;
+  }
+
+  var hat = spielplan && spielplan.spiele && spielplan.spiele.length;
+  if (hat && art === 'woche') {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ghost sp-b';
+    var wf = fieldById(occ === 'wochenvorschau' ? 'wvZeitraum' : 'weZeitraum');
+    b.textContent = 'Spiele aus ' + (fmtPicker(wf, valueOf(wf, occ)).split(' · ')[0] || 'dieser Woche') + ' übernehmen';
+    b.addEventListener('click', function () {
+      var n = spWocheUebernehmen(occ);
+      fertig(n ? n + (n === 1 ? ' Spiel' : ' Spiele') + ' übernommen – unten prüfen.' : 'In dieser Woche steht kein Spiel im Spielplan. Unten bei „Woche“ eine andere wählen.');
+    });
+    box.appendChild(b);
+  } else if (hat) {
+    var heute = isoDate(new Date());
+    var liste = spielplan.spiele.filter(function (s) {
+      return art === 'heim' ? s.heimspiel && s.d >= heute : s.h !== '';
+    });
+    if (art === 'ergebnis') liste = liste.slice().reverse();
+    var sel = document.createElement('select');
+    sel.className = 'sp-sel';
+    var o0 = document.createElement('option');
+    o0.value = '';
+    o0.textContent = liste.length ? (art === 'heim' ? 'Heimspiel auswählen …' : 'Ergebnis auswählen …')
+      : (art === 'heim' ? 'Keine kommenden Heimspiele im Spielplan' : 'Noch keine Ergebnisse im Spielplan');
+    sel.appendChild(o0);
+    liste.forEach(function (s, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = spLabel(s);
+      sel.appendChild(o);
+    });
+    sel.disabled = !liste.length;
+    sel.addEventListener('change', function () {
+      if (sel.value === '') return;
+      spUebernehmen(liste[Number(sel.value)], occ);
+      fertig('Übernommen – Liga und Halle bitte unten prüfen.');
+    });
+    box.appendChild(sel);
+  }
+  if (hat) {
+    msg.textContent = spielplan.spiele.length + ' Spiele gespeichert, Stand ' + fmtTag(parseIsoDate(spielplan.stand)).slice(4) + '.';
+  } else {
+    msg.textContent = 'Einmal den Spielplan einfügen, dann füllen sich Gegner, Datum und Uhrzeit von selbst.';
+  }
+  box.appendChild(msg);
+
+  /* Einfügen / ersetzen, eingeklappt sobald ein Spielplan da ist. */
+  var det = document.createElement('details');
+  det.className = 'sp-ein';
+  det.open = !hat;
+  var sum = document.createElement('summary');
+  sum.textContent = hat ? 'Spielplan ersetzen' : 'Spielplan aus click-TT einfügen';
+  det.appendChild(sum);
+  var hilfe = document.createElement('div');
+  hilfe.className = 'f-note';
+  hilfe.textContent = 'In click-TT beim Verein „Spielplan“ öffnen (Vor- oder Rückrunde), die Tabelle von der ersten bis zur letzten Zeile markieren, kopieren und hier einfügen.';
+  var ta = document.createElement('textarea');
+  ta.className = 'sp-ta';
+  ta.rows = 4;
+  ta.placeholder = 'Hier einfügen …';
+  var ok = document.createElement('button');
+  ok.type = 'button';
+  ok.className = 'ghost sp-b';
+  ok.textContent = 'Spielplan übernehmen';
+  var info = document.createElement('div');
+  info.className = 'f-check';
+  ok.addEventListener('click', function () {
+    var spiele = spielplanLesen(ta.value);
+    if (!spiele.length) {
+      info.className = 'f-check warn';
+      info.textContent = 'Darin habe ich keine Spiele vom SV Hohentengen gefunden. Bitte die ganze Tabelle kopieren, mit Datum und Uhrzeit.';
+      return;
+    }
+    spSpeichern(spiele);
+    var heim = spiele.filter(function (s) { return s.heimspiel; }).length;
+    fertig(spiele.length + ' Spiele erkannt (' + heim + ' daheim, ' + (spiele.length - heim) + ' auswärts).');
+  });
+  det.appendChild(hilfe); det.appendChild(ta); det.appendChild(ok); det.appendChild(info);
+  box.appendChild(det);
+  return box;
+}
+
 function buildFields() {
   fieldsBox.innerHTML = '';
   var node = nodes[key(state.design, state.occasion, state.format)];
@@ -1433,6 +1697,8 @@ function buildFields() {
   var occ = state.occasion;
 
   if (node.querySelector('[data-photo]')) fieldsBox.appendChild(photoBlocks(occ, node));
+  var spBox = spielplanBlock(occ);
+  if (spBox) fieldsBox.appendChild(spBox);
 
   var present = {};
   Array.prototype.forEach.call(node.querySelectorAll('[data-field]'), function (el) {
