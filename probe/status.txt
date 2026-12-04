@@ -1,3 +1,2 @@
-mytt-spielplan 429 115728 https://www.mytischtennis.de/verify?from=%2Fclick-tt%2FTTBW%2F26--27%2Fverein%2F2058044%2FSV_Hohentengen%2Fspielplan
-clicktt-suche 200 36908 https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubSearch?searchFor=Hohentengen&federation=TTBW
-clicktt-spielplan 404 18627 https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubMeetings?club=2058044
+spielplan-standard 200 23284 https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubMeetings?club=4264
+spielplan-saison 200 100524 https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubMeetings?club=4264&searchType=1&searchTimeRangeFrom=01.08.2026&searchTimeRangeTo=31.07.2027&selectedTeamId=WONoSelectionString&club=4264&searchMeetings=Suchen
