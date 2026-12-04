@@ -201,6 +201,21 @@ Ergebnisse der Woche der Abschnitt **„Aus dem Spielplan“**:
 Alles bleibt danach von Hand änderbar, und ohne Spielplan läuft der Generator
 wie bisher.
 
+**Steht gerade an.** Sobald ein Spielplan da ist, zeigt Schritt 1 bis zu
+vier Vorschläge (`anstehendeVorschlaege()` in `app.js`): heute daheim und noch
+nicht angepfiffen → Erinnerung, Ergebnisse der letzten drei Tage → Ergebnis,
+dazu Ergebnisse der Woche (Mo–Mi die vergangene, ab Do die laufende Woche,
+ab zwei Ergebnissen), Wochenvorschau (Mo–Sa laufende, So nächste Woche) und
+Heimspiele der nächsten sieben Tage → Heimspiel. Ein Tipp füllt die Felder
+und springt wie ein Anlass-Tipp weiter.
+
+**Woche automatisch.** Wochenvorschau und Ergebnisse der Woche stellen beim
+Wählen die passende Woche ein (gleiche Regel) und füllen sie aus dem
+Spielplan, in der laufenden Woche bei der Vorschau nur die noch kommenden
+Spiele. Wechselt man unten die Woche, kommen deren Spiele. Wurde die Woche
+schon einmal gefüllt und danach von Hand geändert, bleibt das stehen; „Änderungen
+verwerfen, neu aus dem Spielplan“ holt den Spielplan-Stand zurück.
+
 **Automatisch (Beta).** Die GitHub-Action `.github/workflows/spielplan.yml`
 ruft mit `tools/spielplan_holen.py` mehrmals täglich den Vereinsspielplan der
 Saison bei click-TT ab (TTBW, Vereinskennung `4264`, dazu die Spiellokale von
