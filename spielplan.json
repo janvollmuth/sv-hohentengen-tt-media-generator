@@ -1,0 +1,511 @@
+{
+ "saison": "2026/27",
+ "quelle": "https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubMeetings?club=4264&searchType=1&searchTimeRangeFrom=01.08.2026&searchTimeRangeTo=31.07.2027&selectedTeamId=WONoSelectionString&searchMeetings=Suchen",
+ "hallen": {
+  "1": "Schulsporthalle, Schulstraße 4-8",
+  "2": "Göge Halle, Josef-Kurth-Straße"
+ },
+ "spiele": [
+  {
+   "datum": "2026-09-19",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Hohentengen",
+   "gast": "TSG Leutkirch",
+   "stand": "6:9"
+  },
+  {
+   "datum": "2026-09-26",
+   "zeit": "19:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "TSV Bad Saulgau II",
+   "gast": "SV Hohentengen II",
+   "stand": "9:2"
+  },
+  {
+   "datum": "2026-09-28",
+   "zeit": "18:00",
+   "verlegt": true,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Hohentengen",
+   "gast": "SV Hohentengen II",
+   "stand": "8:2"
+  },
+  {
+   "datum": "2026-10-03",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Hohentengen II",
+   "gast": "SV Stafflangen II",
+   "stand": "3:7"
+  },
+  {
+   "datum": "2026-10-03",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "SV Hohentengen II",
+   "gast": "SV Dürmentingen",
+   "stand": "3:9"
+  },
+  {
+   "datum": "2026-10-03",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "SV Hohentengen III",
+   "gast": "TSV Meckenbeuren IV",
+   "stand": "5:9"
+  },
+  {
+   "datum": "2026-10-10",
+   "zeit": "14:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "TV Isny 46",
+   "gast": "SV Hohentengen",
+   "stand": "9:6"
+  },
+  {
+   "datum": "2026-10-10",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "TSG Lindau-Zech",
+   "gast": "SV Hohentengen",
+   "stand": "9:4"
+  },
+  {
+   "datum": "2026-10-17",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "TTG Sigmaringen/Laiz IV",
+   "gast": "SV Hohentengen",
+   "stand": "2:8"
+  },
+  {
+   "datum": "2026-10-17",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Hohentengen II",
+   "gast": "FC Mittelbiberach",
+   "stand": "0:10"
+  },
+  {
+   "datum": "2026-10-17",
+   "zeit": "13:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "TTG Sigmaringen/Laiz III",
+   "gast": "SV Hohentengen",
+   "stand": "8:2"
+  },
+  {
+   "datum": "2026-10-17",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "TSV Bad Saulgau IV",
+   "gast": "SV Hohentengen III",
+   "stand": "9:7"
+  },
+  {
+   "datum": "2026-10-17",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Hohentengen",
+   "gast": "SV Deuchelried",
+   "stand": "2:9"
+  },
+  {
+   "datum": "2026-10-24",
+   "zeit": "18:30",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "TTF Altshausen II",
+   "gast": "SV Hohentengen II",
+   "stand": "9:2"
+  },
+  {
+   "datum": "2026-10-31",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "SV Hohentengen II",
+   "gast": "SG Aulendorf II",
+   "stand": "4:9"
+  },
+  {
+   "datum": "2026-10-31",
+   "zeit": "18:20",
+   "verlegt": true,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Hohentengen",
+   "gast": "SV Baindt",
+   "stand": "5:9"
+  },
+  {
+   "datum": "2026-11-07",
+   "zeit": "12:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Hohentengen",
+   "gast": "SV Stafflangen II",
+   "stand": "8:2"
+  },
+  {
+   "datum": "2026-11-07",
+   "zeit": "18:00",
+   "verlegt": true,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "SVW Weingarten V",
+   "gast": "SV Hohentengen III",
+   "stand": "9:5"
+  },
+  {
+   "datum": "2026-11-14",
+   "zeit": "12:30",
+   "verlegt": false,
+   "ort": "3",
+   "liga": "J19 KLB",
+   "heim": "TSV Ertingen",
+   "gast": "SV Hohentengen II",
+   "stand": "4:6"
+  },
+  {
+   "datum": "2026-11-14",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "TSV Warthausen",
+   "gast": "SV Hohentengen",
+   "stand": "9:5"
+  },
+  {
+   "datum": "2026-11-14",
+   "zeit": "17:00",
+   "verlegt": true,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "SV Hohentengen III",
+   "gast": "TT Blitzenr.-Wolpertsw. (SG) II",
+   "stand": "1:9"
+  },
+  {
+   "datum": "2026-11-21",
+   "zeit": "12:30",
+   "verlegt": false,
+   "ort": "3",
+   "liga": "J19 KLB",
+   "heim": "TSV Ertingen",
+   "gast": "SV Hohentengen",
+   "stand": "4:6"
+  },
+  {
+   "datum": "2026-11-21",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "2",
+   "liga": "E BK",
+   "heim": "TT Blitzenr.-Wolpertsw. (SG)",
+   "gast": "SV Hohentengen II",
+   "stand": "9:1"
+  },
+  {
+   "datum": "2026-11-28",
+   "zeit": "12:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Hohentengen",
+   "gast": "FC Mittelbiberach",
+   "stand": "6:4"
+  },
+  {
+   "datum": "2026-11-28",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "SV Fronhofen",
+   "gast": "SV Hohentengen II",
+   "stand": "9:2"
+  },
+  {
+   "datum": "2026-11-28",
+   "zeit": "19:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "TSV Laubach",
+   "gast": "SV Hohentengen",
+   "stand": "7:9"
+  },
+  {
+   "datum": "2026-12-02",
+   "zeit": "20:00",
+   "verlegt": true,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Hohentengen",
+   "gast": "TSV Laupheim",
+   "stand": "5:9"
+  },
+  {
+   "datum": "2026-12-05",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Hohentengen II",
+   "gast": "TTG Sigmaringen/Laiz II",
+   "stand": ""
+  },
+  {
+   "datum": "2026-12-05",
+   "zeit": "12:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Hohentengen",
+   "gast": "TTG Sigmaringen/Laiz II",
+   "stand": ""
+  },
+  {
+   "datum": "2026-12-05",
+   "zeit": "14:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "SG Aulendorf IV",
+   "gast": "SV Hohentengen III",
+   "stand": ""
+  },
+  {
+   "datum": "2026-12-05",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Hohentengen",
+   "gast": "SV Rissegg",
+   "stand": ""
+  },
+  {
+   "datum": "2026-12-05",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "SV Hohentengen II",
+   "gast": "TSV Ertingen",
+   "stand": ""
+  },
+  {
+   "datum": "2026-12-12",
+   "zeit": "10:00",
+   "verlegt": true,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "TTG Sigmaringen/Laiz III",
+   "gast": "SV Hohentengen II",
+   "stand": ""
+  },
+  {
+   "datum": "2026-12-12",
+   "zeit": "13:00",
+   "verlegt": true,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "TTG Sigmaringen/Laiz IV",
+   "gast": "SV Hohentengen II",
+   "stand": ""
+  },
+  {
+   "datum": "2026-12-12",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "SV Hohentengen III",
+   "gast": "TSV Eschach",
+   "stand": ""
+  },
+  {
+   "datum": "2027-01-23",
+   "zeit": "17:45",
+   "verlegt": false,
+   "ort": "2",
+   "liga": "E BOL",
+   "heim": "TSV Laupheim",
+   "gast": "SV Hohentengen",
+   "stand": ""
+  },
+  {
+   "datum": "2027-01-23",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "TSV Meckenbeuren IV",
+   "gast": "SV Hohentengen III",
+   "stand": ""
+  },
+  {
+   "datum": "2027-01-30",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Hohentengen",
+   "gast": "TSV Laubach",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-06",
+   "zeit": "19:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Deuchelried",
+   "gast": "SV Hohentengen",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-07",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Baindt",
+   "gast": "SV Hohentengen",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-13",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "SV Hohentengen III",
+   "gast": "TSV Bad Saulgau IV",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-27",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "TT Blitzenr.-Wolpertsw. (SG) II",
+   "gast": "SV Hohentengen III",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-27",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Hohentengen",
+   "gast": "TSG Lindau-Zech",
+   "stand": ""
+  },
+  {
+   "datum": "2027-03-13",
+   "zeit": "14:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "TSG Leutkirch",
+   "gast": "SV Hohentengen",
+   "stand": ""
+  },
+  {
+   "datum": "2027-03-13",
+   "zeit": "17:30",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "TSV Eschach",
+   "gast": "SV Hohentengen III",
+   "stand": ""
+  },
+  {
+   "datum": "2027-03-20",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Rissegg",
+   "gast": "SV Hohentengen",
+   "stand": ""
+  },
+  {
+   "datum": "2027-04-03",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "SV Hohentengen III",
+   "gast": "SG Aulendorf IV",
+   "stand": ""
+  },
+  {
+   "datum": "2027-04-03",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Hohentengen",
+   "gast": "TSV Warthausen",
+   "stand": ""
+  },
+  {
+   "datum": "2027-04-17",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BOL",
+   "heim": "SV Hohentengen",
+   "gast": "TV Isny 46",
+   "stand": ""
+  },
+  {
+   "datum": "2027-04-17",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E KLC",
+   "heim": "SV Hohentengen III",
+   "gast": "SVW Weingarten V",
+   "stand": ""
+  }
+ ],
+ "abgerufen": "2026-12-04T15:33+00:00"
+}
