@@ -187,6 +187,33 @@ dort noch ändern. „Teilen“ legt ihn zugleich in die Zwischenablage, denn
 Instagram übernimmt beim Teilen nur die Datei; „Text kopieren“ geht immer.
 Beim reinen A4-Aushang gibt es keinen Beitragstext.
 
+### Spielplan aus click-TT
+
+In Schritt 3 steht bei Heimspiel, Erinnerung, Ergebnis, Wochenvorschau und
+Ergebnisse der Woche der Abschnitt **„Aus dem Spielplan“**. Einmal je Runde
+den Vereinsspielplan in click-TT markieren, kopieren und dort einfügen
+(`spielplanLesen()` in `app.js`). Danach:
+
+* Heimspiel / Erinnerung: kommendes Heimspiel wählen → Mannschaft, Gegner,
+  Datum, Uhrzeit sind gesetzt.
+* Ergebnis: gespieltes Spiel wählen → zusätzlich Punkte und Ausgang.
+* Wochenvorschau / Ergebnisse der Woche: „Spiele aus KW … übernehmen“ füllt
+  bis zu sechs Spiele der gewählten Woche.
+
+Der Leser ist tolerant gegenüber der Art, wie Browser Tabellen kopieren
+(Tabs, Zeilenumbrüche, mehrere Leerzeichen). Ein Spiel beginnt an einer
+Uhrzeit, das Datum gilt bis zum nächsten; die eigene Mannschaft erkennt er an
+„Hohentengen“ (II → 2, Jugend → U19), der Gegner ist die Nachbarzelle.
+Liga und Halle kommen nicht aus dem Spielplan. Gespeichert wird nur auf dem
+Gerät (`localStorage`, Schlüssel `svh-media-generator-spielplan`).
+
+### Als App auf dem Homescreen
+
+`manifest.webmanifest` und die Symbole in `assets/icons/` sorgen dafür, dass
+„Zum Home-Bildschirm“ (iPhone, Teilen-Menü) bzw. „App installieren“
+(Android) das Vereinswappen zeigt und der Generator ohne Browserleiste
+öffnet.
+
 ### Vorschläge beim Tippen
 
 Gegner (auch in Wochenvorschau und Ergebnissen der Woche), Halle, Liga und
