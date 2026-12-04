@@ -190,22 +190,41 @@ Beim reinen A4-Aushang gibt es keinen Beitragstext.
 ### Spielplan aus click-TT
 
 In Schritt 3 steht bei Heimspiel, Erinnerung, Ergebnis, Wochenvorschau und
-Ergebnisse der Woche der Abschnitt **„Aus dem Spielplan“**. Einmal je Runde
-den Vereinsspielplan in click-TT markieren, kopieren und dort einfügen
-(`spielplanLesen()` in `app.js`). Danach:
+Ergebnisse der Woche der Abschnitt **„Aus dem Spielplan“**:
 
 * Heimspiel / Erinnerung: kommendes Heimspiel wählen → Mannschaft, Gegner,
-  Datum, Uhrzeit sind gesetzt.
+  Datum, Uhrzeit, Liga und Halle sind gesetzt.
 * Ergebnis: gespieltes Spiel wählen → zusätzlich Punkte und Ausgang.
 * Wochenvorschau / Ergebnisse der Woche: „Spiele aus KW … übernehmen“ füllt
   bis zu sechs Spiele der gewählten Woche.
 
-Der Leser ist tolerant gegenüber der Art, wie Browser Tabellen kopieren
-(Tabs, Zeilenumbrüche, mehrere Leerzeichen). Ein Spiel beginnt an einer
-Uhrzeit, das Datum gilt bis zum nächsten; die eigene Mannschaft erkennt er an
-„Hohentengen“ (II → 2, Jugend → U19), der Gegner ist die Nachbarzelle.
-Liga und Halle kommen nicht aus dem Spielplan. Gespeichert wird nur auf dem
-Gerät (`localStorage`, Schlüssel `svh-media-generator-spielplan`).
+Alles bleibt danach von Hand änderbar, und ohne Spielplan läuft der Generator
+wie bisher.
+
+**Automatisch (Beta).** Die GitHub-Action `.github/workflows/spielplan.yml`
+ruft mit `tools/spielplan_holen.py` mehrmals täglich den Vereinsspielplan der
+Saison bei click-TT ab (TTBW, Vereinskennung `4264`, dazu die Spiellokale von
+der Vereinsseite) und legt `spielplan.json` in den Branch **`spielplan-daten`**
+– nur wenn sich etwas geändert hat. `main` und damit die Live-Seite bleiben
+unberührt. Der Generator lädt die Datei beim Start über
+`raw.githubusercontent.com` (`SPIELPLAN_URL` in `app.js`); in der Oberfläche
+steht dann „Beta · Automatisch aus click-TT geladen“.
+
+* Von Hand starten: GitHub → Actions → Spielplan → „Run workflow“.
+* Schlägt der Abruf fehl (z. B. weil click-TT sein Seitenlayout ändert),
+  schickt GitHub eine Mail; im Generator bleibt der letzte Stand stehen.
+* myTischtennis.de lässt sich so nicht abrufen (Verifizierungsseite gegen
+  Bots); click-TT liefert dieselben Daten.
+* Ligakürzel werden ausgeschrieben (`E BOL` → Bezirksoberliga,
+  `J19 KLB` → Jugend 19 Kreisliga B); Mannschaften aus Jugendligen werden U19.
+
+**Von Hand.** Die Tabelle aus click-TT oder myTischtennis markieren, kopieren
+und unter „Spielplan selbst einfügen“ einfügen (`spielplanLesen()`). Das hat
+auf diesem Gerät Vorrang vor dem automatischen Spielplan, bis man „Wieder den
+automatischen Spielplan nutzen“ wählt. Der Leser ist tolerant gegenüber der
+Art, wie Browser Tabellen kopieren (Tabs, Zeilenumbrüche, mehrere
+Leerzeichen). Gespeichert wird nur auf dem Gerät (`localStorage`, Schlüssel
+`svh-media-generator-spielplan`).
 
 ### Als App auf dem Homescreen
 

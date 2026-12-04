@@ -254,3 +254,5 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-ca
 .sp-ein summary{cursor:pointer;color:#F5F2EE;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;letter-spacing:0.1em;text-transform:uppercase;padding:4px 0}
 .sp-ein[open]{display:flex;flex-direction:column;gap:10px}
 .sp-ein .sp-ta{min-height:96px;overflow:auto;font-size:16px}
+.sp-quelle{display:block}
+.beta{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#0c0c0c;background:#E8A33D;border-radius:4px;padding:1px 6px;margin-right:4px;vertical-align:1px}

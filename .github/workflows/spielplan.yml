@@ -1,0 +1,42 @@
+# Spielplan aus click-TT holen (Beta). Ergebnis: spielplan.json im Branch
+# „spielplan-daten“, den der Generator beim Start lädt. Die Live-Seite (main)
+# bleibt dabei unberührt. Von Hand starten: Actions → Spielplan → Run workflow.
+name: Spielplan
+on:
+  schedule:
+    # Zeiten in UTC: morgens und mittags, dazu Fr–So abends für frische Ergebnisse.
+    - cron: '15 4 * * *'
+    - cron: '15 11 * * *'
+    - cron: '30 20,21 * * 5,6,0'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: spielplan
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Daten-Branch holen (oder neu anlegen)
+        run: |
+          if git ls-remote --exit-code --heads origin spielplan-daten >/dev/null; then
+            git fetch --depth 1 origin spielplan-daten
+            git worktree add daten FETCH_HEAD
+          else
+            git worktree add --detach daten
+            git -C daten checkout -q --orphan spielplan-daten
+            git -C daten rm -rfq .
+          fi
+      - name: Spielplan abrufen
+        run: python3 tools/spielplan_holen.py daten/spielplan.json
+      - name: Speichern, falls geändert
+        run: |
+          cd daten
+          git add spielplan.json
+          if git diff --cached --quiet; then echo 'Keine Änderung.'; exit 0; fi
+          git config user.name 'github-actions'
+          git config user.email 'github-actions@users.noreply.github.com'
+          git commit -qm "Spielplan aktualisiert"
+          git push origin HEAD:spielplan-daten

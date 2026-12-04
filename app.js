@@ -1427,21 +1427,47 @@ function occasionById(id) {
 
 /* ---------- Eingabefelder ---------- */
 /* ---------- Spielplan aus click-TT ----------
-   Man kopiert den Vereinsspielplan (Tabelle) aus click-TT oder myTischtennis
-   und fügt ihn einmal ein. Daraus werden Heimspiel, Erinnerung, Ergebnis,
-   Wochenvorschau und Ergebnisse der Woche vorausgefüllt. Gespeichert wird
-   nur auf dem Gerät.
+   Zwei Quellen, beide liefern dieselben Spiel-Datensätze:
 
-   Der Leser ist bewusst tolerant: Zellen dürfen durch Tabs, Zeilenumbrüche
-   oder mehrere Leerzeichen getrennt sein (je nach Browser und Gerät beim
-   Kopieren). Ein Spiel beginnt an einer Uhrzeit; ein Datum gilt, bis ein
-   neues kommt (click-TT schreibt es bei mehreren Spielen am selben Tag nur
-   einmal). Die eigene Mannschaft erkennt man an „Hohentengen“, der Gegner
-   ist die Nachbarzelle. */
+   1. Automatisch (Beta): Eine GitHub-Action (.github/workflows/spielplan.yml,
+      tools/spielplan_holen.py) holt den Vereinsspielplan mehrmals täglich aus
+      click-TT und legt ihn als spielplan.json in den Branch spielplan-daten.
+      Der Generator lädt die Datei beim Start (SPIELPLAN_URL).
+   2. Von Hand: Man kopiert die Tabelle aus click-TT oder myTischtennis und
+      fügt sie ein. Das geht immer und hat Vorrang, solange es gespeichert ist
+      – auch als Notlösung, falls der automatische Abruf einmal ausfällt.
+
+   Der Leser für die eingefügte Tabelle ist tolerant: Zellen dürfen durch
+   Tabs, Zeilenumbrüche oder mehrere Leerzeichen getrennt sein. Ein Spiel
+   beginnt an einer Uhrzeit; ein Datum gilt, bis ein neues kommt (click-TT
+   schreibt es bei mehreren Spielen am selben Tag nur einmal). Die eigene
+   Mannschaft erkennt man an „Hohentengen“, der Gegner ist die Nachbarzelle. */
+var SPIELPLAN_URL = 'https://raw.githubusercontent.com/janvollmuth/sv-hohentengen-tt-media-generator/spielplan-daten/spielplan.json';
 var SPIELPLAN_STORE = 'svh-media-generator-spielplan';
-var spielplan = null;
+var spielplan = null;      /* von Hand eingefügt (pro Gerät gespeichert) */
+var spielplanAuto = null;  /* automatisch geladen (Beta) */
+var spielplanAutoFehler = false;
 try { spielplan = JSON.parse(localStorage.getItem(SPIELPLAN_STORE) || 'null'); } catch (e) { spielplan = null; }
 var SP_ANLAESSE = { ankuendigung: 'heim', erinnerung: 'heim', ergebnis: 'ergebnis', wochenvorschau: 'woche', ergebnisse: 'woche' };
+
+/* Ligakürzel aus click-TT („E BOL“, „J19 KLB“) in Klartext für das Feld Liga. */
+var SP_LIGEN = {
+  OL: 'Oberliga', RL: 'Regionalliga', VL: 'Verbandsliga', VOL: 'Verbandsoberliga',
+  LL: 'Landesliga', BOL: 'Bezirksoberliga', BL: 'Bezirksliga', BK: 'Bezirksklasse',
+  KL: 'Kreisliga', KK: 'Kreisklasse'
+};
+function spLigaName(kurz) {
+  var m = /^([A-Z]+)(\d*)\s+([A-Z]+)$/.exec(String(kurz || '').trim());
+  if (!m) return '';
+  var stufe = m[3], gruppe = '';
+  if (!SP_LIGEN[stufe] && SP_LIGEN[stufe.slice(0, -1)]) { gruppe = ' ' + stufe.slice(-1); stufe = stufe.slice(0, -1); }
+  if (!SP_LIGEN[stufe]) return '';
+  var wer = m[1] === 'J' ? 'Jugend ' + m[2] + ' ' : m[1] === 'M' ? 'Mädchen ' + m[2] + ' ' : '';
+  return wer + SP_LIGEN[stufe] + gruppe;
+}
+function spIstJugend(liga, name) {
+  return /^(J|M)\d/.test(String(liga || '')) || /jugend|jungen|U\s?1[5-9]|nachwuchs/i.test(name);
+}
 
 function spZeit(z) {
   var m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(z);
@@ -1461,18 +1487,43 @@ function spDatum(z) {
 function spIstVerein(z) {
   if (!/[A-Za-zÄÖÜäöüß]{3}/.test(z)) return false;
   if (/^(Mo|Di|Mi|Do|Fr|Sa|So)\.?$/i.test(z)) return false;
-  if (/^(Bericht|Spielbericht|Ergebnis|genehmigt|verlegt|nicht gespielt|kampflos|Spiellokal|Halle|Liga|Tag|Datum|Zeit|Heimmannschaft|Gastmannschaft|Spiele|Nr\.?)$/i.test(z)) return false;
+  if (/^[A-Z]+\d*\s+[A-Z]{2,4}$/.test(z)) return false; /* Ligakürzel */
+  if (/^(Bericht|Spielbericht|Ergebnis|genehmigt|verlegt|nicht gespielt|kampflos|Spiellokal|Ort|Halle|Liga|Tag|Datum|Zeit|Heimmannschaft|Gastmannschaft|Spiele|Nr\.?)$/i.test(z)) return false;
   return true;
 }
 /* Eigene Mannschaft auf die Schreibweise der Auswahlliste bringen:
-   „SV Hohentengen II“ → „SV Hohentengen 2“, Jugend → U19. */
-function spEigeneMannschaft(z) {
-  var roem = /\b(III|II|I|3|2|1)\s*$/.exec(z.replace(/\s*\(.*\)\s*$/, ''));
+   „SV Hohentengen II“ → „SV Hohentengen 2“, Jugendliga → U19. */
+function spEigeneMannschaft(name, liga) {
+  var roem = /\b(III|II|I|3|2|1)\s*$/.exec(name.replace(/\s*\(.*\)\s*$/, ''));
   var nr = roem ? ({ I: 1, II: 2, III: 3 }[roem[1]] || Number(roem[1])) : 1;
-  var jugend = /jugend|jungen|U\s?1[5-9]|nachwuchs/i.test(z);
-  var name = 'SV Hohentengen' + (jugend ? ' U19' : '') + (nr > 1 ? ' ' + nr : '');
+  var team = 'SV Hohentengen' + (spIstJugend(liga, name) ? ' U19' : '') + (nr > 1 ? ' ' + nr : '');
   var liste = (fieldById('heim').optionsByDept || {}).tt || [];
-  return liste.indexOf(name) > -1 ? name : null;
+  return liste.indexOf(team) > -1 ? team : null;
+}
+
+/* Gemeinsamer Datensatz für beide Quellen. r: datum, zeit, heim, gast,
+   stand („9:5“ aus Sicht der Heimmannschaft), liga (Kürzel), ort (Nummer). */
+function spSpiel(r, hallen) {
+  var wirHeim = /hohentengen/i.test(r.heim);
+  if (!wirHeim && !/hohentengen/i.test(r.gast)) return null;
+  var team = spEigeneMannschaft(wirHeim ? r.heim : r.gast, r.liga);
+  if (!team) return null;
+  var st = /^(\d{1,2}):(\d{1,2})$/.exec(r.stand || '');
+  return {
+    d: r.datum, t: r.zeit, team: team,
+    gegner: spGegnerName(String(wirHeim ? r.gast : r.heim).replace(/\s*\(.*\)\s*$/, ''), r.liga),
+    heimspiel: wirHeim,
+    h: st ? (wirHeim ? st[1] : st[2]) : '',
+    g: st ? (wirHeim ? st[2] : st[1]) : '',
+    liga: spLigaName(r.liga),
+    /* Spiellokal-Nummer gilt nur daheim für unsere Hallen. */
+    halle: wirHeim && hallen && r.ort && hallen[r.ort] ? hallen[r.ort] : ''
+  };
+}
+
+/* Vereinsinternes Spiel: auch der Gegner in unserer Schreibweise. */
+function spGegnerName(name, liga) {
+  return /hohentengen/i.test(name) ? (spEigeneMannschaft(name, liga) || name) : name;
 }
 
 function spielplanLesen(text) {
@@ -1496,30 +1547,27 @@ function spielplanLesen(text) {
 
   var spiele = [], datum = null, reihe = null;
   function abschliessen() {
-    if (!reihe || !reihe.datum) { reihe = null; return; }
-    var z = reihe.zellen, i, eigen = -1;
-    for (i = 0; i < z.length; i++) if (/hohentengen/i.test(z[i])) { eigen = i; break; }
-    if (eigen < 0) { reihe = null; return; }
-    /* Heim steht vor Gast. Nachbar rechts ist ein Verein → wir sind Heim. */
-    var heimspiel, gegner;
-    var rechts = z[eigen + 1], links = z[eigen - 1];
-    if (rechts && spIstVerein(rechts) && !/^\d+:\d+$/.test(rechts)) { heimspiel = true; gegner = rechts; }
-    else if (links && spIstVerein(links)) { heimspiel = false; gegner = links; }
-    else { reihe = null; return; }
-    var team = spEigeneMannschaft(z[eigen]);
-    if (!team) { reihe = null; return; }
-    var stand = null;
-    for (i = eigen + 1; i < z.length; i++) {
-      var s = /^(\d{1,2}):(\d{1,2})$/.exec(z[i]);
-      if (s) { stand = [s[1], s[2]]; break; }
-    }
-    spiele.push({
-      d: reihe.datum, t: reihe.zeit, team: team,
-      gegner: gegner.replace(/\s*\(.*\)\s*$/, ''), heimspiel: heimspiel,
-      h: stand ? (heimspiel ? stand[0] : stand[1]) : '',
-      g: stand ? (heimspiel ? stand[1] : stand[0]) : ''
-    });
+    var r = reihe;
     reihe = null;
+    if (!r || !r.datum) return;
+    var z = r.zellen, i, eigen = -1;
+    for (i = 0; i < z.length; i++) if (/hohentengen/i.test(z[i])) { eigen = i; break; }
+    if (eigen < 0) return;
+    /* Heim steht vor Gast. Nachbar rechts ist ein Verein → wir sind Heim. */
+    var heim, gast, idx;
+    var rechts = z[eigen + 1], links = z[eigen - 1];
+    if (rechts && spIstVerein(rechts) && !/^\d+:\d+$/.test(rechts)) { heim = z[eigen]; gast = rechts; idx = eigen + 1; }
+    else if (links && spIstVerein(links)) { heim = links; gast = z[eigen]; idx = eigen; }
+    else return;
+    var stand = '', liga = '', ort = '';
+    for (i = idx + 1; i < z.length; i++) if (/^\d{1,2}:\d{1,2}$/.test(z[i])) { stand = z[i]; break; }
+    z.forEach(function (c) {
+      if (!liga && /^[A-Z]+\d*\s+[A-Z]{2,4}$/.test(c)) liga = c;
+      var o = /^\((\d+)\)$/.exec(c);
+      if (!ort && o) ort = o[1];
+    });
+    var s = spSpiel({ datum: r.datum, zeit: r.zeit, heim: heim, gast: gast, stand: stand, liga: liga, ort: ort });
+    if (s) spiele.push(s);
   }
   zellen.forEach(function (z) {
     var d = spDatum(z);
@@ -1533,13 +1581,43 @@ function spielplanLesen(text) {
     if (reihe) reihe.zellen.push(z);
   });
   abschliessen();
-  spiele.sort(function (a, b) { return (a.d + a.t) < (b.d + b.t) ? -1 : 1; });
-  return spiele;
+  return spSortiert(spiele);
+}
+function spSortiert(spiele) {
+  return spiele.sort(function (a, b) { return (a.d + a.t) < (b.d + b.t) ? -1 : 1; });
+}
+
+/* Automatischer Spielplan: einmal beim Start laden. Schlägt das fehl (kein
+   Netz, Datei fehlt), bleibt alles wie ohne – Einfügen von Hand geht immer. */
+function spielplanLaden() {
+  return fetch(SPIELPLAN_URL, { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('Spielplan → ' + r.status); return r.json(); })
+    .then(function (j) {
+      var spiele = (j.spiele || []).map(function (r) { return spSpiel(r, j.hallen); }).filter(Boolean);
+      if (!spiele.length) throw new Error('Spielplan leer');
+      spielplanAuto = { spiele: spSortiert(spiele), stand: j.abgerufen || '', saison: j.saison || '' };
+    })
+    .catch(function (e) { console.warn(e); spielplanAutoFehler = true; })
+    .then(function () {
+      /* Felder neu aufbauen, falls Schritt 3 gerade offen ist – aber nicht
+         mitten im Tippen. */
+      var fokus = document.activeElement;
+      if (SP_ANLAESSE[state.occasion] && !(fokus && fieldsBox.contains(fokus))) buildFields();
+    });
+}
+function spAktiv() {
+  if (spielplan && spielplan.spiele && spielplan.spiele.length) return { quelle: 'hand', spiele: spielplan.spiele };
+  if (spielplanAuto) return { quelle: 'auto', spiele: spielplanAuto.spiele };
+  return null;
 }
 
 function spSpeichern(spiele) {
   spielplan = { spiele: spiele, stand: isoDate(new Date()) };
   try { localStorage.setItem(SPIELPLAN_STORE, JSON.stringify(spielplan)); } catch (e) {}
+}
+function spLoeschen() {
+  spielplan = null;
+  try { localStorage.removeItem(SPIELPLAN_STORE); } catch (e) {}
 }
 function spLabel(s) {
   var d = parseIsoDate(s.d);
@@ -1553,6 +1631,11 @@ function spAusgang(h, g) {
   h = Number(h); g = Number(g);
   return h > g ? 'Sieg' : h < g ? 'Niederlage' : 'Unentschieden';
 }
+function spStandText(iso) {
+  var d = iso ? new Date(iso) : null;
+  if (!d || isNaN(d)) return '';
+  return fmtTag(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' Uhr';
+}
 
 /* Ein Spiel in Heimspiel / Erinnerung / Ergebnis übernehmen. */
 function spUebernehmen(s, occ) {
@@ -1560,6 +1643,8 @@ function spUebernehmen(s, occ) {
   spSetze('gegner', occ, s.gegner);
   spSetze('datum', occ, s.d);
   spSetze('uhrzeit', occ, s.t);
+  if (s.liga) spSetze('liga', occ, s.liga);
+  if (s.halle) spSetze('halle', occ, s.halle);
   if (s.h !== '') {
     spSetze('punkteHeim', occ, s.h);
     spSetze('punkteGast', occ, s.g);
@@ -1567,12 +1652,12 @@ function spUebernehmen(s, occ) {
   }
 }
 /* Alle Spiele der gewählten Woche in Wochenvorschau / Ergebnisse der Woche. */
-function spWocheUebernehmen(occ) {
+function spWocheUebernehmen(occ, spiele) {
   var vor = occ === 'wochenvorschau' ? 'wv' : 'we';
   var wd = parseIsoDate(valueOf(fieldById(vor + 'Zeitraum'), occ));
   if (!wd) return 0;
   var mo = isoDate(mondayOf(wd)), so = isoDate(plusDays(mondayOf(wd), 6));
-  var liste = spielplan.spiele.filter(function (s) { return s.d >= mo && s.d <= so; }).slice(0, 6);
+  var liste = spiele.filter(function (s) { return s.d >= mo && s.d <= so; }).slice(0, 6);
   for (var i = 1; i <= 6; i++) {
     var s = liste[i - 1];
     spSetze(vor + 'Team' + i, occ, s ? s.team : '');
@@ -1604,25 +1689,43 @@ function spielplanBlock(occ) {
     persist();
     paintNow();
     buildFields();
-    var neu = document.querySelector('.sp .f-note');
+    var neu = document.querySelector('.sp .sp-msg');
     if (neu && text) neu.textContent = text;
   }
 
-  var hat = spielplan && spielplan.spiele && spielplan.spiele.length;
-  if (hat && art === 'woche') {
+  var aktiv = spAktiv();
+  /* Woher der Spielplan kommt: automatisch (mit Beta-Marke) oder von Hand. */
+  var quelle = document.createElement('div');
+  quelle.className = 'f-note sp-quelle';
+  if (aktiv && aktiv.quelle === 'auto') {
+    var beta = document.createElement('span');
+    beta.className = 'beta';
+    beta.textContent = 'Beta';
+    quelle.appendChild(beta);
+    quelle.appendChild(document.createTextNode(' Automatisch aus click-TT geladen, ' + aktiv.spiele.length + ' Spiele'
+      + (spielplanAuto.stand ? ', Stand ' + spStandText(spielplanAuto.stand) : '') + '. Bitte vor dem Posten kurz prüfen.'));
+  } else if (aktiv) {
+    quelle.textContent = 'Von Hand eingefügt: ' + aktiv.spiele.length + ' Spiele, Stand ' + fmtTag(parseIsoDate(spielplan.stand)).slice(4);
+  } else {
+    quelle.textContent = spielplanAutoFehler
+      ? 'Der automatische Spielplan (Beta) ist gerade nicht erreichbar. Du kannst ihn unten von Hand einfügen – oder alles direkt eintragen.'
+      : 'Spielplan einfügen, dann füllen sich Gegner, Datum und Uhrzeit von selbst. Eintragen von Hand geht natürlich weiterhin.';
+  }
+
+  if (aktiv && art === 'woche') {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'ghost sp-b';
     var wf = fieldById(occ === 'wochenvorschau' ? 'wvZeitraum' : 'weZeitraum');
     b.textContent = 'Spiele aus ' + (fmtPicker(wf, valueOf(wf, occ)).split(' · ')[0] || 'dieser Woche') + ' übernehmen';
     b.addEventListener('click', function () {
-      var n = spWocheUebernehmen(occ);
+      var n = spWocheUebernehmen(occ, aktiv.spiele);
       fertig(n ? n + (n === 1 ? ' Spiel' : ' Spiele') + ' übernommen – unten prüfen.' : 'In dieser Woche steht kein Spiel im Spielplan. Unten bei „Woche“ eine andere wählen.');
     });
     box.appendChild(b);
-  } else if (hat) {
+  } else if (aktiv) {
     var heute = isoDate(new Date());
-    var liste = spielplan.spiele.filter(function (s) {
+    var liste = aktiv.spiele.filter(function (s) {
       return art === 'heim' ? s.heimspiel && s.d >= heute : s.h !== '';
     });
     if (art === 'ergebnis') liste = liste.slice().reverse();
@@ -1642,28 +1745,27 @@ function spielplanBlock(occ) {
     sel.disabled = !liste.length;
     sel.addEventListener('change', function () {
       if (sel.value === '') return;
-      spUebernehmen(liste[Number(sel.value)], occ);
-      fertig('Übernommen – Liga und Halle bitte unten prüfen.');
+      var s = liste[Number(sel.value)];
+      spUebernehmen(s, occ);
+      fertig('Übernommen – ' + (s.halle ? 'unten kurz prüfen.' : 'Halle bitte unten prüfen.'));
     });
     box.appendChild(sel);
   }
-  if (hat) {
-    msg.textContent = spielplan.spiele.length + ' Spiele gespeichert, Stand ' + fmtTag(parseIsoDate(spielplan.stand)).slice(4) + '.';
-  } else {
-    msg.textContent = 'Einmal den Spielplan einfügen, dann füllen sich Gegner, Datum und Uhrzeit von selbst.';
-  }
+  msg.className = 'f-note sp-msg';
   box.appendChild(msg);
+  box.appendChild(quelle);
 
-  /* Einfügen / ersetzen, eingeklappt sobald ein Spielplan da ist. */
+  /* Von Hand einfügen / ersetzen. Eingeklappt, sobald ein Spielplan da ist. */
   var det = document.createElement('details');
   det.className = 'sp-ein';
-  det.open = !hat;
+  det.open = !aktiv;
   var sum = document.createElement('summary');
-  sum.textContent = hat ? 'Spielplan ersetzen' : 'Spielplan aus click-TT einfügen';
+  sum.textContent = aktiv && aktiv.quelle === 'hand' ? 'Spielplan ersetzen' : 'Spielplan selbst einfügen';
   det.appendChild(sum);
   var hilfe = document.createElement('div');
   hilfe.className = 'f-note';
-  hilfe.textContent = 'In click-TT beim Verein „Spielplan“ öffnen (Vor- oder Rückrunde), die Tabelle von der ersten bis zur letzten Zeile markieren, kopieren und hier einfügen.';
+  hilfe.textContent = 'In click-TT oder myTischtennis den Spielplan des Vereins öffnen, die Tabelle von der ersten bis zur letzten Zeile markieren, kopieren und hier einfügen.'
+    + (spielplanAuto ? ' Das hat Vorrang vor dem automatischen Spielplan.' : '');
   var ta = document.createElement('textarea');
   ta.className = 'sp-ta';
   ta.rows = 4;
@@ -1686,6 +1788,14 @@ function spielplanBlock(occ) {
     fertig(spiele.length + ' Spiele erkannt (' + heim + ' daheim, ' + (spiele.length - heim) + ' auswärts).');
   });
   det.appendChild(hilfe); det.appendChild(ta); det.appendChild(ok); det.appendChild(info);
+  if (aktiv && aktiv.quelle === 'hand' && spielplanAuto) {
+    var zurueck = document.createElement('button');
+    zurueck.type = 'button';
+    zurueck.className = 'ghost sp-b';
+    zurueck.textContent = 'Wieder den automatischen Spielplan nutzen';
+    zurueck.addEventListener('click', function () { spLoeschen(); fertig(''); });
+    det.appendChild(zurueck);
+  }
   box.appendChild(det);
   return box;
 }
@@ -2685,3 +2795,4 @@ packBtn.addEventListener('click', function () {
 
 boot();
 FONTS_READY.then(buildFontCSS);
+spielplanLaden();
