@@ -3,8 +3,26 @@
 Läuft als statische Seite auf GitHub Pages:
 **https://janvollmuth.github.io/sv-hohentengen-tt-media-generator/**
 
-Ablauf für die Kollegen: Anlass wählen → Format wählen → Design wählen →
-Texte und Foto einsetzen → Bild speichern. Am Layout kann nichts verrutschen.
+Ablauf für die Kollegen, in vier Schritten: Anlass → Format & Design →
+Foto und Texte → Speichern & Teilen. Am Layout kann nichts verrutschen.
+
+### Geführter Ablauf
+
+Es ist immer nur ein Schritt offen (`goStep()` / `stepView()` in `app.js`,
+Abschnitte `#st1`–`#st4` in `index.html`). Erledigte Schritte schrumpfen zu
+einer Zeile mit „ändern“, kommende stehen gestrichelt darunter, oben zeigt
+ein Balken „Schritt n von 4“.
+
+- **1 · Anlass:** Ein Tipp auf den Anlass führt direkt weiter. Die Zeile
+  „Abteilung“ erscheint erst, wenn mehr als eine Abteilung freigeschaltet ist.
+- **2 · Format & Design**, dann „Weiter zu den Inhalten“.
+- **3 · Foto und Texte:** Am Computer steht die Vorschau schon daneben, am
+  Handy (unter 900 px Breite) erst im nächsten Schritt.
+- **4 · Speichern & Teilen:** Bild und alle Export-Knöpfe, jeweils mit einer
+  Zeile, was der Knopf tut.
+
+Wer die Seite erneut öffnet und schon etwas gebaut hat, landet direkt in
+Schritt 3. Der Schritt selbst wird nicht gespeichert.
 
 ## Aufbau
 
@@ -162,7 +180,7 @@ Instagram-Account und Hashtags sind **fest** (`fixed: true`, kein Eingabefeld).
 
 ### Beitragstext
 
-Nach „Bild speichern“, „Alle Formate als Paket“ und „Video speichern“ zeigt
+Nach „Bild erstellen“, „Alle Formate auf einmal“ und „Video erstellen“ zeigt
 das Fenster einen fertigen Beitragstext mit den Angaben aus dem Bild und den
 Hashtags (`captionFor()` in `app.js`, ein Absatz je Anlass). Er lässt sich
 dort noch ändern. „Teilen“ legt ihn zugleich in die Zwischenablage, denn
@@ -351,7 +369,7 @@ Das Fußball-Design `designs/R.html` kommt genauso aus `Fussball-Design.dc.html`
 
 ## Video-Export
 
-Neben „Bild speichern“ gibt es bei animierten Layouts **„Video speichern“**: das
+Neben „Bild erstellen“ gibt es bei animierten Layouts **„Video erstellen“**: das
 Layout baut sich in rund acht Sekunden auf und bleibt dann stehen, insgesamt
 15 Sekunden. Heraus kommt ein MP4 (H.264), das sich direkt nach Instagram oder
 WhatsApp teilen lässt. Ton hat das Video keinen – Musik legt man in Instagram
@@ -400,7 +418,7 @@ Die Video-Bibliothek (mediabunny) wird erst beim ersten Klick nachgeladen.
 
 ### Vorschau ohne Export
 
-Neben „Video speichern" steht **„▶ Vorschau"**. Sie spielt die Animation
+Neben „Video erstellen" steht **„▶ Bewegung ansehen"**. Sie spielt die Animation
 direkt im Vorschaurahmen ab, ohne zu kodieren – gut, um Tempo und Reihenfolge
 zu prüfen, bevor man eine Datei erzeugt. Darunter erscheinen ein Zeitbalken
 sowie „Nochmal" und „Schließen".
@@ -411,13 +429,13 @@ sobald sich Text, Format, Anlass oder Design ändern – sonst liefe eine
 veraltete Fassung weiter.
 
 Die vorbereiteten Ebenen werden gemerkt: „Nochmal" startet sofort, und ein
-anschließendes „Video speichern" spart sich das erneute Rendern.
+anschließendes „Video erstellen" spart sich das erneute Rendern.
 
 ### Am Handy ausprobieren
 
 WebCodecs und `navigator.share` laufen nur in einem „secure context", also
 über HTTPS oder `localhost`. Ein einfaches `python3 -m http.server` reicht
-dafür nicht: über `http://192.168.x.x` bleibt „Video speichern" wirkungslos,
+dafür nicht: über `http://192.168.x.x` bleibt „Video erstellen" wirkungslos,
 während der Bild-Export dort normal funktioniert.
 
 ```bash
@@ -486,8 +504,8 @@ einfährt.
 des Layouts kurz ausgeblendet und danach wieder eingeblendet. Liefe ein
 zweiter Export gleichzeitig, würde er diesen Zwischenzustand als Normalzustand
 missverstehen und am Ende wiederherstellen — der Bild-Export lieferte dann ein
-fast leeres Bild, ohne jede Fehlermeldung. Darum sperren „Bild speichern",
-„Alle Formate als Paket", „Video speichern" und „▶ Vorschau" einander, solange
+fast leeres Bild, ohne jede Fehlermeldung. Darum sperren „Bild erstellen",
+„Alle Formate auf einmal", „Video erstellen" und „▶ Bewegung ansehen" einander, solange
 einer von ihnen arbeitet.
 
 Wie beim PNG-Export wird jede Ebene geprüft und notfalls neu gerendert:

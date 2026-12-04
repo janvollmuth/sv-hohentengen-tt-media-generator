@@ -466,7 +466,7 @@ function logoEntries() {
 }
 
 /* ---------- Zustand ---------- */
-var state = { seasonSeen: null, showArchive: false, dept: null, occasion: null, format: null, design: null, values: {}, occValues: {}, deptValues: {}, photos: {}, photoNames: {}, crops: {} };
+var state = { step: 1, seasonSeen: null, showArchive: false, dept: null, occasion: null, format: null, design: null, values: {}, occValues: {}, deptValues: {}, photos: {}, photoNames: {}, crops: {} };
 
 try {
   var saved = JSON.parse(localStorage.getItem(STORE) || '{}');
@@ -1250,6 +1250,12 @@ function boot() {
       return Promise.all(Object.keys(state.photos).map(function (k) { return usePhoto(state.photos[k]); }));
     })
     .then(function () {
+      /* Nur eine Abteilung frei: gleich wählen, die Zeile bleibt verborgen. */
+      var frei = DEPTS.filter(function (d) { return !d.disabled; });
+      if (!state.dept && frei.length === 1) state.dept = frei[0].id;
+      /* Wer schon etwas gebaut hat, landet direkt bei den Inhalten;
+         sync() stuft zurück, falls die Auswahl nicht mehr passt. */
+      state.step = state.occasion ? 3 : 1;
       buildDepts();
       buildOccasions();
       paintAll();
@@ -1327,7 +1333,8 @@ function pickOccasion(id) {
   var fmts = formatsFor(id);
   if (!fmts.some(function (f) { return f.id === state.format; })) state.format = fmts.length ? fmts[0].id : null;
   fixDesign();
-  persist(); sync();
+  persist();
+  goStep(2);
 }
 function pickFormat(id) {
   state.format = id;
@@ -1755,23 +1762,84 @@ function unlockBlock() {
   return box;
 }
 
+/* ---------- Geführter Ablauf ----------
+   1 Anlass → 2 Format & Design → 3 Inhalte → 4 Speichern & Teilen.
+   Offen ist immer nur state.step; Erledigtes steht als Zeile mit „ändern“
+   darüber, Kommendes gestrichelt darunter. */
+var STEP_NAMEN = ['Anlass', 'Format & Design', 'Inhalte', 'Speichern & Teilen'];
+
+function goStep(n) {
+  state.step = n;
+  sync();
+  /* Zum Anfang des offenen Schritts, damit man nicht in der Mitte der
+     vorigen Liste hängen bleibt. */
+  var ziel = n <= 1 ? null : (n >= 3 ? editor : document.getElementById('st' + n));
+  var y = ziel ? ziel.getBoundingClientRect().top + window.pageYOffset - 8 : 0;
+  if (n >= 3) {
+    var sum = document.getElementById('st' + (n - 1));
+    if (sum) y = sum.getBoundingClientRect().top + window.pageYOffset - 8;
+  }
+  try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+}
+
+function stepView(node) {
+  /* Zurückstufen, wenn ein Schritt noch nicht möglich ist. */
+  if (!state.occasion) state.step = 1;
+  else if (!node && state.step > 2) state.step = 2;
+  var step = state.step;
+
+  for (var i = 1; i <= 4; i++) {
+    var sec = document.getElementById('st' + i);
+    sec.classList.toggle('is-open', i === step);
+    sec.classList.toggle('is-done', i < step);
+    sec.classList.toggle('is-next', i > step);
+    sec.querySelector('.step-sum').disabled = i > step;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#dots span'), function (d, j) {
+    d.classList.toggle('on', j < step);
+  });
+  document.getElementById('dots-l').textContent = 'Schritt ' + step + ' von 4 · ' + STEP_NAMEN[step - 1];
+
+  var frei = DEPTS.filter(function (d) { return !d.disabled; });
+  deptsBox.hidden = frei.length < 2;
+  var occ = state.occasion ? occasionById(state.occasion).label : '';
+  if (occ && frei.length > 1) occ = (DEPTS.filter(function (d) { return d.id === state.dept; })[0] || {}).label + ' · ' + occ;
+  document.querySelector('#st1 .sum-v').textContent = occ;
+  var d = designs.filter(function (x) { return x.id === state.design; })[0];
+  document.querySelector('#st2 .sum-v').textContent = state.format ? formatById(state.format).label + (d ? ' · ' + d.name : '') : '';
+  document.querySelector('#st3 .sum-v').textContent = 'Foto & Texte';
+
+  editor.hidden = !node || step < 3;
+  editor.classList.toggle('at3', step === 3);
+  editor.classList.toggle('at4', step === 4);
+}
+
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-goto]') : null;
+  if (!b || b.disabled) return;
+  var n = parseInt(b.getAttribute('data-goto'), 10);
+  if (n !== state.step) goStep(n);
+});
+
 /* ---------- Ansicht ---------- */
 function sync() {
   Array.prototype.forEach.call(deptsBox.children, function (b) {
     b.setAttribute('aria-pressed', String(b.getAttribute('data-dept') === state.dept));
   });
-  if (!state.dept) { occsBox.innerHTML = ''; fmtsBox.innerHTML = ''; designsBox.innerHTML = ''; editor.hidden = true; return; }
+  if (!state.dept) { occsBox.innerHTML = ''; fmtsBox.innerHTML = ''; designsBox.innerHTML = ''; editor.hidden = true; stepView(null); return; }
   buildOccasions();
   Array.prototype.forEach.call(occsBox.children, function (b) {
     b.setAttribute('aria-pressed', String(b.getAttribute('data-occasion') === state.occasion));
   });
-  if (!state.occasion) { fmtsBox.innerHTML = ''; designsBox.innerHTML = ''; editor.hidden = true; return; }
+  if (!state.occasion) { fmtsBox.innerHTML = ''; designsBox.innerHTML = ''; editor.hidden = true; stepView(null); return; }
   buildFormats();
   buildDesigns();
 
   var node = state.design && state.format ? nodes[key(state.design, state.occasion, state.format)] : null;
-  if (!node) { editor.hidden = true; return; }
-  editor.hidden = false;
+  if (!node) { editor.hidden = true; stepView(null); return; }
+  /* Schritt-Ansicht vor dem Einhängen setzen: applyDecor misst das Layout
+     und braucht einen sichtbaren Rahmen. */
+  stepView(node);
 
   var fmt = formatById(state.format);
   var scale = Math.min(FRAME_W / fmt.w, FRAME_H / fmt.h);
@@ -1790,7 +1858,12 @@ function sync() {
   var others = formatsForDesign(state.occasion, state.design);
   var packBtn = document.getElementById('save-pack');
   packBtn.hidden = others.length < 2;
-  packBtn.textContent = 'Alle ' + others.length + ' Formate als Paket';
+  document.getElementById('pack-h').hidden = packBtn.hidden;
+  packBtn.querySelector('.xb-t').textContent = 'Alle ' + others.length + ' Formate auf einmal';
+  packBtn.querySelector('.xb-s').textContent = others.map(function (f) { return f.label; }).join(', ') + ' – als einzelne Bilder';
+  document.getElementById('save-one').querySelector('.xb-s').textContent = fmt.id === 'a4'
+    ? 'Danach speichern, ausdrucken oder per Mail schicken'
+    : 'Danach teilen (Instagram, WhatsApp) oder speichern';
 
   /* Video-Export und Live-Vorschau (video.js): nur wo das Layout
      Animationen mitbringt und nicht für A4. Layouts ohne [data-anim]
@@ -1802,14 +1875,15 @@ function sync() {
   if (vidBtn) vidBtn.hidden = !animiert;
   var vorBtn = document.getElementById('preview-video');
   if (vorBtn) vorBtn.hidden = !animiert;
+  document.getElementById('video-h').hidden = !animiert;
   /* Beim Wechsel von Anlass, Format oder Design zeigt eine offene
      Vorschau das falsche Layout; die vorbereiteten Ebenen passen dann
      auch nicht mehr. */
   if (typeof videoAufraeumen === 'function') videoAufraeumen();
 
   hintEl.textContent = fmt.id === 'a4'
-    ? 'A4 mit 300 dpi — zum Ausdrucken oder per Mail an die Druckerei. Nach dem Erzeugen kannst du teilen oder speichern.'
-    : fmt.note + ' px. Nach dem Erzeugen kannst du teilen oder speichern — Teilen (Instagram, WhatsApp) bietet der Browser am Handy an.';
+    ? 'A4 mit 300 dpi — zum Ausdrucken oder per Mail an die Druckerei.'
+    : fmt.note + ' px, genau die Größe, die Instagram erwartet. Teilen bietet der Browser am Handy an, am Computer wird gespeichert.';
 
   buildFields();
   paintAll();
@@ -2252,8 +2326,10 @@ function deliver(files) {
 }
 function busy(btn, on, label) {
   btn.disabled = on;
-  if (on) { btn.dataset.old = btn.textContent; btn.textContent = label || 'Moment …'; }
-  else if (btn.dataset.old) { btn.textContent = btn.dataset.old; }
+  /* Export-Knöpfe mit Erklärzeile: nur die Hauptzeile tauschen. */
+  var t = btn.querySelector('.xb-t') || btn;
+  if (on) { btn.dataset.old = t.textContent; t.textContent = label || 'Moment …'; }
+  else if (btn.dataset.old) { t.textContent = btn.dataset.old; }
 }
 function fail(e) {
   console.error(e);

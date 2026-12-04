@@ -13,7 +13,7 @@ Anlässe der Saison-Designs sind animiert. Der Plan steht in
 **`docs/PLAN-video-export.md`** und hält auch die Choreografien fest (Abschnitte 4 und 4a).
 Mit dem Plan arbeiten, Abweichungen vorher mit Jan klären.
 
-Tempo und Ablauf prüft man im Generator selbst mit „▶ Vorschau“. Die frühere
+Tempo und Ablauf prüft man im Generator selbst mit „▶ Bewegung ansehen“. Die frühere
 Referenzseite `dev/video-vorschau/` ist entfallen — sie enthielt eingefrorene Kopien der
 Layouts und wäre mit jeder Design-Änderung weiter auseinandergelaufen.
 
