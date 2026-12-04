@@ -38,12 +38,13 @@ function occasionsFor(dept) {
 }
 
 var FORMATS = [
-  /* ratio 2: Export in doppelter Auflösung. Instagram/WhatsApp rechnen
-     selbst herunter – aus der größeren Vorlage wird Schrift dabei deutlich
-     schärfer als aus 1080 px. */
-  { id: 'story', label: 'Story & WhatsApp', note: '2160 × 3840', w: 1080, h: 1920, ratio: 2 },
-  { id: 'post45', label: 'Beitrag 4:5', note: '2160 × 2700', w: 1080, h: 1350, ratio: 2 },
-  { id: 'post11', label: 'Beitrag 1:1', note: '2160 × 2160', w: 1080, h: 1080, ratio: 2 },
+  /* Gerendert wird in doppelter Auflösung (ratio 2, glatte Kanten), geliefert
+     aber genau in Instagram-Größe (out = 1). Größere Bilder rechnet Instagram
+     selbst herunter – mit einfacherem Filter und härterer Kompression, kleine
+     Schrift wirkt dann weich. Das saubere Halbieren übernehmen wir. */
+  { id: 'story', label: 'Story & WhatsApp', note: '1080 × 1920', w: 1080, h: 1920, ratio: 2, out: 1 },
+  { id: 'post45', label: 'Beitrag 4:5', note: '1080 × 1350', w: 1080, h: 1350, ratio: 2, out: 1 },
+  { id: 'post11', label: 'Beitrag 1:1', note: '1080 × 1080', w: 1080, h: 1080, ratio: 2, out: 1 },
   { id: 'a4', label: 'A4-Aushang', note: 'zum Ausdrucken', w: 1240, h: 1754, ratio: 2 }
 ];
 
@@ -1874,6 +1875,29 @@ function renderPng(node, occ, fmt, css, bg, rect, tries) {
   });
 }
 
+/* Auf Ausgabegröße verkleinern (fmt.out × Layoutgröße). Bei genau halber
+   Größe mittelt die bilineare Glättung je 2 × 2 Pixel – ein sauberer
+   Boxfilter, auf allen Browsern gleich. Formate ohne out bleiben unberührt. */
+function shrinkPng(url, fmt) {
+  if (!fmt.out || fmt.out >= fmt.ratio) return url;
+  return new Promise(function (res) {
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = Math.round(fmt.w * fmt.out); c.height = Math.round(fmt.h * fmt.out);
+        var x = c.getContext('2d');
+        x.imageSmoothingEnabled = true;
+        x.imageSmoothingQuality = 'high';
+        x.drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/png'));
+      } catch (e) { res(url); }
+    };
+    im.onerror = function () { res(url); };
+    im.src = url;
+  });
+}
+
 /* Erster Render einer Sitzung: einmal wegwerfen. Beim allerersten Durchlauf
    sind eingebettete Schriften und das Wappen noch nicht dekodiert und fehlen
    im Ergebnis. Kostet einmalig ~0,1 s. */
@@ -1899,7 +1923,7 @@ function renderFile(occ, fmtId, designId) {
       var rect = photoRectRatio(node, occ);
       return primeRenderer(node, bg).then(function () {
         return renderPng(node, occ, fmt, css, bg, rect, 0);
-      });
+      }).then(function (url) { return shrinkPng(url, fmt); });
     });
   })
     .then(function (url) { return fetch(url); })

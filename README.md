@@ -373,7 +373,7 @@ PNG überein, im Fotokasten ist er näher herangezoomt.
 | Dauer | 15 s, je Layout über `data-anim-duration` am Wurzelknoten änderbar |
 | Codec | H.264, 8 Mbit/s, Keyframe alle 2 s, MP4 mit `moov` vorne |
 
-Anders als beim Bild wird **nicht** in doppelter Auflösung exportiert: 4K-Video
+Anders als beim Bild wird **nicht** in doppelter Auflösung gerendert: 4K-Video
 zu kodieren scheitert auf vielen Handys.
 
 **Voraussetzung ist WebCodecs:** Chrome, Edge und Safari ab iOS 17. Ältere
@@ -496,6 +496,9 @@ Version.
 
 ## Exportgröße
 
-Story, 4:5 und 1:1 werden in doppelter Auflösung exportiert (2160 px breit),
-der A4-Aushang in 2480 × 3508 (300 dpi). Fotos werden intern mit bis zu
+Story, 4:5 und 1:1 werden in doppelter Auflösung gerendert (2160 px breit) und
+dann sauber auf genau 1080 px Breite halbiert (`out: 1` in `FORMATS`,
+`shrinkPng`). So muss Instagram nichts mehr umrechnen – größere Bilder
+verkleinert es selbst, mit gröberem Filter, und kleine Schrift wirkt weich.
+Der A4-Aushang in 2480 × 3508 (300 dpi). Fotos werden intern mit bis zu
 2600 px Kantenlänge gehalten (`PHOTO_MAX`).
