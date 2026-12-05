@@ -304,7 +304,7 @@
    "liga": "E KLC",
    "heim": "SG Aulendorf IV",
    "gast": "SV Hohentengen III",
-   "stand": ""
+   "stand": "8:8"
   },
   {
    "datum": "2026-12-05",
@@ -314,7 +314,7 @@
    "liga": "E BOL",
    "heim": "SV Hohentengen",
    "gast": "SV Rissegg",
-   "stand": ""
+   "stand": "9:7"
   },
   {
    "datum": "2026-12-05",
@@ -324,7 +324,7 @@
    "liga": "E BK",
    "heim": "SV Hohentengen II",
    "gast": "TSV Ertingen",
-   "stand": ""
+   "stand": "0:9"
   },
   {
    "datum": "2026-12-12",
@@ -507,5 +507,5 @@
    "stand": ""
   }
  ],
- "abgerufen": "2026-12-05T13:17+00:00"
+ "abgerufen": "2026-12-05T19:14+00:00"
 }
