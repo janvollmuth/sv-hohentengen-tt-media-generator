@@ -292,6 +292,12 @@ var FIELDS = [
       fb: '#1948 | #nurderSVH | #fussball | #gemeinsamfürdenSVH'
     } },
   { id: 'termin', computed: function (v) { return v.datum + ' · ' + v.uhrzeit + ' Uhr'; } },
+  /* Kopfzeile der Tabelle: „Ende Hinrunde · So, 06.12.“ – die Runde ergibt
+     sich aus den Spielen (tbHalbrunde), solange sie läuft nur „Stand …“. */
+  { id: 'tbKopf', computed: function (v) {
+      var h = tbHalbrundeAusWerten(v);
+      return (h && h.fertig ? 'Ende ' + h.runde + ' · ' : 'Stand ') + v.tbStand;
+    } },
   { id: 'paarung', computed: function (v) { return v.heim + ' – ' + v.gegner; } },
   /* Kürzel für den Ersatz-Wappenkreis: Vereinstyp UND Ortsname, damit zwei
      Vereine nie dasselbe Monogramm bekommen. Kurzwörter mit mehreren
@@ -1837,9 +1843,9 @@ function tbTabellen() { return spielplanAuto && spielplanAuto.tabellen ? spielpl
 
 /* Ist die Halbrunde fertig? Gepostet wird die Tabelle nur am Ende einer
    Halbrunde (Jans Vorgabe). Fertig heißt: jede Mannschaft hat gleich viele
-   Begegnungen, und zwar n−1 (Vorrunde) bzw. 2·(n−1) (Rückrunde).
+   Begegnungen, und zwar n−1 (Hinrunde) bzw. 2·(n−1) (Rückrunde).
    sp: Begegnungen je Mannschaft, n: Mannschaften in der Gruppe.
-   Ergebnis: { fertig, runde: 'Vorrunde'|'Rückrunde', offen: fehlende Spiele }
+   Ergebnis: { fertig, runde: 'Hinrunde'|'Rückrunde', offen: fehlende Spiele }
    oder null, wenn Angaben fehlen. */
 function tbHalbrunde(sp, n) {
   n = n || sp.length;
@@ -1853,12 +1859,13 @@ function tbHalbrunde(sp, n) {
   zahlen.forEach(function (z) { fehlend += Math.max(0, ziel - z); });
   /* Ausschnitt (mehr als zehn Mannschaften): die nicht gezeigten Zeilen
      kennen wir nicht, also nur prüfen, was da ist. */
-  return { fertig: fehlend === 0, runde: rueck ? 'Rückrunde' : 'Vorrunde', offen: Math.ceil(fehlend / 2) };
+  return { fertig: fehlend === 0, runde: rueck ? 'Rückrunde' : 'Hinrunde', offen: Math.ceil(fehlend / 2) };
 }
 /* Stand der Halbrunde nach den Feldern – gilt für automatisch, eingefügt
    und von Hand gleichermaßen. */
-function tbHalbrundeAusFeldern(occ) {
-  var v = resolved(occ), sp = [];
+function tbHalbrundeAusFeldern(occ) { return tbHalbrundeAusWerten(resolved(occ)); }
+function tbHalbrundeAusWerten(v) {
+  var sp = [];
   for (var i = 1; i <= TB_MAX; i++) if (String(v['tbName' + i] || '').trim()) sp.push(v['tbSp' + i]);
   return tbHalbrunde(sp, Number(v.tbAnzahl) || 0);
 }
@@ -3054,7 +3061,7 @@ function captionFor(occ) {
       break;
     case 'tabelle':
       var eigen = String(v['tbName' + v.tbEigen] || '').trim() ? Number(v.tbEigen) : null;
-      add('Tabelle ' + zeile(v.tbLiga) + (v.tbStand ? ' (Stand ' + v.tbStand + ')' : '') + ':');
+      add('Tabelle ' + zeile(v.tbLiga) + ' (' + v.tbKopf + '):');
       if (eigen) add(v['tbName' + eigen] + ' steht auf Platz ' + v['tbPl' + eigen] + ' mit ' + v['tbPkt' + eigen] + ' Punkten.');
       add('');
       for (var r = 1; r <= TB_MAX; r++) {

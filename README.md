@@ -178,6 +178,10 @@ Vereinsnamen schrumpfen in ihrer Spalte (`data-fit-line`, nicht unter
 `data-min-fs`). Felder: `tbLiga`, `tbStand`, `tbEigen`, `tbName1–10`,
 `tbSp1–10`, `tbPkt1–10`, `tbZone1–10`; der Rang `tbPl1–10` steht nicht im Formular.
 
+Kopfzeile: `tbKopf` (berechnet) zeigt am Ende einer Halbrunde „Ende
+Hinrunde · So, 06.12.“ bzw. „Ende Rückrunde · …“, solange sie läuft nur
+„Stand So, 06.12.“.
+
 Auf- und Abstiegsplätze: ein schmaler Farbstreifen vor dem Platz (grün
 Aufstieg, gelb Relegation, grau Abstieg) und darunter eine Legende, die nur
 die vorkommenden Zonen zeigt. Im Layout `data-zone="tbZone3"` am Streifen,
@@ -203,11 +207,11 @@ Woher die Daten kommen:
 
 **Nur am Ende einer Halbrunde.** Gepostet wird die Tabelle erst, wenn alle
 Mannschaften der Gruppe alle Spiele der Halbrunde gespielt haben: jede hat
-n−1 Begegnungen (Vorrunde) bzw. 2·(n−1) (Rückrunde), n = Mannschaften in der
+n−1 Begegnungen (Hinrunde) bzw. 2·(n−1) (Rückrunde), n = Mannschaften in der
 Gruppe (`tbHalbrunde()`). Geprüft wird die Spalte „Spiele“ in den Feldern,
 egal ob automatisch, eingefügt oder von Hand. Vorher stehen in Schritt 4
 statt der Export-Knöpfe ein Hinweis, wie viele Spiele noch fehlen. Die
-Auswahl „Aus click-TT“ zeigt je Mannschaft „Vorrunde fertig“ oder „noch n
+Auswahl „Aus click-TT“ zeigt je Mannschaft „Hinrunde fertig“ oder „noch n
 Spiele“. „Steht gerade an“ schlägt eine Tabelle nur vor, wenn ihre Halbrunde
 fertig ist und die Mannschaft in den letzten sieben Tagen gespielt hat.
 Grenzfall: Zieht eine Mannschaft zurück und click-TT führt sie weiter mit
