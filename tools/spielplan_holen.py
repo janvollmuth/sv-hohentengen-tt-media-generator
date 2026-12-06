@@ -12,6 +12,11 @@ Mannschaft die Gruppenseite). Fehlt eine Tabelle, bleibt der Spielplan
 trotzdem gültig – die Tabellen sind ein Zusatz. Offline: --mannschaften
 datei.html und --gruppe <gruppen-nr> datei.html (mehrfach).
 
+Je Tabelle kommen außerdem die noch offenen Begegnungen der laufenden
+Halbrunde dazu („offen“: Datum, Heim, Gast), aus dem Gruppen-Spielplan.
+Daraus zeigt der Generator, ab wann die Tabellen voraussichtlich gepostet
+werden können. Offline: --termine <gruppen-nr> datei.html (mehrfach).
+
 Liegt ausgabe.json schon vor und hat sich an Spielen und Hallen nichts
 geändert, bleibt die Datei unberührt (kein Commit). „abgerufen“ ist also der
 Zeitpunkt der letzten Änderung, nicht des letzten Abrufs.
@@ -168,6 +173,47 @@ def tabelle_lesen(seite):
     return out
 
 
+def termine_lesen(seite):
+    """Begegnungen eines Gruppen-Spielplans (displayDetail=meetings):
+    Datum, Heim, Gast, Ergebnis. Datum und Tag stehen nur in der ersten
+    Zeile eines Spieltags, die folgenden erben es."""
+    m = re.search(r'<table class="result-set".*?</table>', seite, re.S)
+    if not m:
+        raise ValueError('Kein Gruppen-Spielplan gefunden')
+    zeilen = re.findall(r'<tr.*?</tr>', m.group(0), re.S)
+    kopf = [text(c) for c in re.findall(r'<th[^>]*>(.*?)</th>', zeilen[0], re.S)]
+    try:
+        i = {k: kopf.index(k) for k in ('Datum', 'Heimmannschaft', 'Gastmannschaft', 'Spiele')}
+    except ValueError:
+        raise ValueError('Unerwartete Spalten im Gruppen-Spielplan: %r' % kopf)
+    out, datum = [], None
+    for z in zeilen[1:]:
+        c = [text(x) for x in re.findall(r'<td[^>]*>(.*?)</td>', z, re.S)]
+        if len(c) <= i['Spiele']:
+            continue
+        if re.match(r'\d{2}\.\d{2}\.\d{4}$', c[i['Datum']]):
+            d, mo, j = c[i['Datum']].split('.')
+            datum = '%s-%s-%s' % (j, mo, d)
+        elif c[i['Datum']] and not re.match(r'^\s*$', c[i['Datum']]):
+            datum = None  # Termin noch offen („n.V.“ o. ä.)
+        stand = c[i['Spiele']] if re.match(r'\d{1,2}:\d{1,2}$', c[i['Spiele']]) else ''
+        out.append({'datum': datum, 'heim': c[i['Heimmannschaft']], 'gast': c[i['Gastmannschaft']], 'stand': stand})
+    return out
+
+
+def termine_url(url, rueck):
+    """Gruppen-Spielplan der laufenden Halbrunde zur Gruppenseite."""
+    basis, _, query = url.partition('?')
+    teile = [t for t in query.split('&') if t and not re.match(r'(displayTyp|displayDetail)=', t)]
+    return basis + '?' + '&'.join(teile) + '&displayTyp=' + ('rueckrunde' if rueck else 'vorrunde') + '&displayDetail=meetings'
+
+
+def halbrunde_rueck(zeilen):
+    """Rückrunde, sobald eine Mannschaft mehr als n−1 Begegnungen hat."""
+    sp = [int(z['sp']) for z in zeilen if str(z['sp']).isdigit()]
+    return bool(sp) and max(sp) > len(zeilen) - 1
+
+
 def tabellen_holen(args):
     """Je Mannschaft des Vereins die Tabelle ihrer Gruppe. Fehler je Gruppe
     werden gemeldet, brechen aber nichts ab."""
@@ -178,6 +224,11 @@ def tabellen_holen(args):
             if a == '--gruppe':
                 offline[args[k + 1]] = open(args[k + 2], encoding='utf-8').read()
         laden = lambda m: offline[m['gruppe']]
+        termine_offline = {}
+        for k, a in enumerate(args):
+            if a == '--termine':
+                termine_offline[args[k + 1]] = open(args[k + 2], encoding='utf-8').read()
+        termine_laden = lambda m, rueck: termine_offline[m['gruppe']]
     else:
         liste = mannschaften_lesen(holen(BASIS + 'clubTeams?club=' + CLUB))
         cache = {}
@@ -186,6 +237,12 @@ def tabellen_holen(args):
             if m['url'] not in cache:
                 cache[m['url']] = holen('https://ttbw.click-tt.de' + m['url'] if m['url'].startswith('/') else m['url'])
             return cache[m['url']]
+
+        def termine_laden(m, rueck):
+            u = termine_url(m['url'], rueck)
+            if u not in cache:
+                cache[u] = holen('https://ttbw.click-tt.de' + u if u.startswith('/') else u)
+            return cache[u]
     out = []
     for m in liste:
         try:
@@ -195,8 +252,15 @@ def tabellen_holen(args):
             continue
         nr = nummer(m['mannschaft'])
         eigen = [z['platz'] for z in zeilen if re.search('hohentengen', z['name'], re.I) and nummer(z['name']) == nr]
-        out.append({'mannschaft': m['mannschaft'], 'liga': m['liga'], 'gruppe': m['gruppe'],
-                    'eigen': eigen[0] if eigen else None, 'zeilen': zeilen})
+        t = {'mannschaft': m['mannschaft'], 'liga': m['liga'], 'gruppe': m['gruppe'],
+             'eigen': eigen[0] if eigen else None, 'zeilen': zeilen}
+        try:
+            termine = termine_lesen(termine_laden(m, halbrunde_rueck(zeilen)))
+            t['offen'] = [{'datum': x['datum'], 'heim': x['heim'], 'gast': x['gast']}
+                          for x in termine if not x['stand']]
+        except Exception as e:  # ohne Termine fehlt nur das Datum im Hinweis
+            print('Termine %s (%s) übersprungen: %s' % (m['mannschaft'], m['liga'], e))
+        out.append(t)
     return out
 
 
@@ -245,7 +309,9 @@ def main():
     print('%d Spiele, %d mit Ergebnis, Hallen: %s' % (
         len(spiele), sum(1 for s in spiele if s['stand']), ', '.join(daten['hallen'].values())))
     for t in daten['tabellen']:
-        print('Tabelle %s · %s: %d Zeilen, eigener Platz %s' % (t['mannschaft'], t['liga'], len(t['zeilen']), t['eigen']))
+        print('Tabelle %s · %s: %d Zeilen, eigener Platz %s, offen: %s' % (
+            t['mannschaft'], t['liga'], len(t['zeilen']), t['eigen'],
+            ', '.join(sorted(set(str(x['datum']) for x in t.get('offen', [])))) or '–'))
 
 
 if __name__ == '__main__':

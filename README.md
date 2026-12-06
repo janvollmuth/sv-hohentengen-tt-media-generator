@@ -65,7 +65,7 @@ und in der Story Wappen, Foto & Rot und Anzeigetafel.
 | Spielerporträt | `portrait` | Story, 4:5, 1:1 |
 | Mitglieder werben | `werbung` | Story, 4:5, 1:1, A4 |
 | Vereinsnachricht | `nachricht` | Story, 4:5, 1:1, A4 |
-| Tabelle | `tabelle` | Story, 4:5, 1:1, A4 |
+| Tabellen | `tabelle` | Story, 4:5, 1:1 (als Karussell) |
 
 Die Fußballabteilung hat eigene Anlässe (Abteilung **Fußball** ganz oben).
 **Derzeit deaktiviert:** der Button ist sichtbar, aber nicht anwählbar. Zum
@@ -168,9 +168,9 @@ Liste gewählt (0–10); Sieg / Remis / Niederlage bildet der Generator selbst.
 „— kein Spiel —“ blendet die Zeile aus, ab fünf Spielen wird enger gesetzt.
 Felder: `weZeitraum`, `weTeam1–6`, `weGegner1–6`, `weHeim1–6`, `weGast1–6`.
 
-### Tabelle
+### Tabellen
 
-Anlass `tabelle` (nur im Saison-Design, alle vier Formate): Liga, „Stand vom“
+Anlass `tabelle` (Knopf „Tabellen“, nur im Saison-Design, Story, 4:5 und 1:1 – kein A4, kein „Alle Formate“): Liga, „Stand vom“
 und bis zu zehn Plätze mit Mannschaft, Spielen und Punkten. Die eigene
 Mannschaft wird rot hinterlegt (`tbEigen` = Zeile, im Layout
 `data-mark-if="tbEigen=3"` mit `data-mark-bg` / `data-mark-color`). Lange
@@ -186,13 +186,21 @@ Pluspunkten („Platz 3 – 2 Punkte hinter der Relegation“, „Platz 8 – 2 
 zur Relegation“), sonst „solides Mittelfeld“ bzw. der Punktestand. Der
 Zusatztext entfällt bei der Tabelle.
 
-**Karussell.** In Schritt 4 (nicht A4) erzeugt „Karussell: alle 5
-Mannschaften“ ein Bild je Mannschaft in der Reihenfolge Herren 1, 2, 3,
-U19 1, U19 2 (`TB_REIHENFOLGE`) samt gemeinsamem Beitragstext. Die beiden
-U19 spielen in derselben Gruppe: gleiche Tabelle, jeweils die eigene Zeile
-hervorgehoben. Der Knopf geht erst, wenn alle Halbrunden fertig sind, und
-nennt bis dahin, wo noch Spiele fehlen. Es nutzt nur die automatischen
-Daten; die eigenen Eingaben bleiben danach unverändert.
+**Karussell als normaler Weg.** Sobald die automatischen Tabellen da sind,
+stehen in Schritt 3 alle Mannschaften untereinander (Reihenfolge Herren 1, 2,
+3, U19 1, U19 2, `TB_REIHENFOLGE`), je mit Stand der Halbrunde, Platz und
+Fazit-Feld (grau der automatische Vorschlag). Ein Tipp auf eine Mannschaft
+zeigt ihr Bild in der Vorschau; darunter blättert „‹ Bild 2 von 5 ›“. Die
+Felder des gezeigten Bilds liegen eingeklappt unter „Bild n von Hand
+anpassen“. Eigene Änderungen merkt sich der Generator je Mannschaft
+(`karussellAnpassungen`, nur die Abweichungen vom click-TT-Stand); mit einem
+neuen click-TT-Stand gelten wieder die frischen Zahlen, „auf click-TT-Stand
+zurücksetzen“ verwirft sie vorher. In Schritt 4 ist „Karussell erstellen“
+der Hauptknopf (ein Bild je Mannschaft plus gemeinsamer Beitragstext);
+„Nur dieses Bild“ und das Video beziehen sich auf das gezeigte Bild. Die
+beiden U19 spielen in derselben Gruppe: gleiche Tabelle, jeweils die eigene
+Zeile hervorgehoben. Ohne automatische Tabellen bleibt der alte Weg
+(Einfügen oder von Hand, ein Bild).
 
 Kopfzeile: `tbKopf` (berechnet) zeigt am Ende einer Halbrunde „Ende
 Hinrunde · So, 06.12.“ bzw. „Ende Rückrunde · …“, solange sie läuft nur
@@ -212,9 +220,10 @@ Woher die Daten kommen:
 * **Automatisch (Beta):** `tools/spielplan_holen.py` holt neben dem Spielplan
   die Mannschaften des Vereins (`clubTeams?club=4264`) und je Mannschaft die
   Tabelle ihrer Gruppe (`groupPage`), Schlüssel `tabellen` in `spielplan.json`.
-  Schlägt nur der Tabellen-Abruf fehl, bleibt der letzte Stand stehen. In
-  Schritt 3 wählt man unter „Aus click-TT“ die Mannschaft; beim ersten Öffnen
-  ist die erste Mannschaft schon eingetragen. Hat eine Gruppe mehr als zehn
+  Schlägt nur der Tabellen-Abruf fehl, bleibt der letzte Stand stehen. Je
+  Tabelle kommen die offenen Begegnungen der laufenden Halbrunde dazu
+  (`offen`: Datum, Heim, Gast; aus dem Gruppen-Spielplan
+  `groupPage…&displayTyp=vorrunde|rueckrunde&displayDetail=meetings`). Hat eine Gruppe mehr als zehn
   Mannschaften, kommt der Ausschnitt um die eigene Mannschaft.
 * **Einfügen:** Tabelle in click-TT oder myTischtennis markieren, kopieren und
   unter „Tabelle selbst einfügen“ einfügen (`tabelleLesen()`); „Hohentengen“
@@ -227,13 +236,16 @@ n−1 Begegnungen (Hinrunde) bzw. 2·(n−1) (Rückrunde), n = Mannschaften in d
 Gruppe (`tbHalbrunde()`). Geprüft wird die Spalte „Spiele“ in den Feldern,
 egal ob automatisch, eingefügt oder von Hand. Vorher stehen in Schritt 4
 statt der Export-Knöpfe ein Hinweis, wie viele Spiele noch fehlen. Die
-Auswahl „Aus click-TT“ zeigt je Mannschaft „Hinrunde fertig“ oder „noch n
+Liste in Schritt 3 zeigt je Mannschaft „Hinrunde fertig“ oder „noch n
 Spiele“. „Steht gerade an“ schlägt eine Tabelle nur vor, wenn ihre Halbrunde
 fertig ist und die Mannschaft in den letzten sieben Tagen gespielt hat.
 Zusätzlich gilt (Jans Vorgabe): Solange laut click-TT auch nur eine der fünf
 Mannschaften noch Spiele der Halbrunde offen hat, sind alle Tabellen
 gesperrt, auch die schon fertigen – gepostet wird gemeinsam. Der Hinweis
-nennt dann, welche Mannschaften noch wie viele Spiele haben.
+nennt dann, welche Mannschaften noch wie viele Spiele haben, und – aus den
+offenen Begegnungen – ab wann es voraussichtlich frei ist („Gesperrt bis
+voraussichtlich So, 13.12.“ = Tag nach dem letzten offenen Spiel,
+`tbFreiAb()`). Hat eine offene Begegnung keinen Termin, entfällt das Datum.
 Grenzfall: Zieht eine Mannschaft zurück und click-TT führt sie weiter mit
 weniger Spielen, wird die Halbrunde nie „fertig“.
 
