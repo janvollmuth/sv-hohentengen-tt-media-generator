@@ -16,6 +16,15 @@
     "dept": "tt"
   },
   {
+    "id": "S27P",
+    "name": "Druck",
+    "season": "2026/27",
+    "description": "Tintensparend für den A4-Aushang: weißer Grund, Farbe nur als Linien und Schrift. Nur A4.",
+    "file": "designs/saison-2026-27-druck.html",
+    "dept": "tt",
+    "druck": true
+  },
+  {
     "id": "H",
     "name": "Standard",
     "description": "Passt immer: alle Anlässe, alle Formate. Dunkel mit Clubrot.",

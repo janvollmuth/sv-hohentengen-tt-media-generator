@@ -1468,6 +1468,12 @@ function pickOccasion(id) {
 }
 function pickFormat(id) {
   state.format = id;
+  /* A4 wird gedruckt: dafür gibt es ein tintensparendes Design
+     (manifest: "druck": true), das beim Wechsel auf A4 vorgewählt wird. */
+  if (id === 'a4') {
+    var druck = designsFor(state.occasion, id).filter(function (d) { return d.druck && !d.archiv; })[0];
+    if (druck) state.design = druck.id;
+  }
   fixDesign();
   persist(); sync();
 }
