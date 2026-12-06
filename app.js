@@ -2111,9 +2111,12 @@ function tbKarussellKnopf() {
   }
   if (modus) {
     var i = tbFolieIndex(), name = tbKurz(tabs[i] && tabs[i].team);
-    btn.disabled = !!tbKarussellOffen(tabs).length;
-    btn.querySelector('.xb-t').textContent = 'Karussell erstellen';
-    btn.querySelector('.xb-s').textContent = tabs.length + ' Bilder in der richtigen Reihenfolge, dazu der Beitragstext – in Instagram alle auswählen';
+    var a4 = state.format === 'a4';
+    btn.disabled = !a4 && !!tbKarussellOffen(tabs).length;
+    btn.querySelector('.xb-t').textContent = a4 ? 'Alle ' + tabs.length + ' Tabellen als A4' : 'Karussell erstellen';
+    btn.querySelector('.xb-s').textContent = a4
+      ? (a4Datei() === 'pdf' ? 'Ein PDF mit ' + tabs.length + ' Seiten' : 'Ein A4-Blatt je Mannschaft') + ', aktueller Stand – zum Ausdrucken'
+      : tabs.length + ' Bilder in der richtigen Reihenfolge, dazu der Beitragstext – in Instagram alle auswählen';
     one.querySelector('.xb-t').textContent = 'Nur dieses Bild';
     one.querySelector('.xb-s').textContent = 'Bild ' + (i + 1) + ': ' + name;
     if (vid) vid.querySelector('.xb-s').textContent = 'Bild ' + (i + 1) + ' (' + name + ') als MP4 – braucht etwas länger';
@@ -2126,7 +2129,8 @@ function tbKarussellErstellen() {
   var btn = document.getElementById('save-karussell');
   var occ = 'tabelle', fmt = state.format, design = state.design;
   var tabs = tbKarussellTabellen();
-  if (tbKarussellOffen(tabs).length) return;
+  var a4 = fmt === 'a4';
+  if (!a4 && tbKarussellOffen(tabs).length) return;
   tbFolieSichern();
   var zurueck = tabs[tbFolieIndex()];
   busy(btn, true, 'Erzeuge …');
@@ -2148,6 +2152,7 @@ function tbKarussellErstellen() {
   }, Promise.resolve())
     .then(function () {
       p.end();
+      if (a4) return deliver(files);
       var runde = tabs[0].halbrunde ? tabs[0].halbrunde.runde : '';
       var text = ['Unsere Tabellen zum Ende der ' + runde + '!', ''].concat(zeilen);
       var tags = String(resolved(occ).hashtags || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean).join(' ');
@@ -2226,6 +2231,9 @@ function tbSperreAnwenden() {
      auch jede einzelne Tabelle gesperrt. */
   var offen = state.occasion === 'tabelle' ? tbKarussellOffen(tbKarussellTabellen()) : [];
   var zu = !h || !h.fertig || offen.length > 0;
+  /* Jans Wunsch: als A4-Aushang gehen die Tabellen jederzeit, mit dem
+     aktuellen Stand. Gesperrt sind nur Story und Beiträge. */
+  if (state.format === 'a4') zu = false;
   if (tbKarussellModus()) tbFolieSichern();
   tbKarussellKnopf();
   tbNavZeigen();
@@ -2250,7 +2258,8 @@ function tbSperreFuellen(box, offen, h) {
   if (offen) {
     var frei = tbFreiAb(offen);
     kopf.textContent = '🔒 ' + (frei ? frei.kopf : 'Noch gesperrt');
-    text.textContent = (frei ? frei.text + ' ' : '') + tbOffenText(offen);
+    text.textContent = (frei ? frei.text + ' ' : '') + tbOffenText(offen)
+      + ' Als A4-Aushang (Schritt 2) geht es schon jetzt.';
   } else {
     kopf.textContent = '🔒 Noch gesperrt';
     text.textContent = tbHalbrundeText(h);
@@ -2325,11 +2334,16 @@ function tbKartenBlock(box) {
   var aktiv = tbFolieIndex();
   box.firstChild.textContent = 'Die ' + tabs.length + ' Bilder des Karussells';
   var offen = tbKarussellOffen(tabs);
-  if (offen.length) {
+  if (offen.length && state.format !== 'a4') {
     var sperre = document.createElement('div');
     sperre.className = 'tb-sperre tb-sperre-p';
     tbSperreFuellen(sperre, offen);
     box.appendChild(sperre);
+  } else if (offen.length) {
+    var a4h = document.createElement('div');
+    a4h.className = 'f-note';
+    a4h.textContent = 'Die Halbrunde läuft noch – als A4-Aushang geht es trotzdem, mit dem aktuellen Stand. Für Instagram sind die Tabellen bis zum Ende der Halbrunde gesperrt.';
+    box.appendChild(a4h);
   }
   var liste = document.createElement('div');
   liste.className = 'tb-karten';
@@ -3265,6 +3279,7 @@ function sync() {
   if (typeof videoAufraeumen === 'function') videoAufraeumen();
 
   tbSperreAnwenden();
+  a4DateiWahl();
   hintEl.textContent = fmt.id === 'a4'
     ? 'A4 mit 300 dpi — zum Ausdrucken oder per Mail an die Druckerei.'
     : fmt.note + ' px, genau die Größe, die Instagram erwartet. Teilen bietet der Browser am Handy an, am Computer wird gespeichert.';
@@ -3612,7 +3627,124 @@ function copyTextAlt(text) {
 /* Fertige Dateien: teilen (geht direkt nach Instagram/WhatsApp) oder speichern.
    Die Auswahl kommt immer — Teilen ist nur dort möglich, wo der Browser es
    anbietet (Handy ja; Desktop und eingebettete Vorschau meist nicht). */
+/* ---------- A4 wahlweise als PNG oder PDF ----------
+   Jans Wunsch: Beim A4-Aushang lässt sich wählen, ob ein PNG oder ein PDF
+   herauskommt. Mehrere A4-Blätter (z. B. alle Tabellen) werden ein PDF mit
+   mehreren Seiten. Das PDF wird hier selbst geschrieben (je Seite ein
+   JPEG-Bild in voller A4-Größe), ohne zusätzliche Bibliothek. */
+var A4_DATEI_STORE = 'svh-media-generator-a4-datei';
+function a4Datei() {
+  try { return localStorage.getItem(A4_DATEI_STORE) === 'pdf' ? 'pdf' : 'png'; } catch (e) { return 'png'; }
+}
+function a4DateiSetzen(art) {
+  try { localStorage.setItem(A4_DATEI_STORE, art); } catch (e) {}
+  a4DateiWahl();
+  if (typeof tbKarussellKnopf === 'function') tbKarussellKnopf();
+}
+/* Umschalter oben in den Export-Knöpfen, nur im A4-Format. */
+function a4DateiWahl() {
+  var btns = document.getElementById('btns');
+  if (!btns) return;
+  var box = document.getElementById('a4-datei');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'a4-datei';
+    box.className = 'a4-datei';
+    var lab = document.createElement('span');
+    lab.className = 'a4-datei-l';
+    lab.textContent = 'Datei';
+    box.appendChild(lab);
+    [['png', 'PNG-Bild'], ['pdf', 'PDF']].forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'a4-datei-b';
+      b.setAttribute('data-art', o[0]);
+      b.textContent = o[1];
+      b.addEventListener('click', function () { a4DateiSetzen(o[0]); });
+      box.appendChild(b);
+    });
+    btns.insertBefore(box, btns.firstChild);
+  }
+  box.hidden = state.format !== 'a4';
+  var art = a4Datei();
+  Array.prototype.forEach.call(box.querySelectorAll('.a4-datei-b'), function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-art') === art));
+  });
+}
+function a4AlsJpeg(file) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function () {
+      var c = document.createElement('canvas');
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      var x = c.getContext('2d');
+      x.fillStyle = '#ffffff';
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(im, 0, 0);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (b) {
+        if (!b) { rej(new Error('JPEG nicht erzeugt')); return; }
+        b.arrayBuffer().then(function (buf) { res({ w: c.width, h: c.height, daten: new Uint8Array(buf) }); }, rej);
+      }, 'image/jpeg', 0.92);
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('Bild nicht lesbar')); };
+    im.src = url;
+  });
+}
+/* Minimales PDF: Katalog, Seitenbaum, je Seite Seite + Inhalt + Bild. */
+function a4PdfBauen(bilder) {
+  var teile = [], laenge = 0, offsets = [];
+  function add(x) {
+    var b = typeof x === 'string' ? new TextEncoder().encode(x) : x;
+    teile.push(b); laenge += b.length;
+  }
+  function obj(nr, kopf, strom) {
+    offsets[nr] = laenge;
+    add(nr + ' 0 obj\n' + kopf + '\n');
+    if (strom) { add('stream\n'); add(strom); add('\nendstream\n'); }
+    add('endobj\n');
+  }
+  var W = 595.28, H = 841.89;
+  var n = bilder.length, kids = [];
+  for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+  add('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
+  bilder.forEach(function (b, i) {
+    var seite = 3 + i * 3, inhalt = seite + 1, bild = seite + 2;
+    var cmd = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q';
+    obj(seite, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 '
+      + bild + ' 0 R >> >> /Contents ' + inhalt + ' 0 R >>');
+    obj(inhalt, '<< /Length ' + cmd.length + ' >>', new TextEncoder().encode(cmd));
+    obj(bild, '<< /Type /XObject /Subtype /Image /Width ' + b.w + ' /Height ' + b.h
+      + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + b.daten.length + ' >>', b.daten);
+  });
+  var anzahl = 3 + n * 3, xref = laenge;
+  var x = 'xref\n0 ' + anzahl + '\n0000000000 65535 f \n';
+  for (var k = 1; k < anzahl; k++) x += String(offsets[k]).padStart(10, '0') + ' 00000 n \n';
+  add(x + 'trailer\n<< /Size ' + anzahl + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(teile, { type: 'application/pdf' });
+}
+/* PNG-Dateien eines A4-Exports → ein PDF (Name vom ersten Blatt). */
+function a4Pdf(files) {
+  return files.reduce(function (p, f) {
+    return p.then(function (liste) { return a4AlsJpeg(f).then(function (b) { liste.push(b); return liste; }); });
+  }, Promise.resolve([])).then(function (bilder) {
+    var name = files[0].name.replace(/-1-[^.]*\.png$/, '').replace(/\.png$/, '') + '.pdf';
+    return new File([a4PdfBauen(bilder)], name, { type: 'application/pdf' });
+  });
+}
+
 function deliver(files, eigenerText) {
+  files = (files || []).filter(Boolean);
+  var nurA4 = files.length && files.every(function (f) { return /-a4(-|\.)/.test(f.name) && f.type === 'image/png'; });
+  if (nurA4 && a4Datei() === 'pdf') {
+    return a4Pdf(files).then(function (pdf) { return deliverBlatt([pdf], eigenerText); });
+  }
+  return deliverBlatt(files, eigenerText);
+}
+function deliverBlatt(files, eigenerText) {
   files = files.filter(Boolean);
   if (!files.length) return Promise.resolve();
   merkeVerlauf(state.occasion);
@@ -3628,7 +3760,8 @@ function deliver(files, eigenerText) {
     h.className = 'sheet-h';
     /* Überschrift aus dem Dateityp: Video oder Bild (video.js liefert MP4). */
     var istVideo = files.length === 1 && /^video\//.test(files[0].type || '');
-    h.textContent = istVideo ? 'Video fertig'
+    var istPdf = files.length === 1 && files[0].type === 'application/pdf';
+    h.textContent = istVideo ? 'Video fertig' : istPdf ? 'PDF fertig'
       : files.length > 1 ? files.length + ' Bilder fertig' : 'Bild fertig';
     var sub = document.createElement('div');
     sub.className = 'sheet-sub';

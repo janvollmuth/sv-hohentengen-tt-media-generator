@@ -65,7 +65,7 @@ und in der Story Wappen, Foto & Rot und Anzeigetafel.
 | Spielerporträt | `portrait` | Story, 4:5, 1:1 |
 | Mitglieder werben | `werbung` | Story, 4:5, 1:1, A4 |
 | Vereinsnachricht | `nachricht` | Story, 4:5, 1:1, A4 |
-| Tabellen | `tabelle` | Story, 4:5, 1:1 (als Karussell) |
+| Tabellen | `tabelle` | Story, 4:5, 1:1 (als Karussell), A4 |
 
 Die Fußballabteilung hat eigene Anlässe (Abteilung **Fußball** ganz oben).
 **Derzeit deaktiviert:** der Button ist sichtbar, aber nicht anwählbar. Zum
@@ -170,7 +170,7 @@ Felder: `weZeitraum`, `weTeam1–6`, `weGegner1–6`, `weHeim1–6`, `weGast1–
 
 ### Tabellen
 
-Anlass `tabelle` (Knopf „Tabellen“, nur im Saison-Design, Story, 4:5 und 1:1 – kein A4, kein „Alle Formate“): Liga, „Stand vom“
+Anlass `tabelle` (Knopf „Tabellen“, nur im Saison-Design, Story, 4:5, 1:1 und A4 – kein „Alle Formate“): Liga, „Stand vom“
 und bis zu zehn Plätze mit Mannschaft, Spielen und Punkten. Die eigene
 Mannschaft wird rot hinterlegt (`tbEigen` = Zeile, im Layout
 `data-mark-if="tbEigen=3"` mit `data-mark-bg` / `data-mark-color`). Lange
@@ -246,6 +246,9 @@ nennt dann, welche Mannschaften noch wie viele Spiele haben, und – aus den
 offenen Begegnungen – ab wann es voraussichtlich frei ist („Gesperrt bis
 voraussichtlich So, 13.12.“ = Tag nach dem letzten offenen Spiel,
 `tbFreiAb()`). Hat eine offene Begegnung keinen Termin, entfällt das Datum.
+Ausnahme (Jans Wunsch): **A4 geht jederzeit** mit dem aktuellen Stand, etwa
+für den Aushang. Dort heißt der Hauptknopf „Alle 5 Tabellen als A4“ (ein Blatt
+je Mannschaft), die Kopfzeile zeigt bis zum Ende der Halbrunde „Stand …“.
 Grenzfall: Zieht eine Mannschaft zurück und click-TT führt sie weiter mit
 weniger Spielen, wird die Halbrunde nie „fertig“.
 
@@ -680,5 +683,9 @@ Story, 4:5 und 1:1 werden in doppelter Auflösung gerendert (2160 px breit) und
 dann sauber auf genau 1080 px Breite halbiert (`out: 1` in `FORMATS`,
 `shrinkPng`). So muss Instagram nichts mehr umrechnen – größere Bilder
 verkleinert es selbst, mit gröberem Filter, und kleine Schrift wirkt weich.
-Der A4-Aushang in 2480 × 3508 (300 dpi). Fotos werden intern mit bis zu
+Der A4-Aushang in 2480 × 3508 (300 dpi), wahlweise als PNG oder PDF
+(Umschalter „Datei“ über den Knöpfen, gemerkt im Gerät). Das PDF schreibt
+`a4PdfBauen()` ohne Bibliothek selbst: je Seite das Blatt als JPEG (Qualität
+0,92) in voller A4-Größe; mehrere A4-Blätter (z. B. „Alle 5 Tabellen als A4“)
+werden ein PDF mit mehreren Seiten. Fotos werden intern mit bis zu
 2600 px Kantenlänge gehalten (`PHOTO_MAX`).
