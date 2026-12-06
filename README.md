@@ -36,7 +36,7 @@ dev/handy-test.py       Testserver per HTTPS, um am Handy zu probieren
 designs/manifest.json   Liste der Design-Vorlagen
 designs/saison-2026-27-dunkel.html  Saison-Design 2026/27, dunkel: alle Anlässe, alle Formate
 designs/saison-2026-27-hell.html    Saison-Design 2026/27, hell: alle Anlässe, alle Formate
-designs/saison-2026-27-druck.html   Saison-Design 2026/27, Druck: nur A4, tintensparend
+designs/saison-2026-27-druck.html   Saison-Design 2026/27, Druck: nur A4, tintensparend (auch Spielerbilanzen)
 designs/archiv/                     frühere Designs (H, A–F), weiter anwählbar unter „Archiv“
 designs/R.html          Rasen: Fußball-Abteilung, Spielfeldlinien statt Foto
 logos/manifest.json     Gegner-Wappen (offen, ohne Passwort)
@@ -67,6 +67,7 @@ und in der Story Wappen, Foto & Rot und Anzeigetafel.
 | Mitglieder werben | `werbung` | Story, 4:5, 1:1, A4 |
 | Vereinsnachricht | `nachricht` | Story, 4:5, 1:1, A4 |
 | Tabellen | `tabelle` | Story, 4:5, 1:1 (als Karussell), A4 |
+| Spielerbilanzen | `bilanz` | nur A4 |
 
 Die Fußballabteilung hat eigene Anlässe (Abteilung **Fußball** ganz oben).
 **Derzeit deaktiviert:** der Button ist sichtbar, aber nicht anwählbar. Zum
@@ -261,6 +262,54 @@ für den Aushang. Dort heißt der Hauptknopf „Alle 5 Tabellen als A4“ (ein B
 je Mannschaft), die Kopfzeile zeigt bis zum Ende der Halbrunde „Stand …“.
 Grenzfall: Zieht eine Mannschaft zurück und click-TT führt sie weiter mit
 weniger Spielen, wird die Halbrunde nie „fertig“.
+
+### Spielerbilanzen
+
+Anlass `bilanz` (Knopf „Spielerbilanzen“, nur A4 im Saison-Design Hell und
+Druck, Druck vorgewählt): je Mannschaft ein Blatt mit den Bilanzen aus
+click-TT. Je Spieler Rang (1.1 …), Name, Q-TTR, Einsätze, Bilanz je Position
+(Herren 1–6, Jugend 1–4), Gesamtbilanz (positiv rot) und Siegquote; Spieler
+ohne Einsatz fallen weg, Ersatzspieler (Rang aus einer anderen Mannschaft)
+stehen grau unter einem Strich. Darunter alle Doppel-Paarungen (zweispaltig,
+Namen kurz „A. Adams / P. Novotny“) und die Summe der Mannschaft
+(Einzel · Doppel · Gesamt). Positionen ohne Wert fallen weg; fehlt in click-TT der Q-TTR
+(neue Jugendspieler), steht „–“.
+
+Schritt 3 hat keine Textfelder, nur Knöpfe: **Mannschaft** (Herren 1–3,
+U19 1–2), **Zeitraum** (Hinrunde, Rückrunde, Saison = beide Halbrunden
+zusammengezählt; ohne Wahl die laufende Halbrunde, d. h. Rückrunde, sobald
+dort jemand gespielt hat) und **„Tabelle der Gruppe mit aufs Blatt“**: dann
+steht oben die Tabelle (aktueller Stand, dieselben Werte wie im Anlass
+„Tabellen“, eigene Änderungen dort gelten auch hier). In Schritt 4 ist
+„Alle 5 Mannschaften als A4“ der Hauptknopf (mit PDF ein Dokument mit fünf
+Seiten), „Nur dieses Blatt“ liefert die gezeigte Mannschaft. Mannschaften
+ohne Einsatz im Zeitraum werden dabei übersprungen.
+
+Passt nicht alles aufs Blatt (viele Spieler und Doppel, dazu die Tabelle),
+werden Schrift und Zeilen gleichmäßig kleiner (`data-schrumpf-box`,
+`data-schrumpf`, `data-luft`; `layoutSchrumpf()`).
+
+Layout: Die Zeilen entstehen aus einer Vorlage (`data-liste="bzListe:spieler"`,
+erste Zeile mit `data-zeile`, Zellen `data-wert="name"` usw.); Einträge können
+Stile tragen (`data-stil-ersatz`, `data-stil-trenner`, `data-stil-plus`).
+`data-spalte="bzListe:p5"` blendet eine Spalte aus, `data-spalten-fluss="2"`
+lässt eine Liste spaltenweise in zwei Spalten laufen (`layoutListen()`).
+
+Woher die Daten kommen:
+
+* **Automatisch (Beta):** `tools/spielplan_holen.py` holt je eigene
+  Mannschaft das Mannschaftsportrait (`teamPortrait`, Link von der
+  Gruppenseite, `pageState=vorrunde|rueckrunde`; Jugendligen gibt es je
+  Halbrunde als eigene Gruppe „… VR“ / „… RR“) und den Q-TTR aus der
+  Mannschaftsmeldung (`clubPools?club=4264&contestType=Erwachsene|Jugend 19`).
+  Schlüssel `bilanzen` in `spielplan.json`, je Mannschaft und Halbrunde.
+  Kontaktdaten aus dem Mannschaftsportrait werden nicht übernommen. Scheitert
+  nur der Bilanz-Abruf, bleibt der letzte Stand stehen.
+* **Einfügen:** In click-TT das Mannschaftsportrait öffnen, die Tabelle
+  „Spielerbilanzen“ kopieren und unter „Bilanz selbst einfügen“ einfügen
+  (`bilanzLesen()`); gilt für die gewählte Mannschaft und Halbrunde und hat
+  Vorrang vor dem automatischen Stand, bis man sie verwirft. Ohne
+  Tabulatoren (manche Browser) kommt nur die Gesamtbilanz mit.
 
 ### Instagram-Account
 

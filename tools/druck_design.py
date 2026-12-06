@@ -5,7 +5,7 @@ Aufruf im Repo-Ordner: python3 tools/druck_design.py
 import re, sys
 src = open('designs/saison-2026-27-hell.html').read()
 blocks = re.findall(r'(<!-- [^>]*· a4 -->\n<div lang="de".*?)(?=\n<!-- |\Z)', src, re.S)
-assert len(blocks) == 6, len(blocks)
+assert len(blocks) == 7, len(blocks)
 out = []
 for b in blocks:
     n0 = len(b)

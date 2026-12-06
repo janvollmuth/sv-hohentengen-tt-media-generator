@@ -23,6 +23,7 @@ var OCCASIONS = [
   { id: 'wochenvorschau', label: 'Wochenvorschau', dept: 'tt' },
   { id: 'ergebnisse', label: 'Ergebnisse der Woche', dept: 'tt' },
   { id: 'tabelle', label: 'Tabellen', dept: 'tt' },
+  { id: 'bilanz', label: 'Spielerbilanzen', dept: 'tt' },
   { id: 'portrait', label: 'Spielerporträt', dept: 'tt' },
   { id: 'werbung', label: 'Mitglieder werben', dept: 'tt' },
   { id: 'nachricht', label: 'Vereinsnachricht', dept: 'tt' },
@@ -286,6 +287,12 @@ var FIELDS = [
   { id: 'tbSp10', label: 'Spiele', group: 'Platz 10', short: true, dependsOn: 'tbName10', def: '', max: 3 },
   { id: 'tbPkt10', label: 'Punkte', group: 'Platz 10', short: true, dependsOn: 'tbName10', def: '', max: 6 },
   { id: 'tbZone10', label: 'Auf-/Abstieg', group: 'Platz 10', dependsOn: 'tbName10', def: '', options: TB_ZONEN, emptyLabel: '–' },
+  /* Spielerbilanzen: Mannschaft, Zeitraum ('' = laufende Halbrunde) und ob
+     die Tabelle mit aufs Blatt kommt. Gewählt wird in Schritt 3 über Knöpfe,
+     die Zeilen selbst kommen aus click-TT (bzListe, berechnet). */
+  { id: 'bzTeam', hidden: true, def: 'SV Hohentengen' },
+  { id: 'bzRunde', hidden: true, def: '' },
+  { id: 'bzMitTabelle', hidden: true, def: '' },
   { id: 'verpflegung', label: 'Hinweis Bewirtung', def: 'Für Essen und Getränke ist gesorgt!', max: 40 },
   { id: 'hashtags', label: 'Hashtags', scope: 'dept', fixed: true,
     defs: {
@@ -301,6 +308,16 @@ var FIELDS = [
     } },
   /* Fazit unten in der Tabelle: eigener Text oder der automatische. */
   { id: 'tbFazitText', computed: function (v) { return String(v.tbFazit || '').trim() || tbFazitAuto(v); } },
+  /* Spielerbilanzen (Blatt): Zeilen als JSON für data-liste, dazu Kopf,
+     Titel, Liga und Summe. */
+  { id: 'bzListe', computed: function (v) { return JSON.stringify(bzModellAusWerten(v)); } },
+  { id: 'bzKopf', computed: function (v) { return bzKopfText(v); } },
+  { id: 'bzTitel', computed: function (v) { return tbKurz(v.bzTeam); } },
+  { id: 'bzLiga', computed: function (v) { return bzModellAusWerten(v).liga; } },
+  { id: 'bzSumme', computed: function (v) { return bzSummeText(v); } },
+  { id: 'bzHatDoppel', computed: function (v) { return bzModellAusWerten(v).doppel.length ? '1' : ''; } },
+  { id: 'bzLeerText', computed: function (v) { return bzLeerText(v); } },
+  { id: 'bzMitTabelleAn', computed: function (v) { return bzMitTabelle(v); } },
   { id: 'paarung', computed: function (v) { return v.heim + ' – ' + v.gegner; } },
   /* Kürzel für den Ersatz-Wappenkreis: Vereinstyp UND Ortsname, damit zwei
      Vereine nie dasselbe Monogramm bekommen. Kurzwörter mit mehreren
@@ -863,8 +880,10 @@ function paintNode(node, occ) {
   Array.prototype.forEach.call(node.querySelectorAll('[data-zone-legend]'), function (el) {
     el.style.display = Object.keys(zonen).length ? 'flex' : 'none';
   });
+  layoutListen(node, v);
   layoutGoals(node, v);
   layoutWeek(node, v);
+  layoutSchrumpf(node);
   /* Ergebnisse der Woche: Ausgang aus den Punkten. */
   Array.prototype.forEach.call(node.querySelectorAll('[data-we-outcome]'), function (el) {
     var n = el.getAttribute('data-we-outcome');
@@ -1074,6 +1093,7 @@ function paintNow() {
   var cur = key(state.design, state.occasion, state.format);
   if (nodes[cur]) paintNode(nodes[cur], state.occasion);
   tbSperreAnwenden();
+  bzKnopf();
   /* Erst die übrigen Formate des aktuellen Anlasses (für „Alle Formate“),
      dann der Rest. In Zeitscheiben von ~10 ms, damit Tippen flüssig bleibt. */
   var all = Object.keys(nodes).filter(function (k) { return k !== cur; });
@@ -1460,8 +1480,14 @@ function pickOccasion(id) {
   tbVorbereiten(id);
   state.occasion = id;
   state.dept = deptOf(id);
-  var fmts = formatsFor(id);
+  var fmts = formatsFor(id), vorher = state.format;
   if (!fmts.some(function (f) { return f.id === state.format; })) state.format = fmts.length ? fmts[0].id : null;
+  /* Landet man so in A4 (Spielerbilanzen gibt es nur als A4), gilt wie beim
+     Wechsel auf A4 das Druck-Design. */
+  if (state.format === 'a4' && vorher !== 'a4') {
+    var druck = designsFor(id, 'a4').filter(function (d) { return d.druck && !d.archiv; })[0];
+    if (druck) state.design = druck.id;
+  }
   fixDesign();
   persist();
   goStep(2);
@@ -1584,7 +1610,7 @@ var spielplan = null;      /* von Hand eingefügt (pro Gerät gespeichert) */
 var spielplanAuto = null;  /* automatisch geladen (Beta) */
 var spielplanAutoFehler = false;
 try { spielplan = JSON.parse(localStorage.getItem(SPIELPLAN_STORE) || 'null'); } catch (e) { spielplan = null; }
-var SP_ANLAESSE = { ankuendigung: 'heim', erinnerung: 'heim', ergebnis: 'ergebnis', wochenvorschau: 'woche', ergebnisse: 'woche', tabelle: 'tabelle' };
+var SP_ANLAESSE = { ankuendigung: 'heim', erinnerung: 'heim', ergebnis: 'ergebnis', wochenvorschau: 'woche', ergebnisse: 'woche', tabelle: 'tabelle', bilanz: 'bilanz' };
 
 /* Ligakürzel aus click-TT („E BOL“, „J19 KLB“) in Klartext für das Feld Liga. */
 var SP_LIGEN = {
@@ -1732,7 +1758,7 @@ function spielplanLaden() {
       var spiele = (j.spiele || []).map(function (r) { return spSpiel(r, j.hallen); }).filter(Boolean);
       if (!spiele.length) throw new Error('Spielplan leer');
       spielplanAuto = { spiele: spSortiert(spiele), stand: j.abgerufen || '', saison: j.saison || '',
-        tabellen: (j.tabellen || []).map(tbAusClickTT).filter(Boolean) };
+        tabellen: (j.tabellen || []).map(tbAusClickTT).filter(Boolean), bilanzen: j.bilanzen || [] };
     })
     .catch(function (e) { console.warn(e); spielplanAutoFehler = true; })
     .then(function () {
@@ -2520,6 +2546,530 @@ function tabelleBlock(box, fertig) {
   box.appendChild(det);
 }
 
+/* ---------- Spielerbilanzen ----------
+   Anlass „Spielerbilanzen“ (nur A4, zum Aushängen, Jans Wunsch): je
+   Mannschaft die Bilanzen der Spieler aus click-TT – Rang, Q-TTR, Einsätze,
+   Bilanz je Position, gesamt und Siegquote, darunter alle Doppel und die
+   Summe der Mannschaft. Ersatzspieler (Rang aus einer anderen Mannschaft)
+   stehen grau unter einem Strich, Spieler ohne Einsatz fallen weg.
+   Die Daten kommen mit dem automatischen Spielplan (spielplan.json,
+   Schlüssel „bilanzen“, je Mannschaft und Halbrunde) oder werden in
+   Schritt 3 aus click-TT eingefügt; Eingefügtes hat Vorrang.
+   Zeitraum: Hinrunde, Rückrunde oder die ganze Saison (beide Halbrunden
+   zusammengezählt); ohne Wahl die laufende Halbrunde. Wahlweise steht die
+   Tabelle der Gruppe mit auf dem Blatt (Werte wie im Anlass „Tabellen“).
+   Im Layout: data-liste / data-zeile / data-wert (Zeilen aus bzListe),
+   data-spalte (Spalten, die wegfallen können), data-schrumpf (wird kleiner
+   gesetzt, bis alles auf das Blatt passt). */
+var BZ_RUNDEN = ['Hinrunde', 'Rückrunde', 'Saison'];
+var BZ_HR = { Hinrunde: 'vorrunde', 'Rückrunde': 'rueckrunde' };
+
+function bzAuto() { return spielplanAuto && spielplanAuto.bilanzen ? spielplanAuto.bilanzen : []; }
+function bzEingefuegt() {
+  var e = state.values.bzEingefuegt;
+  return e && typeof e === 'object' ? e : {};
+}
+/* Rohdaten einer Mannschaft und Halbrunde (vorrunde/rueckrunde). */
+function bzRoh(team, hr) {
+  var e = bzEingefuegt()[team];
+  if (e && e[hr]) return e[hr];
+  return bzAuto().filter(function (b) { return tbTeamName(b.mannschaft) === team && b.halbrunde === hr; })[0] || null;
+}
+function bzGespielt(b) { return !!b && (b.spieler || []).some(function (s) { return s.einsaetze > 0; }); }
+/* Ohne Wahl: die laufende Halbrunde (Rückrunde, sobald dort jemand gespielt hat). */
+function bzRundeAuto(team) { return bzGespielt(bzRoh(team, 'rueckrunde')) ? 'Rückrunde' : 'Hinrunde'; }
+function bzRunde(team, wahl) { return BZ_RUNDEN.indexOf(wahl) > -1 ? wahl : bzRundeAuto(team); }
+/* „SV Hohentengen U19 2“ → 2: Ränge 2.x gehören zu dieser Mannschaft. */
+function bzTeamNr(team) { var m = /\s(\d)$/.exec(String(team || '')); return m ? Number(m[1]) : 1; }
+
+/* „Frank, Daniel-Johannes“ → „Daniel-Johannes Frank“ bzw. kurz „D.-J. Frank“. */
+function bzName(n) {
+  var t = String(n || '').split(',');
+  return t.length > 1 ? t.slice(1).join(',').trim() + ' ' + t[0].trim() : String(n || '');
+}
+function bzKurzName(n) {
+  var t = String(n || '').split(',');
+  if (t.length < 2) return String(n || '');
+  var vor = t.slice(1).join(',').trim().split(/\s+/).map(function (w) {
+    return w.split('-').map(function (x) { return x ? x.charAt(0) + '.' : ''; }).join('-');
+  }).join(' ');
+  return (vor ? vor + ' ' : '') + t[0].trim();
+}
+function bzSN(x) { var m = /^(\d+):(\d+)$/.exec(String(x || '').trim()); return m ? [Number(m[1]), Number(m[2])] : null; }
+function bzPlus(a, b) {
+  var x = bzSN(a), y = bzSN(b);
+  if (!x) return y ? String(b) : '';
+  if (!y) return String(a);
+  return (x[0] + y[0]) + ':' + (x[1] + y[1]);
+}
+function bzQuote(x) {
+  var p = bzSN(x);
+  return p && p[0] + p[1] ? Math.round(p[0] * 100 / (p[0] + p[1])) + ' %' : '';
+}
+function bzPositiv(x) { var p = bzSN(x); return !!p && p[0] > p[1]; }
+function bzRangWert(r) { var m = /^(\d+)\.(\d+)$/.exec(String(r || '')); return m ? Number(m[1]) * 100 + Number(m[2]) : 9999; }
+
+/* Saison: Hin- und Rückrunde zusammenzählen. Rang und Q-TTR vom neueren Stand. */
+function bzZusammen(a, b) {
+  if (!a || !b) return a || b;
+  var n = Math.max(a.positionen || 0, b.positionen || 0), spieler = {}, liste = [];
+  [a, b].forEach(function (x) {
+    (x.spieler || []).forEach(function (s) {
+      var z = spieler[s.name];
+      if (!z) { z = spieler[s.name] = { name: s.name, einsaetze: 0, einzel: 0, pos: [], gesamt: '' }; liste.push(z); }
+      z.rang = s.rang;
+      if (s.qttr) z.qttr = s.qttr;
+      z.einsaetze += s.einsaetze || 0;
+      z.einzel += s.einzel || 0;
+      for (var i = 0; i < n; i++) z.pos[i] = bzPlus(z.pos[i], (s.pos || [])[i]);
+      z.gesamt = bzPlus(z.gesamt, s.gesamt);
+    });
+  });
+  var dop = {}, dl = [];
+  [a, b].forEach(function (x) {
+    (x.doppel || []).forEach(function (d) {
+      var z = dop[d.paar];
+      if (!z) { z = dop[d.paar] = { paar: d.paar, anzahl: 0, bilanz: '' }; dl.push(z); }
+      z.anzahl += d.anzahl || 0;
+      z.bilanz = bzPlus(z.bilanz, d.bilanz);
+    });
+  });
+  dl.sort(function (x, y) { return y.anzahl - x.anzahl; });
+  var su = {};
+  ['einzel', 'doppel', 'gesamt'].forEach(function (k) { su[k] = bzPlus((a.summe || {})[k], (b.summe || {})[k]); });
+  return { positionen: n, spieler: liste, doppel: dl, summe: su, liga: b.liga || a.liga, stand: b.stand || a.stand };
+}
+
+/* Was aufs Blatt kommt. */
+function bzModell(team, wahl) {
+  var runde = bzRunde(team, wahl);
+  var roh = runde === 'Saison' ? bzZusammen(bzRoh(team, 'vorrunde'), bzRoh(team, 'rueckrunde')) : bzRoh(team, BZ_HR[runde]);
+  var n = roh && roh.positionen ? roh.positionen : 6, nr = bzTeamNr(team);
+  var sp = (roh ? roh.spieler || [] : []).filter(function (s) { return s.einsaetze > 0; })
+    .sort(function (x, y) { return bzRangWert(x.rang) - bzRangWert(y.rang); });
+  var stamm = 0, ersatz = 0;
+  var spieler = sp.map(function (s) {
+    var stil = [];
+    if (Math.floor(bzRangWert(s.rang) / 100) !== nr) {
+      stil.push('ersatz');
+      if (!ersatz++ && stamm) stil.push('trenner');
+    } else stamm++;
+    if (bzPositiv(s.gesamt)) stil.push('plus');
+    var z = { rang: s.rang, name: bzName(s.name), qttr: s.qttr || '–', eins: String(s.einsaetze),
+      gesamt: s.gesamt || '', quote: bzQuote(s.gesamt), stil: stil };
+    for (var i = 1; i <= 6; i++) z['p' + i] = (s.pos || [])[i - 1] || '';
+    return z;
+  });
+  var doppel = (roh ? roh.doppel || [] : []).map(function (d) {
+    return { paar: d.paar.split(' / ').map(bzKurzName).join(' / '), anzahl: String(d.anzahl || ''),
+      bilanz: d.bilanz || '', quote: bzQuote(d.bilanz), stil: bzPositiv(d.bilanz) ? ['plus'] : [] };
+  });
+  /* Q-TTR-Spalte immer zeigen (Jans Wunsch): ohne Wert in click-TT steht „–“. */
+  var aus = { qttr: false };
+  /* Positionen ohne einen einzigen Wert (auch: eingefügt ohne Spalten) weglassen. */
+  for (var k = 1; k <= 6; k++) aus['p' + k] = k > n || !sp.some(function (s) { return (s.pos || [])[k - 1]; });
+  return { team: team, runde: runde, roh: !!roh, liga: roh && roh.liga ? tbLigaName(roh.liga) : '',
+    stand: roh && roh.stand ? roh.stand : '', summe: roh ? roh.summe || {} : {},
+    spieler: spieler, doppel: doppel, aus: aus };
+}
+function bzModellAusWerten(v) { return bzModell(v.bzTeam, v.bzRunde); }
+function bzSaisonText() {
+  if (spielplanAuto && spielplanAuto.saison) return spielplanAuto.saison;
+  var j = HEUTE.getMonth() >= 7 ? HEUTE.getFullYear() : HEUTE.getFullYear() - 1;
+  return j + '/' + String(j + 1).slice(2);
+}
+/* Kopfzeile: „Hinrunde 2026/27 · Stand So, 06.12.“ */
+function bzKopfText(v) {
+  var m = bzModellAusWerten(v);
+  var stand = m.stand || (spielplanAuto && spielplanAuto.stand) || '';
+  var d = stand ? new Date(stand) : null;
+  var wann = d && !isNaN(d) ? ' · Stand ' + fmtTag(d) : '';
+  return (m.runde === 'Saison' ? 'Saison ' : m.runde + ' ') + bzSaisonText() + wann;
+}
+function bzSummeText(v) {
+  var m = bzModellAusWerten(v), s = m.summe, out = [];
+  if (!m.spieler.length) return '';
+  if (s.einzel) out.push('Einzel ' + s.einzel);
+  if (s.doppel) out.push('Doppel ' + s.doppel);
+  if (s.gesamt) out.push('Gesamt ' + s.gesamt);
+  return out.join(' · ');
+}
+function bzLeerText(v) {
+  var m = bzModellAusWerten(v);
+  if (m.spieler.length) return '';
+  if (!m.roh && !spielplanAuto) return 'Keine Bilanzen geladen. In Schritt 3 lassen sie sich aus click-TT einfügen.';
+  return m.runde === 'Rückrunde' ? 'In der Rückrunde hat noch niemand gespielt.' : 'Noch keine Einsätze in diesem Zeitraum.';
+}
+/* Tabelle mit aufs Blatt: nur, wenn sie zur gewählten Mannschaft gehört. */
+function bzTabelleDa(team) { return tbKarussellTabellen().some(function (t) { return t.team === team; }); }
+function bzMitTabelle(v) {
+  return v.bzMitTabelle === '1' && bzTabelleDa(v.bzTeam) && state.values.spTabelle === v.bzTeam ? '1' : '';
+}
+/* Tabellenwerte (gemeinsam mit dem Anlass „Tabellen“) auf die Mannschaft
+   der Bilanz bringen – eigene Änderungen dort bleiben je Mannschaft erhalten. */
+function bzTabelleAbgleichen() {
+  var team = valueOf(fieldById('bzTeam'), 'bilanz');
+  if (valueOf(fieldById('bzMitTabelle'), 'bilanz') !== '1' || state.values.spTabelle === team) return;
+  var t = tbKarussellTabellen().filter(function (x) { return x.team === team; })[0];
+  if (!t) return;
+  tbFolieSichern();
+  tbFolieLaden(t);
+}
+
+/* ---------- Zeilen aus Listen (data-liste) ----------
+   data-liste="feld:schlüssel": Liste aus dem JSON eines (berechneten)
+   Felds. Die erste Zeile mit data-zeile ist die Vorlage, je Eintrag wird
+   sie kopiert; data-wert="x" bekommt den Wert x. Einträge mit stil: ['a']
+   hängen an jedes Element mit data-stil-a dessen CSS an.
+   data-spalten-fluss="2": Liste läuft spaltenweise in zwei Spalten.
+   data-spalte="feld:x" blendet die Spalte aus, wenn aus.x gesetzt ist;
+   data-liste-leer zeigt sich nur bei leerer Liste. */
+function layoutListen(node, v) {
+  var cache = {};
+  function daten(ref) {
+    var t = String(ref || '').split(':');
+    if (!(t[0] in cache)) {
+      try { cache[t[0]] = JSON.parse(v[t[0]] || 'null'); } catch (e) { cache[t[0]] = null; }
+    }
+    return { obj: cache[t[0]] || {}, key: t[1] };
+  }
+  Array.prototype.forEach.call(node.querySelectorAll('[data-liste]'), function (box) {
+    var d = daten(box.getAttribute('data-liste'));
+    var liste = d.obj[d.key] || [];
+    var vorlage = null, alt = [];
+    Array.prototype.forEach.call(box.children, function (c) {
+      if (c.hasAttribute('data-gen')) alt.push(c);
+      else if (!vorlage && c.hasAttribute('data-zeile')) vorlage = c;
+    });
+    if (!vorlage) return;
+    if (!vorlage.hasAttribute('data-vorlage')) {
+      vorlage.setAttribute('data-vorlage', '1');
+      vorlage.setAttribute('data-display', vorlage.style.display || '');
+    }
+    vorlage.style.display = 'none';
+    alt.forEach(function (c) { box.removeChild(c); });
+    liste.forEach(function (item) {
+      var r = vorlage.cloneNode(true);
+      r.removeAttribute('data-vorlage');
+      r.setAttribute('data-gen', '1');
+      r.style.display = vorlage.getAttribute('data-display');
+      Array.prototype.forEach.call(r.querySelectorAll('[data-wert]'), function (el) {
+        var w = item[el.getAttribute('data-wert')];
+        el.textContent = w == null ? '' : String(w);
+      });
+      (item.stil || []).forEach(function (s) {
+        var a = 'data-stil-' + s;
+        [r].concat(Array.prototype.slice.call(r.querySelectorAll('[' + a + ']'))).forEach(function (el) {
+          if (el.hasAttribute(a)) el.style.cssText += ';' + el.getAttribute(a);
+        });
+      });
+      box.appendChild(r);
+    });
+    var fluss = Number(box.getAttribute('data-spalten-fluss')) || 0;
+    if (fluss) box.style.gridTemplateRows = 'repeat(' + Math.max(1, Math.ceil(liste.length / fluss)) + ', auto)';
+  });
+  Array.prototype.forEach.call(node.querySelectorAll('[data-liste-leer]'), function (el) {
+    var d = daten(el.getAttribute('data-liste-leer'));
+    el.style.display = (d.obj[d.key] || []).length ? 'none' : '';
+  });
+  Array.prototype.forEach.call(node.querySelectorAll('[data-spalte]'), function (el) {
+    var d = daten(el.getAttribute('data-spalte'));
+    el.style.display = d.obj.aus && d.obj.aus[d.key] ? 'none' : '';
+  });
+}
+/* data-schrumpf-box: Passt der Inhalt nicht aufs Blatt, werden Schrift und
+   Zeilenabstand der Teile mit data-schrumpf gleichmäßig kleiner, höchstens
+   bis auf gut die Hälfte. */
+function layoutSchrumpf(node) {
+  var box = node.querySelector('[data-schrumpf-box]');
+  if (!box) return;
+  var teile = node.querySelectorAll('[data-schrumpf]');
+  function apply(f) {
+    Array.prototype.forEach.call(teile, function (t) {
+      Array.prototype.forEach.call(t.querySelectorAll('*'), function (el) {
+        if (el.style.fontSize) {
+          if (!el.hasAttribute('data-bfs')) el.setAttribute('data-bfs', String(parseFloat(el.style.fontSize)));
+          el.style.fontSize = (Number(el.getAttribute('data-bfs')) * f).toFixed(1) + 'px';
+        }
+        if (!el.hasAttribute('data-bpad')) {
+          var pt = parseFloat(el.style.paddingTop) || 0, pb = parseFloat(el.style.paddingBottom) || 0;
+          el.setAttribute('data-bpad', pt + ' ' + pb);
+        }
+        var p = el.getAttribute('data-bpad').split(' ');
+        if (Number(p[0]) || Number(p[1])) {
+          el.style.paddingTop = (Number(p[0]) * f).toFixed(1) + 'px';
+          el.style.paddingBottom = (Number(p[1]) * f).toFixed(1) + 'px';
+        }
+      });
+    });
+  }
+  var f = 1;
+  apply(f);
+  if (!box.isConnected || !box.clientHeight) return;
+  /* Etwas Luft lassen (data-luft: Platzhalter, der mindestens so hoch
+     bleiben soll): beim Rendern fällt die Schrift minimal anders aus. */
+  var luft = box.querySelector('[data-luft]'), guard = 0;
+  function zuViel() {
+    return box.scrollHeight > box.clientHeight + 1 || (!!luft && luft.offsetHeight < Number(luft.getAttribute('data-luft')));
+  }
+  while (zuViel() && f > 0.52 && guard++ < 20) { f -= 0.03; apply(f); }
+  fitLines(node);
+}
+
+/* ---------- Bilanzen einfügen ----------
+   Aus click-TT (Mannschaftsportrait, Tabelle „Spielerbilanzen“) kopiert.
+   Mit Tabulatoren (Chrome, Safari, Firefox kopieren Tabellen so) stehen die
+   Positionen in ihren Spalten; ohne sie kommt nur die Gesamtbilanz mit. */
+function bilanzLesen(text) {
+  var zeilen = String(text || '').replace(/\r/g, '').replace(/ /g, ' ').split('\n');
+  var n = 0, spieler = [], doppel = [], summe = {};
+  zeilen.forEach(function (z) {
+    if (/Einsätze/.test(z) && /gesamt/i.test(z)) {
+      n = z.split('\t').filter(function (c) { return /^\s*\d\s*$/.test(c); }).length || n;
+    }
+  });
+  zeilen.forEach(function (z) {
+    var flach = z.replace(/\s+/g, ' ').trim();
+    if (!flach) return;
+    var m = /^(Einzel|Doppel|gesamt)\s+(\d+:\d+)$/i.exec(flach);
+    if (m) { summe[m[1].toLowerCase()] = m[2]; return; }
+    var c = z.split('\t').map(function (x) { return x.trim(); });
+    if (/^\d+\.\d+\s/.test(flach)) {
+      var name = String(c[1] || '').replace(/\s*\([^)]*\)\s*$/, '');
+      if (c.length >= 6 && n && /^\d+\.\d+$/.test(c[0])) {
+        spieler.push({ rang: c[0], name: name, einsaetze: Number(c[3]) || 0, einzel: Number(c[4]) || 0,
+          pos: c.slice(5, 5 + n), gesamt: c[5 + n] || '' });
+        return;
+      }
+      var f = /^(\d+\.\d+)\s+(.+?)\s+(\d+)(?:\s+\d+)?((?:\s+\d+:\d+)*)$/.exec(flach);
+      if (!f) return;
+      var b = f[4].trim() ? f[4].trim().split(' ') : [];
+      spieler.push({ rang: f[1], name: f[2].replace(/\s*\([^)]*\)\s*$/, ''), einsaetze: Number(f[3]) || 0,
+        einzel: 0, pos: [], gesamt: b.length ? b[b.length - 1] : '' });
+      return;
+    }
+    var d = /^(.+? \/ .+?)\s+(\d+)\s+(\d+:\d+)$/.exec(flach);
+    if (d) doppel.push({ paar: d[1].trim(), anzahl: Number(d[2]), bilanz: d[3] });
+  });
+  if (!spieler.length) return null;
+  return { positionen: n || 6, spieler: spieler, doppel: doppel, summe: summe, stand: new Date().toISOString() };
+}
+
+/* Schritt 3: Mannschaft, Zeitraum, Tabelle dazu, Quelle und Einfügen. */
+function bilanzBlock(box, fertig) {
+  var occ = 'bilanz';
+  bzTabelleAbgleichen();
+  box.firstChild.textContent = 'Spielerbilanzen aus click-TT';
+  var team = valueOf(fieldById('bzTeam'), occ), wahl = valueOf(fieldById('bzRunde'), occ);
+  function zeile(titel) {
+    var z = document.createElement('div');
+    z.className = 'a4-datei bz-wahl';
+    var l = document.createElement('span');
+    l.className = 'a4-datei-l';
+    l.textContent = titel;
+    z.appendChild(l);
+    box.appendChild(z);
+    return z;
+  }
+  function knopf(z, text, an, fn, titel) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'a4-datei-b';
+    b.textContent = text;
+    if (titel) b.title = titel;
+    b.setAttribute('aria-pressed', String(an));
+    b.addEventListener('click', fn);
+    z.appendChild(b);
+  }
+  var zt = zeile('Mannschaft');
+  zt.classList.add('bz-teams');
+  TB_REIHENFOLGE.forEach(function (t) {
+    knopf(zt, tbKurz(t), t === team, function () {
+      setValue(fieldById('bzTeam'), occ, t);
+      bzTabelleAbgleichen();
+      fertig('');
+    });
+  });
+  var zr = zeile('Zeitraum');
+  var auto = bzRundeAuto(team);
+  BZ_RUNDEN.forEach(function (r) {
+    var an = wahl ? wahl === r : r === auto;
+    knopf(zr, r, an, function () {
+      setValue(fieldById('bzRunde'), occ, r === auto ? '' : r);
+      fertig('');
+    }, r === auto ? 'Laufende Halbrunde' : '');
+  });
+  var m = bzModell(team, wahl);
+  var hinweis = document.createElement('div');
+  hinweis.className = 'f-note sp-msg';
+  hinweis.textContent = m.runde === 'Saison' ? 'Saison: Hin- und Rückrunde zusammengezählt.'
+    : (!wahl ? 'Ohne Wahl gilt die laufende Halbrunde.' : '');
+  if (!m.spieler.length) hinweis.textContent = bzLeerText({ bzTeam: team, bzRunde: wahl });
+  box.appendChild(hinweis);
+
+  var lab = document.createElement('label');
+  lab.className = 'bz-check';
+  var cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = valueOf(fieldById('bzMitTabelle'), occ) === '1';
+  var da = bzTabelleDa(team);
+  cb.disabled = !da;
+  cb.addEventListener('change', function () {
+    setValue(fieldById('bzMitTabelle'), occ, cb.checked ? '1' : '');
+    bzTabelleAbgleichen();
+    fertig('');
+  });
+  lab.appendChild(cb);
+  lab.appendChild(document.createTextNode(' Tabelle der Gruppe mit aufs Blatt'
+    + (da ? ' (aktueller Stand)' : ' – für diese Mannschaft gerade keine Tabelle da')));
+  box.appendChild(lab);
+
+  var eig = (bzEingefuegt()[team] || {});
+  var quelle = document.createElement('div');
+  quelle.className = 'f-note sp-quelle';
+  if (eig.vorrunde || eig.rueckrunde) {
+    quelle.textContent = 'Für ' + tbKurz(team) + ' gilt die eingefügte Bilanz ('
+      + [eig.vorrunde ? 'Hinrunde' : '', eig.rueckrunde ? 'Rückrunde' : ''].filter(Boolean).join(' und ') + '). ';
+    var weg = document.createElement('button');
+    weg.type = 'button';
+    weg.className = 'tb-reset';
+    weg.textContent = 'Eingefügte Bilanz verwerfen';
+    weg.addEventListener('click', function () {
+      var e = bzEingefuegt();
+      delete e[team];
+      state.values.bzEingefuegt = e;
+      fertig('Eingefügte Bilanz von ' + tbKurz(team) + ' verworfen.');
+    });
+    quelle.appendChild(weg);
+  } else if (bzAuto().length) {
+    var beta = document.createElement('span');
+    beta.className = 'beta';
+    beta.textContent = 'Beta';
+    quelle.appendChild(beta);
+    quelle.appendChild(document.createTextNode(' Automatisch aus click-TT geladen'
+      + (spielplanAuto.stand ? ', Stand ' + spStandText(spielplanAuto.stand) : '') + '. Bitte vor dem Ausdrucken kurz prüfen.'));
+  } else {
+    quelle.textContent = spielplanAutoFehler || spielplanAuto
+      ? 'Die automatischen Bilanzen (Beta) sind gerade nicht da. Du kannst sie unten aus click-TT einfügen.'
+      : 'Die Bilanzen laden gerade aus click-TT …';
+  }
+  box.appendChild(quelle);
+
+  var det = document.createElement('details');
+  det.className = 'sp-ein';
+  det.open = !m.roh && !!(spielplanAutoFehler || spielplanAuto);
+  var sum = document.createElement('summary');
+  sum.textContent = 'Bilanz selbst einfügen';
+  det.appendChild(sum);
+  var hilfe = document.createElement('div');
+  hilfe.className = 'f-note';
+  hilfe.textContent = 'In click-TT das Mannschaftsportrait von ' + tbKurz(team)
+    + ' öffnen, die Tabelle „Spielerbilanzen“ von der Kopfzeile bis „gesamt“ markieren, kopieren und hier einfügen. Gilt für die Halbrunde oben.';
+  var ta = document.createElement('textarea');
+  ta.className = 'sp-ta';
+  ta.rows = 4;
+  ta.placeholder = 'Hier einfügen …';
+  var ok = document.createElement('button');
+  ok.type = 'button';
+  ok.className = 'ghost sp-b';
+  ok.textContent = 'Bilanz übernehmen';
+  var info = document.createElement('div');
+  info.className = 'f-check';
+  ok.addEventListener('click', function () {
+    var r = bzRunde(team, wahl);
+    if (r === 'Saison') {
+      info.className = 'f-check warn';
+      info.textContent = 'Bitte oben Hinrunde oder Rückrunde wählen – click-TT zeigt jede Halbrunde einzeln.';
+      return;
+    }
+    var b = bilanzLesen(ta.value);
+    if (!b) {
+      info.className = 'f-check warn';
+      info.textContent = 'Darin habe ich keine Spielerbilanz gefunden. Bitte die ganze Tabelle mit Rang und Namen kopieren.';
+      return;
+    }
+    var auto = bzAuto().filter(function (x) { return tbTeamName(x.mannschaft) === team; })[0];
+    if (auto) b.liga = auto.liga;
+    var e = bzEingefuegt();
+    e[team] = e[team] || {};
+    e[team][BZ_HR[r]] = b;
+    state.values.bzEingefuegt = e;
+    fertig(b.spieler.length + ' Spieler und ' + b.doppel.length + ' Doppel für ' + tbKurz(team) + ' (' + r + ') übernommen.'
+      + (b.spieler.some(function (s) { return s.pos.length; }) ? '' : ' Die Positionen kamen nicht mit, nur die Gesamtbilanz.'));
+  });
+  det.appendChild(hilfe); det.appendChild(ta); det.appendChild(ok); det.appendChild(info);
+  box.appendChild(det);
+}
+
+/* Schritt 4: „Alle 5 Mannschaften als A4“ als Hauptknopf. */
+function bzKnopf() {
+  var btns = document.getElementById('btns');
+  var one = document.getElementById('save-one');
+  if (!btns || !one) return;
+  var btn = document.getElementById('save-bilanzen');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'save-bilanzen';
+    btn.className = 'primary xb';
+    btn.innerHTML = '<span class="xb-t"></span><span class="xb-s"></span>';
+    btns.insertBefore(btn, btns.firstChild);
+    btn.addEventListener('click', bzAlleErstellen);
+  }
+  var an = state.occasion === 'bilanz';
+  btn.hidden = !an;
+  if (!an) return;
+  var teams = bzExportTeams();
+  one.classList.remove('primary');
+  one.classList.add('ghost');
+  btn.querySelector('.xb-t').textContent = 'Alle ' + teams.length + ' Mannschaften als A4';
+  btn.querySelector('.xb-s').textContent = (a4Datei() === 'pdf' ? 'Ein PDF mit ' + teams.length + ' Seiten' : 'Ein A4-Blatt je Mannschaft')
+    + ', ' + (valueOf(fieldById('bzRunde'), 'bilanz') || 'laufende Halbrunde') + ' – zum Ausdrucken';
+  one.querySelector('.xb-t').textContent = 'Nur dieses Blatt';
+  one.querySelector('.xb-s').textContent = tbKurz(valueOf(fieldById('bzTeam'), 'bilanz')) + ' als A4';
+}
+/* Mannschaften mit Einsätzen im gewählten Zeitraum (sonst alle fünf). */
+function bzExportTeams() {
+  var wahl = valueOf(fieldById('bzRunde'), 'bilanz');
+  var mit = TB_REIHENFOLGE.filter(function (t) { return bzModell(t, wahl).spieler.length; });
+  return mit.length ? mit : TB_REIHENFOLGE.slice();
+}
+function bzAlleErstellen() {
+  var btn = document.getElementById('save-bilanzen');
+  var occ = 'bilanz', fmt = state.format, design = state.design;
+  var teams = bzExportTeams();
+  var f = fieldById('bzTeam'), zurueck = valueOf(f, occ);
+  if (valueOf(fieldById('bzMitTabelle'), occ) === '1') tbFolieSichern();
+  busy(btn, true, 'Erzeuge …');
+  if (typeof layoutSperren === 'function') layoutSperren();
+  var p = progress(teams.length, null, btn);
+  var files = [];
+  teams.reduce(function (prev, t, i) {
+    return prev.then(function () {
+      p.step(i + 1, tbKurz(t));
+      setValue(f, occ, t);
+      bzTabelleAbgleichen();
+      paintAll();
+      return renderFile(occ, fmt, design).then(function (file) {
+        if (file) files.push(new File([file], 'SVH-Spielerbilanzen-' + fmt + '-' + (i + 1) + '-' + slug(tbKurz(t)) + '.png', { type: file.type }));
+        p.doneStep(i + 1);
+      });
+    });
+  }, Promise.resolve())
+    .then(function () { p.end(); return deliver(files); })
+    .catch(fail)
+    .then(function () {
+      p.end();
+      setValue(f, occ, zurueck);
+      bzTabelleAbgleichen();
+      persist();
+      paintAll();
+      if (typeof layoutFreigeben === 'function') layoutFreigeben();
+      busy(btn, false);
+      bzKnopf();
+    });
+}
+
 function spielplanBlock(occ) {
   var art = SP_ANLAESSE[occ];
   if (!art || deptOf(occ) !== 'tt') return null;
@@ -2542,6 +3092,10 @@ function spielplanBlock(occ) {
 
   if (art === 'tabelle') {
     tabelleBlock(box, fertig);
+    return box;
+  }
+  if (art === 'bilanz') {
+    bilanzBlock(box, fertig);
     return box;
   }
 
@@ -2677,6 +3231,8 @@ function buildFields() {
   if (node.querySelector('[data-photo]')) fieldsBox.appendChild(photoBlocks(occ, node));
   var spBox = spielplanBlock(occ);
   if (spBox) fieldsBox.appendChild(spBox);
+  /* Spielerbilanzen: alles kommt aus click-TT, Felder gibt es keine. */
+  if (occ === 'bilanz') return;
 
   var present = {};
   Array.prototype.forEach.call(node.querySelectorAll('[data-field]'), function (el) {
@@ -3285,6 +3841,7 @@ function sync() {
   if (typeof videoAufraeumen === 'function') videoAufraeumen();
 
   tbSperreAnwenden();
+  bzKnopf();
   a4DateiWahl();
   hintEl.textContent = fmt.id === 'a4'
     ? 'A4 mit 300 dpi — zum Ausdrucken oder per Mail an die Druckerei.'
@@ -3347,7 +3904,7 @@ function slug(t) {
 function fileName(occ, fmt) {
   var v = resolved(occ);
   var tail = occ === 'ankuendigung' || occ === 'erinnerung' || occ === 'ergebnis' ? slug(v.gegner)
-    : occ === 'portrait' ? slug(v.spielerName) : slug(valueOf(FIELDS.filter(function (f) { return f.id === 'titel'; })[0], occ));
+    : occ === 'portrait' ? slug(v.spielerName) : occ === 'bilanz' ? slug(v.bzTitel) : slug(valueOf(FIELDS.filter(function (f) { return f.id === 'titel'; })[0], occ));
   return 'SVH-' + slug(occasionById(occ).label) + '-' + fmt.id + (tail ? '-' + tail : '') + '.png';
 }
 /* Wo sitzt das Foto im Layout? Als Anteil der Layoutkanten, damit die
@@ -3646,6 +4203,7 @@ function a4DateiSetzen(art) {
   try { localStorage.setItem(A4_DATEI_STORE, art); } catch (e) {}
   a4DateiWahl();
   if (typeof tbKarussellKnopf === 'function') tbKarussellKnopf();
+  if (typeof bzKnopf === 'function') bzKnopf();
 }
 /* Umschalter oben in den Export-Knöpfen, nur im A4-Format. */
 function a4DateiWahl() {
