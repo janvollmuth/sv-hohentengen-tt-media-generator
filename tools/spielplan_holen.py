@@ -122,6 +122,25 @@ def mannschaften_lesen(seite):
     return out
 
 
+def zone(zelle):
+    """Auf-/Abstiegszone aus dem Symbol vor der Zeile. click-TT schreibt bei
+    der Relegation nur „Relegation“ ins alt, die Richtung steckt im Bild
+    (up_grey / down_grey)."""
+    img = re.search(r'<img[^>]*>', zelle)
+    if not img:
+        return ''
+    alt = re.search(r'alt="([^"]*)"', img.group(0))
+    alt = alt.group(1).lower() if alt else ''
+    src = img.group(0).lower()
+    if 'aufsteiger' in alt:
+        return 'auf'
+    if 'absteiger' in alt:
+        return 'ab'
+    if 'relegation' in alt:
+        return 'rel-ab' if 'down' in src else 'rel-auf'
+    return ''
+
+
 def tabelle_lesen(seite):
     """Tabellenzeilen einer Gruppenseite (erste result-set-Tabelle)."""
     m = re.search(r'<table class="result-set".*?</table>', seite, re.S)
@@ -139,12 +158,12 @@ def tabelle_lesen(seite):
         c = [text(x) for x in roh]
         if len(c) < len(kopf) or not c[i['Rang']].isdigit():
             continue
-        zeichen = re.search(r'<img[^>]*alt="([^"]*)"', roh[0]) if roh else None
+        zeichen = zone(roh[0]) if roh else ''
         out.append({
             'platz': int(c[i['Rang']]), 'name': c[i['Mannschaft']],
             'sp': c[i['Begegnungen']], 's': c[i['S']], 'u': c[i['U']], 'n': c[i['N']],
             'spiele': c[i['Spiele']], 'diff': c[i['+/-']], 'punkte': c[i['Punkte']],
-            'zeichen': zeichen.group(1) if zeichen else '',
+            'zone': zeichen,
         })
     return out
 

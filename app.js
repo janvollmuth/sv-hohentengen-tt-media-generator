@@ -92,6 +92,10 @@ function fmtPicker(f, raw) {
   return raw;
 }
 var HEUTE = new Date();
+/* Auf-/Abstiegszonen der Tabelle (Farbstreifen vor dem Platz). */
+var TB_ZONEN = ['', 'Aufstieg', 'Relegation ↑', 'Relegation ↓', 'Abstieg'];
+var TB_ZONE_FARBEN = { Aufstieg: '#2f9e44', Relegation: '#E8A33D', Abstieg: '#8f8f8f' };
+function tbZoneArt(wert) { return String(wert || '').split(' ')[0]; }
 var WOCHE = mondayOf(HEUTE);
 var NAECHSTER_SA = plusDays(HEUTE, (6 - HEUTE.getDay() + 7) % 7);
 
@@ -232,42 +236,52 @@ var FIELDS = [
   { id: 'tbName1', label: 'Mannschaft', group: 'Platz 1', optional: true, rebuild: true, def: 'TTC Musterstadt', max: 32 },
   { id: 'tbSp1', label: 'Spiele', group: 'Platz 1', short: true, dependsOn: 'tbName1', def: '7', max: 3 },
   { id: 'tbPkt1', label: 'Punkte', group: 'Platz 1', short: true, dependsOn: 'tbName1', def: '12:2', max: 6 },
+  { id: 'tbZone1', label: 'Auf-/Abstieg', group: 'Platz 1', dependsOn: 'tbName1', def: 'Aufstieg', options: TB_ZONEN, emptyLabel: '–' },
   { id: 'tbPl2', hidden: true, def: '2' },
   { id: 'tbName2', label: 'Mannschaft', group: 'Platz 2', optional: true, rebuild: true, def: 'TV Beispielheim', max: 32 },
   { id: 'tbSp2', label: 'Spiele', group: 'Platz 2', short: true, dependsOn: 'tbName2', def: '7', max: 3 },
   { id: 'tbPkt2', label: 'Punkte', group: 'Platz 2', short: true, dependsOn: 'tbName2', def: '11:3', max: 6 },
+  { id: 'tbZone2', label: 'Auf-/Abstieg', group: 'Platz 2', dependsOn: 'tbName2', def: 'Relegation ↑', options: TB_ZONEN, emptyLabel: '–' },
   { id: 'tbPl3', hidden: true, def: '3' },
   { id: 'tbName3', label: 'Mannschaft', group: 'Platz 3', optional: true, rebuild: true, def: 'SV Hohentengen', max: 32 },
   { id: 'tbSp3', label: 'Spiele', group: 'Platz 3', short: true, dependsOn: 'tbName3', def: '7', max: 3 },
   { id: 'tbPkt3', label: 'Punkte', group: 'Platz 3', short: true, dependsOn: 'tbName3', def: '9:5', max: 6 },
+  { id: 'tbZone3', label: 'Auf-/Abstieg', group: 'Platz 3', dependsOn: 'tbName3', def: '', options: TB_ZONEN, emptyLabel: '–' },
   { id: 'tbPl4', hidden: true, def: '4' },
   { id: 'tbName4', label: 'Mannschaft', group: 'Platz 4', optional: true, rebuild: true, def: 'SG Nachbarort', max: 32 },
   { id: 'tbSp4', label: 'Spiele', group: 'Platz 4', short: true, dependsOn: 'tbName4', def: '7', max: 3 },
   { id: 'tbPkt4', label: 'Punkte', group: 'Platz 4', short: true, dependsOn: 'tbName4', def: '8:6', max: 6 },
+  { id: 'tbZone4', label: 'Auf-/Abstieg', group: 'Platz 4', dependsOn: 'tbName4', def: '', options: TB_ZONEN, emptyLabel: '–' },
   { id: 'tbPl5', hidden: true, def: '5' },
   { id: 'tbName5', label: 'Mannschaft', group: 'Platz 5', optional: true, rebuild: true, def: 'TSV Altdorf', max: 32 },
   { id: 'tbSp5', label: 'Spiele', group: 'Platz 5', short: true, dependsOn: 'tbName5', def: '7', max: 3 },
   { id: 'tbPkt5', label: 'Punkte', group: 'Platz 5', short: true, dependsOn: 'tbName5', def: '6:8', max: 6 },
+  { id: 'tbZone5', label: 'Auf-/Abstieg', group: 'Platz 5', dependsOn: 'tbName5', def: '', options: TB_ZONEN, emptyLabel: '–' },
   { id: 'tbPl6', hidden: true, def: '6' },
   { id: 'tbName6', label: 'Mannschaft', group: 'Platz 6', optional: true, rebuild: true, def: 'TTF Neudorf', max: 32 },
   { id: 'tbSp6', label: 'Spiele', group: 'Platz 6', short: true, dependsOn: 'tbName6', def: '7', max: 3 },
   { id: 'tbPkt6', label: 'Punkte', group: 'Platz 6', short: true, dependsOn: 'tbName6', def: '5:9', max: 6 },
+  { id: 'tbZone6', label: 'Auf-/Abstieg', group: 'Platz 6', dependsOn: 'tbName6', def: '', options: TB_ZONEN, emptyLabel: '–' },
   { id: 'tbPl7', hidden: true, def: '7' },
   { id: 'tbName7', label: 'Mannschaft', group: 'Platz 7', optional: true, rebuild: true, def: 'SC Bergheim', max: 32 },
   { id: 'tbSp7', label: 'Spiele', group: 'Platz 7', short: true, dependsOn: 'tbName7', def: '7', max: 3 },
   { id: 'tbPkt7', label: 'Punkte', group: 'Platz 7', short: true, dependsOn: 'tbName7', def: '3:11', max: 6 },
+  { id: 'tbZone7', label: 'Auf-/Abstieg', group: 'Platz 7', dependsOn: 'tbName7', def: 'Relegation ↓', options: TB_ZONEN, emptyLabel: '–' },
   { id: 'tbPl8', hidden: true, def: '8' },
   { id: 'tbName8', label: 'Mannschaft', group: 'Platz 8', optional: true, rebuild: true, def: 'TSG Talhausen', max: 32 },
   { id: 'tbSp8', label: 'Spiele', group: 'Platz 8', short: true, dependsOn: 'tbName8', def: '7', max: 3 },
   { id: 'tbPkt8', label: 'Punkte', group: 'Platz 8', short: true, dependsOn: 'tbName8', def: '2:12', max: 6 },
+  { id: 'tbZone8', label: 'Auf-/Abstieg', group: 'Platz 8', dependsOn: 'tbName8', def: 'Abstieg', options: TB_ZONEN, emptyLabel: '–' },
   { id: 'tbPl9', hidden: true, def: '9' },
   { id: 'tbName9', label: 'Mannschaft', group: 'Platz 9', optional: true, rebuild: true, def: '', max: 32 },
   { id: 'tbSp9', label: 'Spiele', group: 'Platz 9', short: true, dependsOn: 'tbName9', def: '', max: 3 },
   { id: 'tbPkt9', label: 'Punkte', group: 'Platz 9', short: true, dependsOn: 'tbName9', def: '', max: 6 },
+  { id: 'tbZone9', label: 'Auf-/Abstieg', group: 'Platz 9', dependsOn: 'tbName9', def: '', options: TB_ZONEN, emptyLabel: '–' },
   { id: 'tbPl10', hidden: true, def: '10' },
   { id: 'tbName10', label: 'Mannschaft', group: 'Platz 10', optional: true, rebuild: true, def: '', max: 32 },
   { id: 'tbSp10', label: 'Spiele', group: 'Platz 10', short: true, dependsOn: 'tbName10', def: '', max: 3 },
   { id: 'tbPkt10', label: 'Punkte', group: 'Platz 10', short: true, dependsOn: 'tbName10', def: '', max: 6 },
+  { id: 'tbZone10', label: 'Auf-/Abstieg', group: 'Platz 10', dependsOn: 'tbName10', def: '', options: TB_ZONEN, emptyLabel: '–' },
   { id: 'verpflegung', label: 'Hinweis Bewirtung', def: 'Für Essen und Getränke ist gesorgt!', max: 40 },
   { id: 'hashtags', label: 'Hashtags', scope: 'dept', fixed: true,
     defs: {
@@ -819,6 +833,23 @@ function paintNode(node, occ) {
       if (!t.hasAttribute('data-base-color')) t.setAttribute('data-base-color', t.style.color || '');
       t.style.color = on ? t.getAttribute('data-mark-color') : t.getAttribute('data-base-color');
     });
+  });
+  /* Tabelle: Farbstreifen je Zone, Legende nur mit den Zonen, die vorkommen. */
+  var zonen = {};
+  Array.prototype.forEach.call(node.querySelectorAll('[data-zone]'), function (el) {
+    var art = tbZoneArt(v[el.getAttribute('data-zone')]);
+    var name = el.getAttribute('data-zone').replace('Zone', 'Name');
+    if (art && String(v[name] || '').trim()) zonen[art] = true;
+    el.style.background = TB_ZONE_FARBEN[art] || 'transparent';
+  });
+  Array.prototype.forEach.call(node.querySelectorAll('[data-zone-key]'), function (el) {
+    var k = el.getAttribute('data-zone-key');
+    el.style.display = zonen[k] ? 'flex' : 'none';
+    var sw = el.firstElementChild;
+    if (sw) sw.style.background = TB_ZONE_FARBEN[k];
+  });
+  Array.prototype.forEach.call(node.querySelectorAll('[data-zone-legend]'), function (el) {
+    el.style.display = Object.keys(zonen).length ? 'flex' : 'none';
   });
   layoutGoals(node, v);
   layoutWeek(node, v);
@@ -1791,7 +1822,10 @@ function tbAusClickTT(t) {
   if (!t || !t.zeilen || !t.zeilen.length) return null;
   return {
     team: tbTeamName(t.mannschaft), liga: tbLigaName(t.liga), eigen: t.eigen || null,
-    zeilen: t.zeilen.map(function (z) { return { pl: String(z.platz), name: z.name, sp: z.sp, pkt: z.punkte }; })
+    zeilen: t.zeilen.map(function (z) {
+      return { pl: String(z.platz), name: z.name, sp: z.sp, pkt: z.punkte,
+        zone: { auf: 'Aufstieg', 'rel-auf': 'Relegation ↑', 'rel-ab': 'Relegation ↓', ab: 'Abstieg' }[z.zone] || '' };
+    })
   };
 }
 function tbTabellen() { return spielplanAuto && spielplanAuto.tabellen ? spielplanAuto.tabellen : []; }
@@ -1816,6 +1850,7 @@ function tbUebernehmen(occ, t) {
     spSetze('tbName' + n, occ, r ? r.name : '');
     spSetze('tbSp' + n, occ, r ? r.sp : '');
     spSetze('tbPkt' + n, occ, r ? r.pkt : '');
+    spSetze('tbZone' + n, occ, r && r.zone ? r.zone : '');
   }
   if (t.liga) spSetze('tbLiga', occ, t.liga);
   spSetze('tbEigen', occ, zeile);

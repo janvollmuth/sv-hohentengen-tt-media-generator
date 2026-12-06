@@ -176,7 +176,16 @@ Mannschaft wird rot hinterlegt (`tbEigen` = Zeile, im Layout
 `data-mark-if="tbEigen=3"` mit `data-mark-bg` / `data-mark-color`). Lange
 Vereinsnamen schrumpfen in ihrer Spalte (`data-fit-line`, nicht unter
 `data-min-fs`). Felder: `tbLiga`, `tbStand`, `tbEigen`, `tbName1–10`,
-`tbSp1–10`, `tbPkt1–10`; der Rang `tbPl1–10` steht nicht im Formular.
+`tbSp1–10`, `tbPkt1–10`, `tbZone1–10`; der Rang `tbPl1–10` steht nicht im Formular.
+
+Auf- und Abstiegsplätze: ein schmaler Farbstreifen vor dem Platz (grün
+Aufstieg, gelb Relegation, grau Abstieg) und darunter eine Legende, die nur
+die vorkommenden Zonen zeigt. Im Layout `data-zone="tbZone3"` am Streifen,
+`data-zone-legend` / `data-zone-key` an der Legende; Farben in
+`TB_ZONE_FARBEN` (`app.js`). click-TT liefert die Zonen als Symbol vor der
+Zeile (bei der Relegation steckt die Richtung nur im Bildnamen
+`up_grey`/`down_grey`); beim Einfügen kommen sie nicht mit und lassen sich je
+Platz unter „Auf-/Abstieg“ wählen.
 
 Woher die Daten kommen:
 
