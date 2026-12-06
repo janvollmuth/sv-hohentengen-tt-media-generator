@@ -634,6 +634,23 @@
      "punkte": "2:16",
      "zone": "ab"
     }
+   ],
+   "offen": [
+    {
+     "datum": "2026-12-12",
+     "heim": "TSV Warthausen",
+     "gast": "TSV Laupheim"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "SV Deuchelried",
+     "gast": "TSV Laubach"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "TSG Lindau-Zech",
+     "gast": "TV Isny 46"
+    }
    ]
   },
   {
@@ -738,7 +755,8 @@
      "punkte": "0:14",
      "zone": "ab"
     }
-   ]
+   ],
+   "offen": []
   },
   {
    "mannschaft": "Erwachsene III",
@@ -829,6 +847,18 @@
      "diff": "-20",
      "punkte": "1:9",
      "zone": ""
+    }
+   ],
+   "offen": [
+    {
+     "datum": "2026-12-12",
+     "heim": "SV Hohentengen III",
+     "gast": "TSV Eschach"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "TSV Meckenbeuren IV",
+     "gast": "SG Aulendorf IV"
     }
    ]
   },
@@ -934,6 +964,38 @@
      "punkte": "1:9",
      "zone": "ab"
     }
+   ],
+   "offen": [
+    {
+     "datum": "2026-12-08",
+     "heim": "TTG Sigmaringen/Laiz III",
+     "gast": "TTG Sigmaringen/Laiz IV"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "TTG Sigmaringen/Laiz IV",
+     "gast": "TSV Ertingen"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "TTG Sigmaringen/Laiz III",
+     "gast": "SV Hohentengen II"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "FC Mittelbiberach",
+     "gast": "SV Stafflangen II"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "TTG Sigmaringen/Laiz IV",
+     "gast": "SV Hohentengen II"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "TTG Sigmaringen/Laiz III",
+     "gast": "TSV Ertingen"
+    }
    ]
   },
   {
@@ -1038,8 +1100,40 @@
      "punkte": "1:9",
      "zone": "ab"
     }
+   ],
+   "offen": [
+    {
+     "datum": "2026-12-08",
+     "heim": "TTG Sigmaringen/Laiz III",
+     "gast": "TTG Sigmaringen/Laiz IV"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "TTG Sigmaringen/Laiz IV",
+     "gast": "TSV Ertingen"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "TTG Sigmaringen/Laiz III",
+     "gast": "SV Hohentengen II"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "FC Mittelbiberach",
+     "gast": "SV Stafflangen II"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "TTG Sigmaringen/Laiz IV",
+     "gast": "SV Hohentengen II"
+    },
+    {
+     "datum": "2026-12-12",
+     "heim": "TTG Sigmaringen/Laiz III",
+     "gast": "TSV Ertingen"
+    }
    ]
   }
  ],
- "abgerufen": "2026-12-06T13:37+00:00"
+ "abgerufen": "2026-12-06T14:01+00:00"
 }
