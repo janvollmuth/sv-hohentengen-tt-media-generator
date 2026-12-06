@@ -1135,5 +1135,1133 @@
    ]
   }
  ],
- "abgerufen": "2026-12-06T14:01+00:00"
+ "bilanzen": [
+  {
+   "positionen": 6,
+   "spieler": [
+    {
+     "rang": "1.1",
+     "name": "Novotny, Petr",
+     "zusatz": "",
+     "einsaetze": 9,
+     "einzel": 9,
+     "pos": [
+      "5:4",
+      "8:1",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "13:5",
+     "qttr": "1827"
+    },
+    {
+     "rang": "1.2",
+     "name": "Adams, Andreas",
+     "zusatz": "",
+     "einsaetze": 8,
+     "einzel": 8,
+     "pos": [
+      "5:3",
+      "6:2",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "11:5",
+     "qttr": "1732"
+    },
+    {
+     "rang": "1.3",
+     "name": "Schauer, Marcel",
+     "zusatz": "",
+     "einsaetze": 9,
+     "einzel": 9,
+     "pos": [
+      "0:1",
+      "0:1",
+      "5:3",
+      "6:2",
+      "",
+      ""
+     ],
+     "gesamt": "11:7",
+     "qttr": "1665"
+    },
+    {
+     "rang": "1.4",
+     "name": "Teufel, Dominik",
+     "zusatz": "",
+     "einsaetze": 7,
+     "einzel": 7,
+     "pos": [
+      "",
+      "",
+      "1:5",
+      "0:7",
+      "",
+      ""
+     ],
+     "gesamt": "1:12",
+     "qttr": "1544"
+    },
+    {
+     "rang": "1.5",
+     "name": "Frank, Daniel-Johannes",
+     "zusatz": "",
+     "einsaetze": 8,
+     "einzel": 8,
+     "pos": [
+      "",
+      "",
+      "1:2",
+      "1:1",
+      "1:4",
+      "1:4"
+     ],
+     "gesamt": "4:11",
+     "qttr": "1527"
+    },
+    {
+     "rang": "1.6",
+     "name": "Späth, Fabian",
+     "zusatz": "",
+     "einsaetze": 9,
+     "einzel": 9,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "1:6",
+      "1:5"
+     ],
+     "gesamt": "2:11",
+     "qttr": "1484"
+    },
+    {
+     "rang": "2.1",
+     "name": "Kern, Rainer",
+     "zusatz": "",
+     "einsaetze": 1,
+     "einzel": 1,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:1",
+      ""
+     ],
+     "gesamt": "0:1",
+     "qttr": "1464"
+    },
+    {
+     "rang": "2.5",
+     "name": "Vollmuth, Jan",
+     "zusatz": "",
+     "einsaetze": 1,
+     "einzel": 1,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:1",
+      "0:1"
+     ],
+     "gesamt": "0:2",
+     "qttr": "1394"
+    },
+    {
+     "rang": "2.7",
+     "name": "Sugg, Josef",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:2",
+      "0:1"
+     ],
+     "gesamt": "0:3",
+     "qttr": "1368"
+    }
+   ],
+   "doppel": [
+    {
+     "paar": "Adams, Andreas / Novotny, Petr",
+     "anzahl": 7,
+     "bilanz": "7:2"
+    },
+    {
+     "paar": "Frank, Daniel-Johannes / Späth, Fabian",
+     "anzahl": 7,
+     "bilanz": "0:7"
+    },
+    {
+     "paar": "Schauer, Marcel / Teufel, Dominik",
+     "anzahl": 5,
+     "bilanz": "1:4"
+    },
+    {
+     "paar": "Novotny, Petr / Schauer, Marcel",
+     "anzahl": 2,
+     "bilanz": "1:1"
+    },
+    {
+     "paar": "Schauer, Marcel / Sugg, Josef",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Schauer, Marcel / Späth, Fabian",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Kern, Rainer / Teufel, Dominik",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Späth, Fabian / Vollmuth, Jan",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Frank, Daniel-Johannes / Teufel, Dominik",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Adams, Andreas / Sugg, Josef",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    }
+   ],
+   "summe": {
+    "einzel": "42:57",
+    "doppel": "9:20",
+    "gesamt": "51:77"
+   },
+   "mannschaft": "Erwachsene",
+   "liga": "Erwachsene Bezirksoberliga",
+   "gruppe": "530337",
+   "halbrunde": "vorrunde"
+  },
+  {
+   "positionen": 6,
+   "spieler": [
+    {
+     "rang": "2.1",
+     "name": "Kern, Rainer",
+     "zusatz": "",
+     "einsaetze": 6,
+     "einzel": 6,
+     "pos": [
+      "1:4",
+      "2:4",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "3:8",
+     "qttr": "1464"
+    },
+    {
+     "rang": "2.2",
+     "name": "Kern, Jonas",
+     "zusatz": "",
+     "einsaetze": 0,
+     "einzel": 0,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "",
+     "qttr": "1465"
+    },
+    {
+     "rang": "2.3",
+     "name": "Grauer, Martin",
+     "zusatz": "",
+     "einsaetze": 6,
+     "einzel": 6,
+     "pos": [
+      "1:5",
+      "0:5",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "1:10",
+     "qttr": "1428"
+    },
+    {
+     "rang": "2.4",
+     "name": "Teufel, Nicolai",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "0:1",
+      "0:1",
+      "",
+      "1:0",
+      "",
+      ""
+     ],
+     "gesamt": "1:2",
+     "qttr": "1386"
+    },
+    {
+     "rang": "2.5",
+     "name": "Vollmuth, Jan",
+     "zusatz": "",
+     "einsaetze": 7,
+     "einzel": 7,
+     "pos": [
+      "0:1",
+      "",
+      "0:3",
+      "2:3",
+      "",
+      ""
+     ],
+     "gesamt": "2:7",
+     "qttr": "1394"
+    },
+    {
+     "rang": "2.6",
+     "name": "Ranftl, Harald",
+     "zusatz": "",
+     "einsaetze": 0,
+     "einzel": 0,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "",
+     "qttr": "1376"
+    },
+    {
+     "rang": "2.7",
+     "name": "Sugg, Josef",
+     "zusatz": "",
+     "einsaetze": 7,
+     "einzel": 7,
+     "pos": [
+      "",
+      "",
+      "0:5",
+      "0:2",
+      "",
+      "0:1"
+     ],
+     "gesamt": "0:8",
+     "qttr": "1368"
+    },
+    {
+     "rang": "2.8",
+     "name": "Stumpp, Oliver",
+     "zusatz": "",
+     "einsaetze": 5,
+     "einzel": 5,
+     "pos": [
+      "",
+      "",
+      "0:1",
+      "",
+      "",
+      "1:3"
+     ],
+     "gesamt": "1:4",
+     "qttr": "1308"
+    },
+    {
+     "rang": "3.1",
+     "name": "Lössl, Marco",
+     "zusatz": "",
+     "einsaetze": 3,
+     "einzel": 3,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:1",
+      "0:2"
+     ],
+     "gesamt": "0:3",
+     "qttr": "1262"
+    },
+    {
+     "rang": "3.2",
+     "name": "Fritzen, Guido",
+     "zusatz": "",
+     "einsaetze": 4,
+     "einzel": 4,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "1:3",
+      ""
+     ],
+     "gesamt": "1:3",
+     "qttr": "1296"
+    },
+    {
+     "rang": "3.7",
+     "name": "Schauer, Fabio",
+     "zusatz": "",
+     "einsaetze": 1,
+     "einzel": 1,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:1",
+      ""
+     ],
+     "gesamt": "0:1",
+     "qttr": "1091"
+    },
+    {
+     "rang": "3.9",
+     "name": "Sattler, Christoph",
+     "zusatz": "",
+     "einsaetze": 1,
+     "einzel": 1,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:1",
+      ""
+     ],
+     "gesamt": "0:1",
+     "qttr": "1012"
+    }
+   ],
+   "doppel": [
+    {
+     "paar": "Grauer, Martin / Kern, Rainer",
+     "anzahl": 5,
+     "bilanz": "4:1"
+    },
+    {
+     "paar": "Stumpp, Oliver / Sugg, Josef",
+     "anzahl": 5,
+     "bilanz": "0:5"
+    },
+    {
+     "paar": "Lössl, Marco / Vollmuth, Jan",
+     "anzahl": 2,
+     "bilanz": "0:2"
+    },
+    {
+     "paar": "Teufel, Nicolai / Vollmuth, Jan",
+     "anzahl": 2,
+     "bilanz": "0:2"
+    },
+    {
+     "paar": "Fritzen, Guido / Sugg, Josef",
+     "anzahl": 1,
+     "bilanz": "1:0"
+    },
+    {
+     "paar": "Schauer, Fabio / Vollmuth, Jan",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Fritzen, Guido / Lössl, Marco",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Fritzen, Guido / Vollmuth, Jan",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Sattler, Christoph / Sugg, Josef",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Fritzen, Guido / Grauer, Martin",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Kern, Rainer / Vollmuth, Jan",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    }
+   ],
+   "summe": {
+    "einzel": "9:47",
+    "doppel": "5:16",
+    "gesamt": "14:63"
+   },
+   "mannschaft": "Erwachsene II",
+   "liga": "Erwachsene Bezirksklasse Gr. 2",
+   "gruppe": "527961",
+   "halbrunde": "vorrunde"
+  },
+  {
+   "positionen": 6,
+   "spieler": [
+    {
+     "rang": "3.1",
+     "name": "Lössl, Marco",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "0:2",
+      "0:2",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "0:4",
+     "qttr": "1262"
+    },
+    {
+     "rang": "3.2",
+     "name": "Fritzen, Guido",
+     "zusatz": "",
+     "einsaetze": 5,
+     "einzel": 5,
+     "pos": [
+      "1:4",
+      "4:1",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "5:5",
+     "qttr": "1296"
+    },
+    {
+     "rang": "3.3",
+     "name": "Fränkel, Simon",
+     "zusatz": "",
+     "einsaetze": 1,
+     "einzel": 1,
+     "pos": [
+      "0:1",
+      "0:1",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "0:2",
+     "qttr": "1213"
+    },
+    {
+     "rang": "3.4",
+     "name": "Zimmermann, Sigrid",
+     "zusatz": "",
+     "einsaetze": 3,
+     "einzel": 3,
+     "pos": [
+      "0:2",
+      "0:1",
+      "1:0",
+      "0:1",
+      "",
+      ""
+     ],
+     "gesamt": "1:4",
+     "qttr": "1210"
+    },
+    {
+     "rang": "3.5",
+     "name": "Keller, Bernhard",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "",
+      "",
+      "0:2",
+      "0:2",
+      "",
+      ""
+     ],
+     "gesamt": "0:4",
+     "qttr": "1190"
+    },
+    {
+     "rang": "3.6",
+     "name": "Brotzer, Wilfried",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "",
+      "",
+      "0:2",
+      "0:2",
+      "",
+      ""
+     ],
+     "gesamt": "0:4",
+     "qttr": "1124"
+    },
+    {
+     "rang": "3.7",
+     "name": "Schauer, Fabio",
+     "zusatz": "",
+     "einsaetze": 4,
+     "einzel": 4,
+     "pos": [
+      "",
+      "",
+      "1:2",
+      "3:1",
+      "",
+      ""
+     ],
+     "gesamt": "4:3",
+     "qttr": "1091"
+    },
+    {
+     "rang": "3.8",
+     "name": "Henneking, Henrik",
+     "zusatz": "SBEM",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "",
+      "",
+      "0:1",
+      "",
+      "1:0",
+      "1:0"
+     ],
+     "gesamt": "2:1",
+     "qttr": "1077"
+    },
+    {
+     "rang": "3.9",
+     "name": "Sattler, Christoph",
+     "zusatz": "",
+     "einsaetze": 3,
+     "einzel": 3,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:2",
+      "2:1"
+     ],
+     "gesamt": "2:3",
+     "qttr": "1012"
+    },
+    {
+     "rang": "3.10",
+     "name": "Spinnler, Justus",
+     "zusatz": "SBEM",
+     "einsaetze": 4,
+     "einzel": 4,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "2:2",
+      "2:0"
+     ],
+     "gesamt": "4:2",
+     "qttr": "1041"
+    },
+    {
+     "rang": "3.11",
+     "name": "König, Andreas",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:2",
+      "1:0"
+     ],
+     "gesamt": "1:2",
+     "qttr": "975"
+    },
+    {
+     "rang": "3.12",
+     "name": "Passinger, Leon",
+     "zusatz": "",
+     "einsaetze": 0,
+     "einzel": 0,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "",
+     "qttr": "931"
+    }
+   ],
+   "doppel": [
+    {
+     "paar": "Fritzen, Guido / Schauer, Fabio",
+     "anzahl": 3,
+     "bilanz": "1:3"
+    },
+    {
+     "paar": "Fritzen, Guido / Lössl, Marco",
+     "anzahl": 2,
+     "bilanz": "3:0"
+    },
+    {
+     "paar": "Henneking, Henrik / Spinnler, Justus",
+     "anzahl": 2,
+     "bilanz": "1:1"
+    },
+    {
+     "paar": "Sattler, Christoph / Schauer, Fabio",
+     "anzahl": 1,
+     "bilanz": "1:0"
+    },
+    {
+     "paar": "König, Andreas / Spinnler, Justus",
+     "anzahl": 1,
+     "bilanz": "1:0"
+    },
+    {
+     "paar": "Sattler, Christoph / Zimmermann, Sigrid",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Sattler, Christoph / Spinnler, Justus",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Keller, Bernhard / König, Andreas",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Brotzer, Wilfried / Fränkel, Simon",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Brotzer, Wilfried / Zimmermann, Sigrid",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Keller, Bernhard / Zimmermann, Sigrid",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    }
+   ],
+   "summe": {
+    "einzel": "19:34",
+    "doppel": "7:10",
+    "gesamt": "26:44"
+   },
+   "mannschaft": "Erwachsene III",
+   "liga": "Erwachsene Kreisliga C Gr. 2",
+   "gruppe": "528960",
+   "halbrunde": "vorrunde"
+  },
+  {
+   "positionen": 4,
+   "spieler": [
+    {
+     "rang": "1.1",
+     "name": "Henneking, Henrik",
+     "zusatz": "",
+     "einsaetze": 0,
+     "einzel": 0,
+     "pos": [
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "",
+     "qttr": "1077"
+    },
+    {
+     "rang": "1.2",
+     "name": "Spinnler, Justus",
+     "zusatz": "",
+     "einsaetze": 0,
+     "einzel": 0,
+     "pos": [
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "",
+     "qttr": "1041"
+    },
+    {
+     "rang": "1.3",
+     "name": "Boscher, Noah",
+     "zusatz": "",
+     "einsaetze": 7,
+     "einzel": 7,
+     "pos": [
+      "6:1",
+      "7:0",
+      "4:0",
+      ""
+     ],
+     "gesamt": "17:1",
+     "qttr": "930"
+    },
+    {
+     "rang": "1.4",
+     "name": "Buck, Lukas",
+     "zusatz": "",
+     "einsaetze": 0,
+     "einzel": 0,
+     "pos": [
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "",
+     "qttr": "828"
+    },
+    {
+     "rang": "1.5",
+     "name": "Stumpp, Paul-Louis",
+     "zusatz": "",
+     "einsaetze": 6,
+     "einzel": 6,
+     "pos": [
+      "4:2",
+      "5:1",
+      "1:0",
+      ""
+     ],
+     "gesamt": "10:3",
+     "qttr": "853"
+    },
+    {
+     "rang": "1.6",
+     "name": "Michelberger, Felix",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "",
+      "",
+      "0:2",
+      "1:1"
+     ],
+     "gesamt": "1:3",
+     "qttr": "819"
+    },
+    {
+     "rang": "1.7",
+     "name": "Boscher, Nils",
+     "zusatz": "",
+     "einsaetze": 4,
+     "einzel": 4,
+     "pos": [
+      "0:2",
+      "0:1",
+      "1:3",
+      "1:1"
+     ],
+     "gesamt": "2:7",
+     "qttr": "748"
+    },
+    {
+     "rang": "2.1",
+     "name": "Ocker, Clemens",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "1:1",
+      "0:1",
+      "1:1",
+      ""
+     ],
+     "gesamt": "2:3",
+     "qttr": ""
+    },
+    {
+     "rang": "2.3",
+     "name": "Binder, Julian",
+     "zusatz": "",
+     "einsaetze": 3,
+     "einzel": 3,
+     "pos": [
+      "",
+      "0:1",
+      "3:0",
+      "1:1"
+     ],
+     "gesamt": "4:2",
+     "qttr": ""
+    },
+    {
+     "rang": "2.4",
+     "name": "Fahlbusch, Emilian",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "0:1",
+      "0:2",
+      "0:2",
+      ""
+     ],
+     "gesamt": "0:5",
+     "qttr": ""
+    }
+   ],
+   "doppel": [
+    {
+     "paar": "Boscher, Noah / Stumpp, Paul-Louis",
+     "anzahl": 5,
+     "bilanz": "5:0"
+    },
+    {
+     "paar": "Boscher, Nils / Michelberger, Felix",
+     "anzahl": 1,
+     "bilanz": "1:0"
+    },
+    {
+     "paar": "Boscher, Nils / Stumpp, Paul-Louis",
+     "anzahl": 1,
+     "bilanz": "1:0"
+    },
+    {
+     "paar": "Binder, Julian / Boscher, Noah",
+     "anzahl": 1,
+     "bilanz": "1:0"
+    },
+    {
+     "paar": "Boscher, Noah / Ocker, Clemens",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Binder, Julian / Michelberger, Felix",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    }
+   ],
+   "summe": {
+    "einzel": "36:24",
+    "doppel": "8:2",
+    "gesamt": "44:26"
+   },
+   "mannschaft": "Jugend 19",
+   "liga": "Jugend 19 Kreisliga B Gr. 3 VR",
+   "gruppe": "531502",
+   "halbrunde": "vorrunde"
+  },
+  {
+   "positionen": 4,
+   "spieler": [
+    {
+     "rang": "2.1",
+     "name": "Ocker, Clemens",
+     "zusatz": "",
+     "einsaetze": 4,
+     "einzel": 4,
+     "pos": [
+      "2:2",
+      "1:3",
+      "0:1",
+      ""
+     ],
+     "gesamt": "3:6",
+     "qttr": ""
+    },
+    {
+     "rang": "2.2",
+     "name": "Irmler, Erik",
+     "zusatz": "",
+     "einsaetze": 0,
+     "einzel": 0,
+     "pos": [
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "",
+     "qttr": ""
+    },
+    {
+     "rang": "2.3",
+     "name": "Binder, Julian",
+     "zusatz": "",
+     "einsaetze": 3,
+     "einzel": 3,
+     "pos": [
+      "1:2",
+      "1:2",
+      "1:0",
+      ""
+     ],
+     "gesamt": "3:4",
+     "qttr": ""
+    },
+    {
+     "rang": "2.4",
+     "name": "Fahlbusch, Emilian",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "0:1",
+      "0:1",
+      "1:0",
+      "1:0"
+     ],
+     "gesamt": "2:2",
+     "qttr": ""
+    },
+    {
+     "rang": "2.5",
+     "name": "Novak, Emanuel",
+     "zusatz": "",
+     "einsaetze": 4,
+     "einzel": 3,
+     "pos": [
+      "0:1",
+      "0:1",
+      "0:3",
+      "1:1"
+     ],
+     "gesamt": "1:6",
+     "qttr": ""
+    },
+    {
+     "rang": "2.6",
+     "name": "Schmid, Aaron",
+     "zusatz": "",
+     "einsaetze": 4,
+     "einzel": 3,
+     "pos": [
+      "0:1",
+      "0:1",
+      "1:1",
+      "1:2"
+     ],
+     "gesamt": "2:5",
+     "qttr": ""
+    },
+    {
+     "rang": "2.7",
+     "name": "Endres, Marlon",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 1,
+     "pos": [
+      "0:1",
+      "",
+      "0:1",
+      "0:1"
+     ],
+     "gesamt": "0:3",
+     "qttr": ""
+    },
+    {
+     "rang": "2.9",
+     "name": "Müller, Tim",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "0:1",
+      "0:1",
+      "0:2",
+      "0:1"
+     ],
+     "gesamt": "0:5",
+     "qttr": ""
+    }
+   ],
+   "doppel": [
+    {
+     "paar": "Binder, Julian / Ocker, Clemens",
+     "anzahl": 2,
+     "bilanz": "2:0"
+    },
+    {
+     "paar": "Novak, Emanuel / Schmid, Aaron",
+     "anzahl": 2,
+     "bilanz": "0:2"
+    },
+    {
+     "paar": "Endres, Marlon / Schmid, Aaron",
+     "anzahl": 2,
+     "bilanz": "0:2"
+    },
+    {
+     "paar": "Fahlbusch, Emilian / Ocker, Clemens",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Fahlbusch, Emilian / Novak, Emanuel",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    }
+   ],
+   "summe": {
+    "einzel": "11:31",
+    "doppel": "2:6",
+    "gesamt": "13:37"
+   },
+   "mannschaft": "Jugend 19 II",
+   "liga": "Jugend 19 Kreisliga B Gr. 3 VR",
+   "gruppe": "531502",
+   "halbrunde": "vorrunde"
+  }
+ ],
+ "abgerufen": "2026-12-06T15:24+00:00"
 }
