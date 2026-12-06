@@ -507,5 +507,539 @@
    "stand": ""
   }
  ],
- "abgerufen": "2026-12-05T19:14+00:00"
+ "tabellen": [
+  {
+   "mannschaft": "Erwachsene",
+   "liga": "Erwachsene Bezirksoberliga",
+   "gruppe": "530337",
+   "eigen": 8,
+   "zeilen": [
+    {
+     "platz": 1,
+     "name": "SV Deuchelried",
+     "sp": "8",
+     "s": "8",
+     "u": "0",
+     "n": "0",
+     "spiele": "72:30",
+     "diff": "+42",
+     "punkte": "16:0",
+     "zone": "auf"
+    },
+    {
+     "platz": 2,
+     "name": "SV Baindt",
+     "sp": "9",
+     "s": "7",
+     "u": "0",
+     "n": "2",
+     "spiele": "73:47",
+     "diff": "+26",
+     "punkte": "14:4",
+     "zone": "rel-auf"
+    },
+    {
+     "platz": 3,
+     "name": "TSV Laupheim",
+     "sp": "8",
+     "s": "6",
+     "u": "1",
+     "n": "1",
+     "spiele": "67:33",
+     "diff": "+34",
+     "punkte": "13:3",
+     "zone": ""
+    },
+    {
+     "platz": 4,
+     "name": "TSG Leutkirch",
+     "sp": "9",
+     "s": "6",
+     "u": "1",
+     "n": "2",
+     "spiele": "73:52",
+     "diff": "+21",
+     "punkte": "13:5",
+     "zone": ""
+    },
+    {
+     "platz": 5,
+     "name": "TSV Warthausen",
+     "sp": "8",
+     "s": "3",
+     "u": "2",
+     "n": "3",
+     "spiele": "52:57",
+     "diff": "-5",
+     "punkte": "8:8",
+     "zone": ""
+    },
+    {
+     "platz": 6,
+     "name": "TV Isny 46",
+     "sp": "8",
+     "s": "3",
+     "u": "1",
+     "n": "4",
+     "spiele": "45:60",
+     "diff": "-15",
+     "punkte": "7:9",
+     "zone": ""
+    },
+    {
+     "platz": 7,
+     "name": "TSG Lindau-Zech",
+     "sp": "8",
+     "s": "2",
+     "u": "0",
+     "n": "6",
+     "spiele": "45:64",
+     "diff": "-19",
+     "punkte": "4:12",
+     "zone": "rel-ab"
+    },
+    {
+     "platz": 8,
+     "name": "SV Hohentengen",
+     "sp": "9",
+     "s": "2",
+     "u": "0",
+     "n": "7",
+     "spiele": "51:77",
+     "diff": "-26",
+     "punkte": "4:14",
+     "zone": "ab"
+    },
+    {
+     "platz": 9,
+     "name": "TSV Laubach",
+     "sp": "8",
+     "s": "1",
+     "u": "1",
+     "n": "6",
+     "spiele": "41:69",
+     "diff": "-28",
+     "punkte": "3:13",
+     "zone": "ab"
+    },
+    {
+     "platz": 10,
+     "name": "SV Rissegg",
+     "sp": "9",
+     "s": "1",
+     "u": "0",
+     "n": "8",
+     "spiele": "49:79",
+     "diff": "-30",
+     "punkte": "2:16",
+     "zone": "ab"
+    }
+   ]
+  },
+  {
+   "mannschaft": "Erwachsene II",
+   "liga": "Erwachsene Bezirksklasse Gr. 2",
+   "gruppe": "527961",
+   "eigen": 8,
+   "zeilen": [
+    {
+     "platz": 1,
+     "name": "TSV Ertingen",
+     "sp": "7",
+     "s": "6",
+     "u": "0",
+     "n": "1",
+     "spiele": "59:38",
+     "diff": "+21",
+     "punkte": "12:2",
+     "zone": "auf"
+    },
+    {
+     "platz": 2,
+     "name": "SG Aulendorf II",
+     "sp": "7",
+     "s": "6",
+     "u": "0",
+     "n": "1",
+     "spiele": "61:41",
+     "diff": "+20",
+     "punkte": "12:2",
+     "zone": "rel-auf"
+    },
+    {
+     "platz": 3,
+     "name": "TSV Bad Saulgau II",
+     "sp": "7",
+     "s": "4",
+     "u": "1",
+     "n": "2",
+     "spiele": "58:38",
+     "diff": "+20",
+     "punkte": "9:5",
+     "zone": ""
+    },
+    {
+     "platz": 4,
+     "name": "TT Blitzenr.-Wolpertsw. (SG)",
+     "sp": "7",
+     "s": "3",
+     "u": "2",
+     "n": "2",
+     "spiele": "56:47",
+     "diff": "+9",
+     "punkte": "8:6",
+     "zone": ""
+    },
+    {
+     "platz": 5,
+     "name": "TTF Altshausen II",
+     "sp": "7",
+     "s": "4",
+     "u": "0",
+     "n": "3",
+     "spiele": "48:42",
+     "diff": "+6",
+     "punkte": "8:6",
+     "zone": ""
+    },
+    {
+     "platz": 6,
+     "name": "SV Fronhofen",
+     "sp": "7",
+     "s": "2",
+     "u": "1",
+     "n": "4",
+     "spiele": "46:46",
+     "diff": "0",
+     "punkte": "5:9",
+     "zone": ""
+    },
+    {
+     "platz": 7,
+     "name": "SV Dürmentingen",
+     "sp": "7",
+     "s": "1",
+     "u": "0",
+     "n": "6",
+     "spiele": "30:57",
+     "diff": "-27",
+     "punkte": "2:12",
+     "zone": "rel-ab"
+    },
+    {
+     "platz": 8,
+     "name": "SV Hohentengen II",
+     "sp": "7",
+     "s": "0",
+     "u": "0",
+     "n": "7",
+     "spiele": "14:63",
+     "diff": "-49",
+     "punkte": "0:14",
+     "zone": "ab"
+    }
+   ]
+  },
+  {
+   "mannschaft": "Erwachsene III",
+   "liga": "Erwachsene Kreisliga C Gr. 2",
+   "gruppe": "528960",
+   "eigen": 6,
+   "zeilen": [
+    {
+     "platz": 1,
+     "name": "TT Blitzenr.-Wolpertsw. (SG) II",
+     "sp": "6",
+     "s": "6",
+     "u": "0",
+     "n": "0",
+     "spiele": "54:23",
+     "diff": "+31",
+     "punkte": "12:0",
+     "zone": "auf"
+    },
+    {
+     "platz": 2,
+     "name": "SVW Weingarten V",
+     "sp": "6",
+     "s": "5",
+     "u": "0",
+     "n": "1",
+     "spiele": "51:22",
+     "diff": "+29",
+     "punkte": "10:2",
+     "zone": "auf"
+    },
+    {
+     "platz": 3,
+     "name": "TSV Eschach",
+     "sp": "5",
+     "s": "2",
+     "u": "1",
+     "n": "2",
+     "spiele": "39:34",
+     "diff": "+5",
+     "punkte": "5:5",
+     "zone": ""
+    },
+    {
+     "platz": 4,
+     "name": "TSV Meckenbeuren IV",
+     "sp": "5",
+     "s": "2",
+     "u": "1",
+     "n": "2",
+     "spiele": "32:33",
+     "diff": "-1",
+     "punkte": "5:5",
+     "zone": ""
+    },
+    {
+     "platz": 5,
+     "name": "TSV Bad Saulgau IV",
+     "sp": "6",
+     "s": "2",
+     "u": "0",
+     "n": "4",
+     "spiele": "23:49",
+     "diff": "-26",
+     "punkte": "4:8",
+     "zone": ""
+    },
+    {
+     "platz": 6,
+     "name": "SV Hohentengen III",
+     "sp": "5",
+     "s": "0",
+     "u": "1",
+     "n": "4",
+     "spiele": "26:44",
+     "diff": "-18",
+     "punkte": "1:9",
+     "zone": ""
+    },
+    {
+     "platz": 7,
+     "name": "SG Aulendorf IV",
+     "sp": "5",
+     "s": "0",
+     "u": "1",
+     "n": "4",
+     "spiele": "24:44",
+     "diff": "-20",
+     "punkte": "1:9",
+     "zone": ""
+    }
+   ]
+  },
+  {
+   "mannschaft": "Jugend 19",
+   "liga": "Jugend 19 Kreisliga B Gr. 3 VR",
+   "gruppe": "531502",
+   "eigen": 1,
+   "zeilen": [
+    {
+     "platz": 1,
+     "name": "SV Hohentengen",
+     "sp": "7",
+     "s": "6",
+     "u": "0",
+     "n": "1",
+     "spiele": "44:26",
+     "diff": "+18",
+     "punkte": "12:2",
+     "zone": "auf"
+    },
+    {
+     "platz": 2,
+     "name": "TTG Sigmaringen/Laiz II",
+     "sp": "7",
+     "s": "5",
+     "u": "0",
+     "n": "2",
+     "spiele": "47:23",
+     "diff": "+24",
+     "punkte": "10:4",
+     "zone": ""
+    },
+    {
+     "platz": 3,
+     "name": "FC Mittelbiberach",
+     "sp": "6",
+     "s": "4",
+     "u": "0",
+     "n": "2",
+     "spiele": "39:21",
+     "diff": "+18",
+     "punkte": "8:4",
+     "zone": ""
+    },
+    {
+     "platz": 4,
+     "name": "TTG Sigmaringen/Laiz III",
+     "sp": "4",
+     "s": "3",
+     "u": "0",
+     "n": "1",
+     "spiele": "25:15",
+     "diff": "+10",
+     "punkte": "6:2",
+     "zone": ""
+    },
+    {
+     "platz": 5,
+     "name": "SV Stafflangen II",
+     "sp": "6",
+     "s": "1",
+     "u": "2",
+     "n": "3",
+     "spiele": "25:35",
+     "diff": "-10",
+     "punkte": "4:8",
+     "zone": "ab"
+    },
+    {
+     "platz": 6,
+     "name": "SV Hohentengen II",
+     "sp": "5",
+     "s": "1",
+     "u": "0",
+     "n": "4",
+     "spiele": "13:37",
+     "diff": "-24",
+     "punkte": "2:8",
+     "zone": "ab"
+    },
+    {
+     "platz": 7,
+     "name": "TTG Sigmaringen/Laiz IV",
+     "sp": "4",
+     "s": "0",
+     "u": "1",
+     "n": "3",
+     "spiele": "10:30",
+     "diff": "-20",
+     "punkte": "1:7",
+     "zone": "ab"
+    },
+    {
+     "platz": 8,
+     "name": "TSV Ertingen",
+     "sp": "5",
+     "s": "0",
+     "u": "1",
+     "n": "4",
+     "spiele": "17:33",
+     "diff": "-16",
+     "punkte": "1:9",
+     "zone": "ab"
+    }
+   ]
+  },
+  {
+   "mannschaft": "Jugend 19 II",
+   "liga": "Jugend 19 Kreisliga B Gr. 3 VR",
+   "gruppe": "531502",
+   "eigen": 6,
+   "zeilen": [
+    {
+     "platz": 1,
+     "name": "SV Hohentengen",
+     "sp": "7",
+     "s": "6",
+     "u": "0",
+     "n": "1",
+     "spiele": "44:26",
+     "diff": "+18",
+     "punkte": "12:2",
+     "zone": "auf"
+    },
+    {
+     "platz": 2,
+     "name": "TTG Sigmaringen/Laiz II",
+     "sp": "7",
+     "s": "5",
+     "u": "0",
+     "n": "2",
+     "spiele": "47:23",
+     "diff": "+24",
+     "punkte": "10:4",
+     "zone": ""
+    },
+    {
+     "platz": 3,
+     "name": "FC Mittelbiberach",
+     "sp": "6",
+     "s": "4",
+     "u": "0",
+     "n": "2",
+     "spiele": "39:21",
+     "diff": "+18",
+     "punkte": "8:4",
+     "zone": ""
+    },
+    {
+     "platz": 4,
+     "name": "TTG Sigmaringen/Laiz III",
+     "sp": "4",
+     "s": "3",
+     "u": "0",
+     "n": "1",
+     "spiele": "25:15",
+     "diff": "+10",
+     "punkte": "6:2",
+     "zone": ""
+    },
+    {
+     "platz": 5,
+     "name": "SV Stafflangen II",
+     "sp": "6",
+     "s": "1",
+     "u": "2",
+     "n": "3",
+     "spiele": "25:35",
+     "diff": "-10",
+     "punkte": "4:8",
+     "zone": "ab"
+    },
+    {
+     "platz": 6,
+     "name": "SV Hohentengen II",
+     "sp": "5",
+     "s": "1",
+     "u": "0",
+     "n": "4",
+     "spiele": "13:37",
+     "diff": "-24",
+     "punkte": "2:8",
+     "zone": "ab"
+    },
+    {
+     "platz": 7,
+     "name": "TTG Sigmaringen/Laiz IV",
+     "sp": "4",
+     "s": "0",
+     "u": "1",
+     "n": "3",
+     "spiele": "10:30",
+     "diff": "-20",
+     "punkte": "1:7",
+     "zone": "ab"
+    },
+    {
+     "platz": 8,
+     "name": "TSV Ertingen",
+     "sp": "5",
+     "s": "0",
+     "u": "1",
+     "n": "4",
+     "spiele": "17:33",
+     "diff": "-16",
+     "punkte": "1:9",
+     "zone": "ab"
+    }
+   ]
+  }
+ ],
+ "abgerufen": "2026-12-06T13:37+00:00"
 }
