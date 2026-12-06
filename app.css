@@ -305,3 +305,10 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-ca
 @media (min-width:900px){
   .editor.at4 .tb-nav{grid-column:1;grid-row:5}
 }
+
+/* A4: Auswahl PNG oder PDF */
+.a4-datei{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.a4-datei[hidden]{display:none}
+.a4-datei-l{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:0.16em;text-transform:uppercase;color:#909090;margin-right:4px}
+.a4-datei-b{flex:1;background:#1c1c1c;border:2px solid #474747;color:#aaaaaa;padding:10px 12px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer}
+.a4-datei-b[aria-pressed="true"]{border-color:#E03131;color:#fff;background:rgba(224,49,49,0.15)}

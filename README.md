@@ -683,5 +683,9 @@ Story, 4:5 und 1:1 werden in doppelter Auflösung gerendert (2160 px breit) und
 dann sauber auf genau 1080 px Breite halbiert (`out: 1` in `FORMATS`,
 `shrinkPng`). So muss Instagram nichts mehr umrechnen – größere Bilder
 verkleinert es selbst, mit gröberem Filter, und kleine Schrift wirkt weich.
-Der A4-Aushang in 2480 × 3508 (300 dpi). Fotos werden intern mit bis zu
+Der A4-Aushang in 2480 × 3508 (300 dpi), wahlweise als PNG oder PDF
+(Umschalter „Datei“ über den Knöpfen, gemerkt im Gerät). Das PDF schreibt
+`a4PdfBauen()` ohne Bibliothek selbst: je Seite das Blatt als JPEG (Qualität
+0,92) in voller A4-Größe; mehrere A4-Blätter (z. B. „Alle 5 Tabellen als A4“)
+werden ein PDF mit mehreren Seiten. Fotos werden intern mit bis zu
 2600 px Kantenlänge gehalten (`PHOTO_MAX`).
