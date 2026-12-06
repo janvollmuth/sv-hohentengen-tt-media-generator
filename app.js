@@ -22,7 +22,7 @@ var OCCASIONS = [
   { id: 'ergebnis', label: 'Ergebnis', dept: 'tt' },
   { id: 'wochenvorschau', label: 'Wochenvorschau', dept: 'tt' },
   { id: 'ergebnisse', label: 'Ergebnisse der Woche', dept: 'tt' },
-  { id: 'tabelle', label: 'Tabelle', dept: 'tt' },
+  { id: 'tabelle', label: 'Tabellen', dept: 'tt' },
   { id: 'portrait', label: 'Spielerporträt', dept: 'tt' },
   { id: 'werbung', label: 'Mitglieder werben', dept: 'tt' },
   { id: 'nachricht', label: 'Vereinsnachricht', dept: 'tt' },
@@ -1835,6 +1835,7 @@ function tbAusClickTT(t) {
   if (!t || !t.zeilen || !t.zeilen.length) return null;
   return {
     team: tbTeamName(t.mannschaft), liga: tbLigaName(t.liga), eigen: t.eigen || null,
+    offen: t.offen || null,
     halbrunde: tbHalbrunde(t.zeilen.map(function (z) { return z.sp; }), t.zeilen.length),
     zeilen: t.zeilen.map(function (z) {
       return { pl: String(z.platz), name: z.name, sp: z.sp, pkt: z.punkte,
@@ -1927,9 +1928,12 @@ function tbFazitAuto(v) {
 }
 
 /* ---------- Karussell: alle Mannschaften in einem Beitrag ----------
-   Reihenfolge nach Jans Vorgabe: Herren 1, 2, 3, dann U19 1 und 2. Die
-   beiden U19 spielen in derselben Gruppe: gleiche Tabelle, jeweils die
-   eigene Zeile hervorgehoben. Nur wenn alle Halbrunden fertig sind. */
+   Die Tabellen werden am Ende jeder Halbrunde gemeinsam gepostet (Jans
+   Vorgabe), deshalb ist das Karussell der normale Weg: In Schritt 3 stehen
+   alle Mannschaften untereinander, ein Tipp zeigt ihr Bild in der Vorschau,
+   in Schritt 4 ist „Karussell erstellen“ der Hauptknopf. Reihenfolge laut
+   Jan: Herren 1, 2, 3, dann U19 1 und 2. Die beiden U19 spielen in derselben
+   Gruppe: gleiche Tabelle, jeweils die eigene Zeile hervorgehoben. */
 var TB_REIHENFOLGE = ['SV Hohentengen', 'SV Hohentengen 2', 'SV Hohentengen 3', 'SV Hohentengen U19', 'SV Hohentengen U19 2'];
 function tbKarussellTabellen() {
   return tbTabellen().filter(function (t) { return TB_REIHENFOLGE.indexOf(t.team) > -1; })
@@ -1938,53 +1942,206 @@ function tbKarussellTabellen() {
 function tbKarussellOffen(tabs) {
   return tabs.filter(function (t) { return !(t.halbrunde && t.halbrunde.fertig); });
 }
+/* Karussell-Ablauf, sobald die automatischen Tabellen da sind. Ohne sie
+   (oder als Notlösung) bleibt der Weg über Einfügen und eigene Eingaben. */
+function tbKarussellModus() {
+  return state.occasion === 'tabelle' && tbKarussellTabellen().length > 1;
+}
+/* „SV Hohentengen U19 2“ → „U19 2“, „SV Hohentengen“ → „Herren 1“. */
+function tbKurz(team) {
+  var r = String(team || '').replace(/^SV Hohentengen\s*/, '');
+  if (/^U19/.test(r)) return r === 'U19' ? 'U19 1' : r;
+  return 'Herren ' + (r || '1');
+}
+
+/* Werte einer Tabelle für die Felder, ohne sie zu setzen. Hat die Gruppe
+   mehr als zehn Mannschaften, kommt ein Ausschnitt mit der eigenen. */
+function tbWerte(t) {
+  var z = t.zeilen, ab = 0, w = {};
+  if (z.length > TB_MAX && t.eigen) {
+    var i = 0;
+    for (var k = 0; k < z.length; k++) if (Number(z[k].pl) === Number(t.eigen)) i = k;
+    ab = Math.max(0, Math.min(z.length - TB_MAX, i - Math.floor(TB_MAX / 2)));
+  }
+  z = z.slice(ab, ab + TB_MAX);
+  /* Hervorgehoben wird nach Zeile (data-mark-if="tbEigen=3" ist die dritte
+     Zeile im Layout); bis zehn Mannschaften ist das zugleich der Platz. */
+  var zeile = '';
+  for (var n = 1; n <= TB_MAX; n++) {
+    var r = z[n - 1];
+    if (r && t.eigen && Number(r.pl) === Number(t.eigen)) zeile = String(n);
+    w['tbPl' + n] = r ? r.pl : String(n);
+    w['tbName' + n] = r ? r.name : '';
+    w['tbSp' + n] = r ? r.sp : '';
+    w['tbPkt' + n] = r ? r.pkt : '';
+    w['tbZone' + n] = r && r.zone ? r.zone : '';
+  }
+  if (t.liga) w.tbLiga = t.liga;
+  w.tbAnzahl = t.zeilen.length > TB_MAX ? String(t.zeilen.length) : '';
+  w.tbEigen = zeile;
+  w.tbStand = isoDate(new Date());
+  w.tbFazit = '';
+  return w;
+}
+function tbUebernehmen(occ, t) {
+  var w = tbWerte(t);
+  Object.keys(w).forEach(function (k) {
+    /* Fazit nur leeren, wenn eine andere Mannschaft kommt. */
+    if (k === 'tbFazit' && t.team && state.values['spTabelle'] === t.team) return;
+    spSetze(k, occ, w[k]);
+  });
+  if (t.team) state.values['spTabelle'] = t.team;
+}
+
+/* Eigene Änderungen je Mannschaft (Fazit, korrigierte Zeilen) merken, damit
+   sie beim Blättern und im Karussell erhalten bleiben. Kommt ein neuer
+   click-TT-Stand, gelten wieder die frischen Zahlen. */
+var TB_FELD_RE = /^tb(Pl|Name|Sp|Pkt|Zone)\d+$|^tb(Liga|Stand|Fazit|Eigen|Anzahl)$/;
+function tbAnpassungen() {
+  var a = state.values.karussellAnpassungen;
+  var stand = spielplanAuto ? spielplanAuto.stand : '';
+  if (!a || typeof a !== 'object' || a.stand !== stand) a = state.values.karussellAnpassungen = { stand: stand, teams: {} };
+  return a.teams;
+}
+function tbAktuelleWerte() {
+  var w = {};
+  Object.keys(state.values).forEach(function (k) { if (TB_FELD_RE.test(k)) w[k] = state.values[k]; });
+  return w;
+}
+/* Aktuelle Folie sichern – nur, was vom click-TT-Stand abweicht. */
+function tbFolieSichern() {
+  var team = state.values['spTabelle'];
+  var t = tbKarussellTabellen().filter(function (x) { return x.team === team; })[0];
+  if (!t) return;
+  var frisch = tbWerte(t), jetzt = tbAktuelleWerte(), diff = {};
+  Object.keys(jetzt).forEach(function (k) {
+    if (k !== 'tbStand' && String(jetzt[k] || '') !== String(frisch[k] || '')) diff[k] = jetzt[k];
+  });
+  var a = tbAnpassungen();
+  if (Object.keys(diff).length) a[team] = diff; else delete a[team];
+}
+/* Werte einer Folie: click-TT plus eigene Änderungen. */
+function tbFolienWerte(t) {
+  var w = tbWerte(t), eigene = tbAnpassungen()[t.team] || {};
+  Object.keys(eigene).forEach(function (k) { w[k] = eigene[k]; });
+  return w;
+}
+function tbFolieLaden(t) {
+  var w = tbFolienWerte(t);
+  Object.keys(w).forEach(function (k) { spSetze(k, 'tabelle', w[k]); });
+  state.values['spTabelle'] = t.team;
+}
+function tbFolieGeaendert(team) {
+  var a = tbAnpassungen()[team];
+  return !!a && Object.keys(a).some(function (k) { return k !== 'tbFazit'; });
+}
+/* Zu einer anderen Mannschaft blättern. */
+function tbWechsel(team) {
+  var t = tbKarussellTabellen().filter(function (x) { return x.team === team; })[0];
+  if (!t || state.values['spTabelle'] === team) return;
+  tbFolieSichern();
+  tbFolieLaden(t);
+  persist();
+  buildFields();
+  paintNow();
+}
+function tbFolieIndex() {
+  var tabs = tbKarussellTabellen();
+  for (var i = 0; i < tabs.length; i++) if (tabs[i].team === state.values['spTabelle']) return i;
+  return 0;
+}
+
+/* ---------- Entsperr-Datum ----------
+   Aus den offenen Begegnungen der Gruppen-Spielpläne (spielplan.json,
+   „offen“): Am Tag nach dem letzten offenen Spiel ist die Halbrunde laut
+   Plan durch. Fehlen Termine, gibt es kein Datum. */
+function tbLetztesOffenes(offen) {
+  var letzt = '', ohne = false;
+  offen.forEach(function (t) {
+    if (!t.offen) { ohne = true; return; }
+    t.offen.forEach(function (s) { if (!s.datum) ohne = true; else if (s.datum > letzt) letzt = s.datum; });
+  });
+  return { datum: letzt, ohneTermin: ohne };
+}
+function tbFreiAb(offen) {
+  var l = tbLetztesOffenes(offen);
+  if (!l.datum || l.ohneTermin) return null;
+  var d = parseIsoDate(l.datum);
+  if (!d) return null;
+  var frei = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  var heute = new Date(HEUTE.getFullYear(), HEUTE.getMonth(), HEUTE.getDate());
+  if (frei <= heute) return { kopf: 'Frei, sobald alle Ergebnisse in click-TT stehen',
+    text: 'Laut Spielplan sind alle Spiele der Halbrunde gespielt.' };
+  return { kopf: 'Gesperrt bis voraussichtlich ' + fmtTag(frei),
+    text: 'Laut Spielplan wird das letzte Spiel der Halbrunde am ' + fmtTag(d) + ' gespielt.' };
+}
+
+/* Hauptknopf „Karussell erstellen“, ganz oben in den Export-Knöpfen. Die
+   anderen Knöpfe beziehen sich dann auf das gerade gezeigte Bild. */
+var TB_KNOPF_TEXTE = null;
 function tbKarussellKnopf() {
+  var btns = document.getElementById('btns');
+  var one = document.getElementById('save-one');
+  var vid = document.getElementById('save-video');
+  if (!btns || !one) return;
+  if (!TB_KNOPF_TEXTE) {
+    TB_KNOPF_TEXTE = { oneT: one.querySelector('.xb-t').textContent,
+      vidS: vid ? vid.querySelector('.xb-s').textContent : '' };
+  }
   var btn = document.getElementById('save-karussell');
-  var pack = document.getElementById('save-pack');
-  if (!btn && pack) {
+  if (!btn) {
     btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'save-karussell';
-    btn.className = 'ghost xb';
+    btn.className = 'primary xb';
     btn.innerHTML = '<span class="xb-t"></span><span class="xb-s"></span>';
-    pack.parentNode.insertBefore(btn, pack.nextSibling);
+    btns.insertBefore(btn, btns.firstChild);
     btn.addEventListener('click', tbKarussellErstellen);
   }
-  if (!btn) return;
+  var modus = tbKarussellModus();
   var tabs = tbKarussellTabellen();
-  btn.hidden = state.occasion !== 'tabelle' || state.format === 'a4' || tabs.length < 2;
-  if (btn.hidden) return;
-  var offen = tbKarussellOffen(tabs);
-  btn.disabled = !!offen.length;
-  btn.querySelector('.xb-t').textContent = 'Karussell: alle ' + tabs.length + ' Mannschaften';
-  btn.querySelector('.xb-s').textContent = offen.length
-    ? 'Geht, sobald alle Halbrunden fertig sind. Noch offen: ' + offen.map(function (t) {
-        return t.team.replace('SV Hohentengen', 'SVH') + (t.halbrunde ? ' (' + t.halbrunde.offen + ')' : '');
-      }).join(', ')
-    : 'Ein Bild je Mannschaft, Reihenfolge Herren 1–3, U19 1–2 – zusammen als ein Beitrag posten';
+  btn.hidden = !modus;
+  one.classList.toggle('primary', !modus);
+  one.classList.toggle('ghost', modus);
+  /* Tabellen gehen als Karussell raus, „Alle Formate“ braucht es dafür nicht. */
+  var pack = document.getElementById('save-pack');
+  if (state.occasion === 'tabelle') {
+    pack.hidden = true;
+    document.getElementById('pack-h').hidden = true;
+  }
+  if (modus) {
+    var i = tbFolieIndex(), name = tbKurz(tabs[i] && tabs[i].team);
+    btn.disabled = !!tbKarussellOffen(tabs).length;
+    btn.querySelector('.xb-t').textContent = 'Karussell erstellen';
+    btn.querySelector('.xb-s').textContent = tabs.length + ' Bilder in der richtigen Reihenfolge, dazu der Beitragstext – in Instagram alle auswählen';
+    one.querySelector('.xb-t').textContent = 'Nur dieses Bild';
+    one.querySelector('.xb-s').textContent = 'Bild ' + (i + 1) + ': ' + name;
+    if (vid) vid.querySelector('.xb-s').textContent = 'Bild ' + (i + 1) + ' (' + name + ') als MP4 – braucht etwas länger';
+  } else {
+    one.querySelector('.xb-t').textContent = TB_KNOPF_TEXTE.oneT;
+    if (vid) vid.querySelector('.xb-s').textContent = TB_KNOPF_TEXTE.vidS;
+  }
 }
 function tbKarussellErstellen() {
   var btn = document.getElementById('save-karussell');
   var occ = 'tabelle', fmt = state.format, design = state.design;
   var tabs = tbKarussellTabellen();
   if (tbKarussellOffen(tabs).length) return;
-  /* Aktuelle Eingaben merken und danach zurückholen. */
-  var alt = {};
-  Object.keys(state.values).forEach(function (k) { if (/^tb|^spTabelle$/.test(k)) alt[k] = state.values[k]; });
+  tbFolieSichern();
+  var zurueck = tabs[tbFolieIndex()];
   busy(btn, true, 'Erzeuge …');
   if (typeof layoutSperren === 'function') layoutSperren();
-  var p = progress(tabs.length);
+  var p = progress(tabs.length, null, btn);
   var files = [], zeilen = [];
   tabs.reduce(function (prev, t, i) {
     return prev.then(function () {
-      p.step(i + 1, t.team);
-      tbUebernehmen(occ, t);
-      state.values.tbFazit = '';
+      p.step(i + 1, tbKurz(t.team));
+      tbFolieLaden(t);
       var v = resolved(occ);
-      zeilen.push('🏓 ' + t.team + ' (' + t.liga.replace(/\u00a0/g, ' ') + '): ' + v.tbFazitText);
+      zeilen.push('🏓 ' + tbKurz(t.team) + ' (' + t.liga.replace(/ /g, ' ') + '): ' + v.tbFazitText);
       paintAll();
       return renderFile(occ, fmt, design).then(function (f) {
-        if (f) files.push(new File([f], f.name.replace(/\.png$/, '-' + (i + 1) + '-' + slug(t.team) + '.png'), { type: f.type }));
+        if (f) files.push(new File([f], f.name.replace(/\.png$/, '-' + (i + 1) + '-' + slug(tbKurz(t.team)) + '.png'), { type: f.type }));
         p.doneStep(i + 1);
       });
     });
@@ -2000,14 +2157,61 @@ function tbKarussellErstellen() {
     .catch(fail)
     .then(function () {
       p.end();
-      Object.keys(state.values).forEach(function (k) { if (/^tb|^spTabelle$/.test(k)) delete state.values[k]; });
-      Object.keys(alt).forEach(function (k) { state.values[k] = alt[k]; });
+      if (zurueck) tbFolieLaden(zurueck);
       persist();
       paintAll();
       if (typeof layoutFreigeben === 'function') layoutFreigeben();
       busy(btn, false);
       tbKarussellKnopf();
     });
+}
+
+/* Blättern unter der Vorschau: „‹ Bild 2 von 5 · Herren 2 ›“ und eine
+   Leiste mit allen Mannschaften. */
+function tbNavZeigen() {
+  var nav = document.getElementById('tb-nav');
+  if (!nav) {
+    nav = document.createElement('div');
+    nav.id = 'tb-nav';
+    nav.className = 'tb-nav';
+    frame.parentNode.insertBefore(nav, frame.nextSibling);
+  }
+  var tabs = tbKarussellTabellen();
+  nav.hidden = !tbKarussellModus();
+  if (nav.hidden) return;
+  var i = tbFolieIndex();
+  nav.innerHTML = '';
+  var zeile = document.createElement('div');
+  zeile.className = 'tb-nav-z';
+  function pfeil(txt, ziel, label) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tb-pf';
+    b.textContent = txt;
+    b.setAttribute('aria-label', label);
+    b.disabled = ziel < 0 || ziel >= tabs.length;
+    b.addEventListener('click', function () { tbWechsel(tabs[ziel].team); });
+    return b;
+  }
+  var mitte = document.createElement('div');
+  mitte.className = 'tb-nav-t';
+  mitte.textContent = 'Bild ' + (i + 1) + ' von ' + tabs.length + ' · ' + tbKurz(tabs[i].team);
+  zeile.appendChild(pfeil('‹', i - 1, 'Voriges Bild'));
+  zeile.appendChild(mitte);
+  zeile.appendChild(pfeil('›', i + 1, 'Nächstes Bild'));
+  nav.appendChild(zeile);
+  var chips = document.createElement('div');
+  chips.className = 'tb-chips';
+  tabs.forEach(function (t, k) {
+    var c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'tb-chip';
+    c.setAttribute('aria-pressed', String(k === i));
+    c.textContent = (k + 1) + ' · ' + tbKurz(t.team);
+    c.addEventListener('click', function () { tbWechsel(t.team); });
+    chips.appendChild(c);
+  });
+  nav.appendChild(chips);
 }
 
 /* In Schritt 3/4: Export-Knöpfe nur bei fertiger Halbrunde, sonst ein
@@ -2022,7 +2226,9 @@ function tbSperreAnwenden() {
      auch jede einzelne Tabelle gesperrt. */
   var offen = state.occasion === 'tabelle' ? tbKarussellOffen(tbKarussellTabellen()) : [];
   var zu = !h || !h.fertig || offen.length > 0;
+  if (tbKarussellModus()) tbFolieSichern();
   tbKarussellKnopf();
+  tbNavZeigen();
   btns.hidden = zu;
   hintEl.hidden = zu;
   if (!zu) { if (box) box.hidden = true; return; }
@@ -2033,50 +2239,40 @@ function tbSperreAnwenden() {
     btns.parentNode.insertBefore(box, btns);
   }
   box.hidden = false;
-  box.textContent = h && h.fertig ? tbOffenText(offen) : tbHalbrundeText(h);
+  tbSperreFuellen(box, offen.length ? offen : null, h);
+}
+/* Text des Sperr-Hinweises: Überschrift mit Datum, dann was noch fehlt. */
+function tbSperreFuellen(box, offen, h) {
+  box.innerHTML = '';
+  var kopf = document.createElement('b');
+  kopf.className = 'tb-sp-k';
+  var text = document.createElement('div');
+  if (offen) {
+    var frei = tbFreiAb(offen);
+    kopf.textContent = '🔒 ' + (frei ? frei.kopf : 'Noch gesperrt');
+    text.textContent = (frei ? frei.text + ' ' : '') + tbOffenText(offen);
+  } else {
+    kopf.textContent = '🔒 Noch gesperrt';
+    text.textContent = tbHalbrundeText(h);
+  }
+  box.appendChild(kopf);
+  box.appendChild(text);
 }
 function tbOffenText(offen) {
   var runde = offen[0] && offen[0].halbrunde ? offen[0].halbrunde.runde : 'Halbrunde';
   return 'Die Tabellen werden gemeinsam am Ende der ' + runde + ' gepostet. Noch nicht fertig: '
     + offen.map(function (t) {
       var n = t.halbrunde ? t.halbrunde.offen : 0;
-      return t.team + (n ? ' (' + (n === 1 ? '1 Spiel' : n + ' Spiele') + ')' : '');
+      return tbKurz(t.team) + (n ? ' (' + (n === 1 ? '1 Spiel' : n + ' Spiele') + ')' : '');
     }).join(', ') + '.';
 }
 
-/* Zeilen in die Felder schreiben. Hat die Gruppe mehr als zehn Mannschaften,
-   kommt ein Ausschnitt mit der eigenen Mannschaft. */
-function tbUebernehmen(occ, t) {
-  var z = t.zeilen, ab = 0;
-  if (z.length > TB_MAX && t.eigen) {
-    var i = 0;
-    for (var k = 0; k < z.length; k++) if (Number(z[k].pl) === Number(t.eigen)) i = k;
-    ab = Math.max(0, Math.min(z.length - TB_MAX, i - Math.floor(TB_MAX / 2)));
-  }
-  z = z.slice(ab, ab + TB_MAX);
-  /* Hervorgehoben wird nach Zeile (data-mark-if="tbEigen=3" ist die dritte
-     Zeile im Layout); bis zehn Mannschaften ist das zugleich der Platz. */
-  var zeile = '';
-  for (var n = 1; n <= TB_MAX; n++) {
-    if (z[n - 1] && t.eigen && Number(z[n - 1].pl) === Number(t.eigen)) zeile = String(n);
-    var r = z[n - 1];
-    spSetze('tbPl' + n, occ, r ? r.pl : String(n));
-    spSetze('tbName' + n, occ, r ? r.name : '');
-    spSetze('tbSp' + n, occ, r ? r.sp : '');
-    spSetze('tbPkt' + n, occ, r ? r.pkt : '');
-    spSetze('tbZone' + n, occ, r && r.zone ? r.zone : '');
-  }
-  if (t.liga) spSetze('tbLiga', occ, t.liga);
-  spSetze('tbAnzahl', occ, t.zeilen.length > TB_MAX ? String(t.zeilen.length) : '');
-  spSetze('tbEigen', occ, zeile);
-  spSetze('tbStand', occ, isoDate(new Date()));
-  if (t.team) state.values['spTabelle'] = t.team;
-}
-
-/* Beim Wählen des Anlasses: einmal die Tabelle der ersten Mannschaft holen.
-   Danach bleibt, was man gewählt oder geändert hat. */
+/* Beim Wählen des Anlasses: einmal die erste Tabelle holen (im Karussell
+   Herren 1). Danach bleibt, was man gewählt oder geändert hat. */
 function tbVorbereiten(occ) {
   if (occ !== 'tabelle' || state.values['spTabelle']) return false;
+  var kar = tbKarussellTabellen();
+  if (kar.length > 1) { tbFolieLaden(kar[0]); return true; }
   var alle = tbTabellen();
   var t = alle.filter(function (x) { return x.halbrunde && x.halbrunde.fertig; })[0] || alle[0];
   if (!t) return false;
@@ -2122,8 +2318,110 @@ function tabelleLesen(text) {
   return out;
 }
 
+/* Schritt 3 im Karussell: alle Mannschaften untereinander, je mit Stand
+   der Halbrunde, Platz und Fazit. Ein Tipp zeigt das Bild in der Vorschau. */
+function tbKartenBlock(box) {
+  var tabs = tbKarussellTabellen();
+  var aktiv = tbFolieIndex();
+  box.firstChild.textContent = 'Die ' + tabs.length + ' Bilder des Karussells';
+  var offen = tbKarussellOffen(tabs);
+  if (offen.length) {
+    var sperre = document.createElement('div');
+    sperre.className = 'tb-sperre tb-sperre-p';
+    tbSperreFuellen(sperre, offen);
+    box.appendChild(sperre);
+  }
+  var liste = document.createElement('div');
+  liste.className = 'tb-karten';
+  tabs.forEach(function (t, i) {
+    var w = tbFolienWerte(t);
+    var karte = document.createElement('div');
+    karte.className = 'tb-karte';
+    karte.setAttribute('aria-current', String(i === aktiv));
+    var nr = document.createElement('div');
+    nr.className = 'tb-nr';
+    nr.textContent = String(i + 1);
+    var kopf = document.createElement('button');
+    kopf.type = 'button';
+    kopf.className = 'tb-k';
+    var titel = document.createElement('span');
+    titel.className = 'tb-t';
+    titel.textContent = tbKurz(t.team);
+    var hr = t.halbrunde;
+    var status = document.createElement('span');
+    status.className = 'tb-st' + (hr && hr.fertig ? ' ok' : '');
+    status.textContent = hr && hr.fertig ? '✓ ' + hr.runde + ' fertig'
+      : hr ? 'noch ' + hr.offen + (hr.offen === 1 ? ' Spiel' : ' Spiele') : '';
+    var unter = document.createElement('span');
+    unter.className = 'tb-u';
+    unter.textContent = t.liga.replace(/\u00a0/g, ' ') + (t.eigen ? ' · Platz ' + t.eigen : '')
+      + (i === aktiv ? ' · in der Vorschau' : '');
+    kopf.appendChild(titel); kopf.appendChild(status); kopf.appendChild(unter);
+    kopf.addEventListener('click', function () { tbWechsel(t.team); });
+    var lab = document.createElement('label');
+    lab.className = 'tb-fl';
+    lab.textContent = 'Fazit';
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'tb-fazit';
+    inp.maxLength = 48;
+    inp.setAttribute('data-team', t.team);
+    inp.id = 'tb-fazit-' + i;
+    lab.setAttribute('for', inp.id);
+    inp.value = w.tbFazit || '';
+    inp.placeholder = tbFazitAuto(w) || 'Kurzes Fazit';
+    /* Wer in das Fazit einer anderen Mannschaft tippt, sieht gleich ihr Bild. */
+    inp.addEventListener('focus', function () {
+      if (state.values['spTabelle'] === t.team) return;
+      tbWechsel(t.team);
+      var neu = document.querySelector('.tb-fazit[data-team="' + t.team + '"]');
+      if (neu) { neu.focus(); neu.setSelectionRange(neu.value.length, neu.value.length); }
+    });
+    inp.addEventListener('input', function () {
+      if (state.values['spTabelle'] !== t.team) return;
+      setValue(fieldById('tbFazit'), 'tabelle', inp.value);
+      schedulePaint();
+    });
+    inp.addEventListener('blur', function () { if (paintTimer) paintNow(); persist(); });
+    var hilfe = document.createElement('div');
+    hilfe.className = 'f-note';
+    hilfe.textContent = 'Leer lassen für den Vorschlag (grau).';
+    var body = document.createElement('div');
+    body.className = 'tb-b';
+    body.appendChild(kopf); body.appendChild(lab); body.appendChild(inp);
+    if (i === aktiv) body.appendChild(hilfe);
+    if (tbFolieGeaendert(t.team)) {
+      var ge = document.createElement('button');
+      ge.type = 'button';
+      ge.className = 'tb-reset';
+      ge.textContent = 'Von Hand geändert · auf click-TT-Stand zurücksetzen';
+      ge.addEventListener('click', function () {
+        var a = tbAnpassungen(), fz = a[t.team] && a[t.team].tbFazit;
+        delete a[t.team];
+        if (fz) a[t.team] = { tbFazit: fz };
+        state.values['spTabelle'] = '';
+        tbWechsel(t.team);
+      });
+      body.appendChild(ge);
+    }
+    karte.appendChild(nr); karte.appendChild(body);
+    liste.appendChild(karte);
+  });
+  box.appendChild(liste);
+  var quelle = document.createElement('div');
+  quelle.className = 'f-note sp-quelle';
+  var beta = document.createElement('span');
+  beta.className = 'beta';
+  beta.textContent = 'Beta';
+  quelle.appendChild(beta);
+  quelle.appendChild(document.createTextNode(' Automatisch aus click-TT geladen'
+    + (spielplanAuto.stand ? ', Stand ' + spStandText(spielplanAuto.stand) : '') + '. Bitte vor dem Posten kurz prüfen.'));
+  box.appendChild(quelle);
+}
+
 function tabelleBlock(box, fertig) {
   var occ = 'tabelle';
+  if (tbKarussellModus()) { tbKartenBlock(box); return; }
   box.firstChild.textContent = 'Aus click-TT';
   var tabs = tbTabellen();
   var quelle = document.createElement('div');
@@ -2349,6 +2647,7 @@ function spielplanBlock(occ) {
   return box;
 }
 
+var tbAnpassenOffen = false;
 function buildFields() {
   fieldsBox.innerHTML = '';
   var node = nodes[key(state.design, state.occasion, state.format)];
@@ -2377,14 +2676,30 @@ function buildFields() {
     });
   });
 
-  var head = document.createElement('div');
-  head.className = 'sect';
-  head.textContent = 'Texte';
-  fieldsBox.appendChild(head);
+  /* Karussell: die Felder gehören zum gerade gezeigten Bild und sind nur
+     zum Korrigieren da – eingeklappt, das Fazit steht schon in der Liste. */
+  var ziel = fieldsBox, kar = occ === 'tabelle' && tbKarussellModus();
+  if (kar) {
+    var tabs = tbKarussellTabellen(), i = tbFolieIndex();
+    ziel = document.createElement('details');
+    ziel.className = 'sp-ein tb-anp';
+    ziel.open = tbAnpassenOffen;
+    ziel.addEventListener('toggle', function () { tbAnpassenOffen = ziel.open; });
+    var sm = document.createElement('summary');
+    sm.textContent = 'Bild ' + (i + 1) + ' (' + tbKurz(tabs[i].team) + ') von Hand anpassen';
+    ziel.appendChild(sm);
+    fieldsBox.appendChild(ziel);
+  } else {
+    var head = document.createElement('div');
+    head.className = 'sect';
+    head.textContent = 'Texte';
+    fieldsBox.appendChild(head);
+  }
 
   var pending = null, group = null;
   FIELDS.forEach(function (f) {
     if (f.computed || f.fixed || f.hidden || !present[f.id]) return;
+    if (kar && f.id === 'tbFazit') return;
     if (f.dependsOn) {
       var dep = FIELDS.filter(function (g) { return g.id === f.dependsOn; })[0];
       if (dep && !String(valueOf(dep, occ) || '').trim()) return;
@@ -2394,7 +2709,7 @@ function buildFields() {
       var gh = document.createElement('div');
       gh.className = 'grp';
       gh.textContent = f.group;
-      fieldsBox.appendChild(gh);
+      ziel.appendChild(gh);
     } else if (!f.group && group) { group = null; pending = null; }
     var block = fieldBlock(f, occ);
     if (f.short) {
@@ -2402,11 +2717,11 @@ function buildFields() {
       pending = document.createElement('div');
       pending.className = 'row2';
       pending.appendChild(block);
-      fieldsBox.appendChild(pending);
+      ziel.appendChild(pending);
       return;
     }
     pending = null;
-    fieldsBox.appendChild(block);
+    ziel.appendChild(block);
   });
 }
 
