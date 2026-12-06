@@ -2111,9 +2111,12 @@ function tbKarussellKnopf() {
   }
   if (modus) {
     var i = tbFolieIndex(), name = tbKurz(tabs[i] && tabs[i].team);
-    btn.disabled = !!tbKarussellOffen(tabs).length;
-    btn.querySelector('.xb-t').textContent = 'Karussell erstellen';
-    btn.querySelector('.xb-s').textContent = tabs.length + ' Bilder in der richtigen Reihenfolge, dazu der Beitragstext – in Instagram alle auswählen';
+    var a4 = state.format === 'a4';
+    btn.disabled = !a4 && !!tbKarussellOffen(tabs).length;
+    btn.querySelector('.xb-t').textContent = a4 ? 'Alle ' + tabs.length + ' Tabellen als A4' : 'Karussell erstellen';
+    btn.querySelector('.xb-s').textContent = a4
+      ? 'Ein A4-Blatt je Mannschaft mit dem aktuellen Stand – zum Ausdrucken'
+      : tabs.length + ' Bilder in der richtigen Reihenfolge, dazu der Beitragstext – in Instagram alle auswählen';
     one.querySelector('.xb-t').textContent = 'Nur dieses Bild';
     one.querySelector('.xb-s').textContent = 'Bild ' + (i + 1) + ': ' + name;
     if (vid) vid.querySelector('.xb-s').textContent = 'Bild ' + (i + 1) + ' (' + name + ') als MP4 – braucht etwas länger';
@@ -2126,7 +2129,8 @@ function tbKarussellErstellen() {
   var btn = document.getElementById('save-karussell');
   var occ = 'tabelle', fmt = state.format, design = state.design;
   var tabs = tbKarussellTabellen();
-  if (tbKarussellOffen(tabs).length) return;
+  var a4 = fmt === 'a4';
+  if (!a4 && tbKarussellOffen(tabs).length) return;
   tbFolieSichern();
   var zurueck = tabs[tbFolieIndex()];
   busy(btn, true, 'Erzeuge …');
@@ -2148,6 +2152,7 @@ function tbKarussellErstellen() {
   }, Promise.resolve())
     .then(function () {
       p.end();
+      if (a4) return deliver(files);
       var runde = tabs[0].halbrunde ? tabs[0].halbrunde.runde : '';
       var text = ['Unsere Tabellen zum Ende der ' + runde + '!', ''].concat(zeilen);
       var tags = String(resolved(occ).hashtags || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean).join(' ');
@@ -2226,6 +2231,9 @@ function tbSperreAnwenden() {
      auch jede einzelne Tabelle gesperrt. */
   var offen = state.occasion === 'tabelle' ? tbKarussellOffen(tbKarussellTabellen()) : [];
   var zu = !h || !h.fertig || offen.length > 0;
+  /* Jans Wunsch: als A4-Aushang gehen die Tabellen jederzeit, mit dem
+     aktuellen Stand. Gesperrt sind nur Story und Beiträge. */
+  if (state.format === 'a4') zu = false;
   if (tbKarussellModus()) tbFolieSichern();
   tbKarussellKnopf();
   tbNavZeigen();
@@ -2250,7 +2258,8 @@ function tbSperreFuellen(box, offen, h) {
   if (offen) {
     var frei = tbFreiAb(offen);
     kopf.textContent = '🔒 ' + (frei ? frei.kopf : 'Noch gesperrt');
-    text.textContent = (frei ? frei.text + ' ' : '') + tbOffenText(offen);
+    text.textContent = (frei ? frei.text + ' ' : '') + tbOffenText(offen)
+      + ' Als A4-Aushang (Schritt 2) geht es schon jetzt.';
   } else {
     kopf.textContent = '🔒 Noch gesperrt';
     text.textContent = tbHalbrundeText(h);
@@ -2325,11 +2334,16 @@ function tbKartenBlock(box) {
   var aktiv = tbFolieIndex();
   box.firstChild.textContent = 'Die ' + tabs.length + ' Bilder des Karussells';
   var offen = tbKarussellOffen(tabs);
-  if (offen.length) {
+  if (offen.length && state.format !== 'a4') {
     var sperre = document.createElement('div');
     sperre.className = 'tb-sperre tb-sperre-p';
     tbSperreFuellen(sperre, offen);
     box.appendChild(sperre);
+  } else if (offen.length) {
+    var a4h = document.createElement('div');
+    a4h.className = 'f-note';
+    a4h.textContent = 'Die Halbrunde läuft noch – als A4-Aushang geht es trotzdem, mit dem aktuellen Stand. Für Instagram sind die Tabellen bis zum Ende der Halbrunde gesperrt.';
+    box.appendChild(a4h);
   }
   var liste = document.createElement('div');
   liste.className = 'tb-karten';

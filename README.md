@@ -65,7 +65,7 @@ und in der Story Wappen, Foto & Rot und Anzeigetafel.
 | Spielerporträt | `portrait` | Story, 4:5, 1:1 |
 | Mitglieder werben | `werbung` | Story, 4:5, 1:1, A4 |
 | Vereinsnachricht | `nachricht` | Story, 4:5, 1:1, A4 |
-| Tabellen | `tabelle` | Story, 4:5, 1:1 (als Karussell) |
+| Tabellen | `tabelle` | Story, 4:5, 1:1 (als Karussell), A4 |
 
 Die Fußballabteilung hat eigene Anlässe (Abteilung **Fußball** ganz oben).
 **Derzeit deaktiviert:** der Button ist sichtbar, aber nicht anwählbar. Zum
@@ -170,7 +170,7 @@ Felder: `weZeitraum`, `weTeam1–6`, `weGegner1–6`, `weHeim1–6`, `weGast1–
 
 ### Tabellen
 
-Anlass `tabelle` (Knopf „Tabellen“, nur im Saison-Design, Story, 4:5 und 1:1 – kein A4, kein „Alle Formate“): Liga, „Stand vom“
+Anlass `tabelle` (Knopf „Tabellen“, nur im Saison-Design, Story, 4:5, 1:1 und A4 – kein „Alle Formate“): Liga, „Stand vom“
 und bis zu zehn Plätze mit Mannschaft, Spielen und Punkten. Die eigene
 Mannschaft wird rot hinterlegt (`tbEigen` = Zeile, im Layout
 `data-mark-if="tbEigen=3"` mit `data-mark-bg` / `data-mark-color`). Lange
@@ -246,6 +246,9 @@ nennt dann, welche Mannschaften noch wie viele Spiele haben, und – aus den
 offenen Begegnungen – ab wann es voraussichtlich frei ist („Gesperrt bis
 voraussichtlich So, 13.12.“ = Tag nach dem letzten offenen Spiel,
 `tbFreiAb()`). Hat eine offene Begegnung keinen Termin, entfällt das Datum.
+Ausnahme (Jans Wunsch): **A4 geht jederzeit** mit dem aktuellen Stand, etwa
+für den Aushang. Dort heißt der Hauptknopf „Alle 5 Tabellen als A4“ (ein Blatt
+je Mannschaft), die Kopfzeile zeigt bis zum Ende der Halbrunde „Stand …“.
 Grenzfall: Zieht eine Mannschaft zurück und click-TT führt sie weiter mit
 weniger Spielen, wird die Halbrunde nie „fertig“.
 
