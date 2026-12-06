@@ -7,6 +7,11 @@ Nur Standardbibliothek. Aufruf:
     python3 tools/spielplan_holen.py ausgabe.json
     python3 tools/spielplan_holen.py ausgabe.json --spielplan datei.html --verein datei.html   (offline testen)
 
+Dazu kommen die Tabellen aller Mannschaften (Liste von clubTeams, je
+Mannschaft die Gruppenseite). Fehlt eine Tabelle, bleibt der Spielplan
+trotzdem gültig – die Tabellen sind ein Zusatz. Offline: --mannschaften
+datei.html und --gruppe <gruppen-nr> datei.html (mehrfach).
+
 Liegt ausgabe.json schon vor und hat sich an Spielen und Hallen nichts
 geändert, bleibt die Datei unberührt (kein Commit). „abgerufen“ ist also der
 Zeitpunkt der letzten Änderung, nicht des letzten Abrufs.
@@ -89,6 +94,112 @@ def hallen_lesen(seite):
     return hallen
 
 
+ROEMISCH = {'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6}
+
+
+def nummer(name):
+    """Mannschaftsnummer aus „SV Hohentengen II“ / „Erwachsene III“, sonst 1."""
+    m = re.search(r'\b(VI|IV|V|III|II|I|\d)\s*$', re.sub(r'\s*\(.*\)\s*$', '', name))
+    if not m:
+        return 1
+    return ROEMISCH.get(m.group(1)) or int(m.group(1))
+
+
+def mannschaften_lesen(seite):
+    """Mannschaften des Vereins mit Liga und Gruppe aus clubTeams."""
+    out = []
+    for z in re.findall(r'<tr>.*?</tr>', seite, re.S):
+        c = re.findall(r'<td[^>]*>(.*?)</td>', z, re.S)
+        if len(c) < 2:
+            continue
+        link = re.search(r'href="([^"]*groupPage\?[^"]*)"', c[1])
+        if not link:
+            continue
+        url = html.unescape(link.group(1))
+        gruppe = re.search(r'group=(\d+)', url)
+        out.append({'mannschaft': text(c[0]), 'liga': text(c[1]),
+                    'gruppe': gruppe.group(1) if gruppe else '', 'url': url})
+    return out
+
+
+def zone(zelle):
+    """Auf-/Abstiegszone aus dem Symbol vor der Zeile. click-TT schreibt bei
+    der Relegation nur „Relegation“ ins alt, die Richtung steckt im Bild
+    (up_grey / down_grey)."""
+    img = re.search(r'<img[^>]*>', zelle)
+    if not img:
+        return ''
+    alt = re.search(r'alt="([^"]*)"', img.group(0))
+    alt = alt.group(1).lower() if alt else ''
+    src = img.group(0).lower()
+    if 'aufsteiger' in alt:
+        return 'auf'
+    if 'absteiger' in alt:
+        return 'ab'
+    if 'relegation' in alt:
+        return 'rel-ab' if 'down' in src else 'rel-auf'
+    return ''
+
+
+def tabelle_lesen(seite):
+    """Tabellenzeilen einer Gruppenseite (erste result-set-Tabelle)."""
+    m = re.search(r'<table class="result-set".*?</table>', seite, re.S)
+    if not m:
+        raise ValueError('Keine Tabelle gefunden')
+    zeilen = re.findall(r'<tr.*?</tr>', m.group(0), re.S)
+    kopf = [text(c) for c in re.findall(r'<th[^>]*>(.*?)</th>', zeilen[0], re.S)]
+    try:
+        i = {k: kopf.index(k) for k in ('Rang', 'Mannschaft', 'Begegnungen', 'S', 'U', 'N', 'Spiele', '+/-', 'Punkte')}
+    except ValueError:
+        raise ValueError('Unerwartete Tabellenspalten: %r' % kopf)
+    out = []
+    for z in zeilen[1:]:
+        roh = re.findall(r'<td[^>]*>(.*?)</td>', z, re.S)
+        c = [text(x) for x in roh]
+        if len(c) < len(kopf) or not c[i['Rang']].isdigit():
+            continue
+        zeichen = zone(roh[0]) if roh else ''
+        out.append({
+            'platz': int(c[i['Rang']]), 'name': c[i['Mannschaft']],
+            'sp': c[i['Begegnungen']], 's': c[i['S']], 'u': c[i['U']], 'n': c[i['N']],
+            'spiele': c[i['Spiele']], 'diff': c[i['+/-']], 'punkte': c[i['Punkte']],
+            'zone': zeichen,
+        })
+    return out
+
+
+def tabellen_holen(args):
+    """Je Mannschaft des Vereins die Tabelle ihrer Gruppe. Fehler je Gruppe
+    werden gemeldet, brechen aber nichts ab."""
+    if '--mannschaften' in args:
+        liste = mannschaften_lesen(open(args[args.index('--mannschaften') + 1], encoding='utf-8').read())
+        offline = {}
+        for k, a in enumerate(args):
+            if a == '--gruppe':
+                offline[args[k + 1]] = open(args[k + 2], encoding='utf-8').read()
+        laden = lambda m: offline[m['gruppe']]
+    else:
+        liste = mannschaften_lesen(holen(BASIS + 'clubTeams?club=' + CLUB))
+        cache = {}
+
+        def laden(m):
+            if m['url'] not in cache:
+                cache[m['url']] = holen('https://ttbw.click-tt.de' + m['url'] if m['url'].startswith('/') else m['url'])
+            return cache[m['url']]
+    out = []
+    for m in liste:
+        try:
+            zeilen = tabelle_lesen(laden(m))
+        except Exception as e:  # eine kaputte Gruppe soll den Rest nicht kosten
+            print('Tabelle %s (%s) übersprungen: %s' % (m['mannschaft'], m['liga'], e))
+            continue
+        nr = nummer(m['mannschaft'])
+        eigen = [z['platz'] for z in zeilen if re.search('hohentengen', z['name'], re.I) and nummer(z['name']) == nr]
+        out.append({'mannschaft': m['mannschaft'], 'liga': m['liga'], 'gruppe': m['gruppe'],
+                    'eigen': eigen[0] if eigen else None, 'zeilen': zeilen})
+    return out
+
+
 def main():
     ziel = sys.argv[1]
     args = sys.argv[2:]
@@ -106,18 +217,26 @@ def main():
     spiele = spiele_lesen(seite)
     if not spiele:
         raise SystemExit('Spielplan ist leer.')
+    try:
+        tabellen = tabellen_holen(args)
+    except Exception as e:
+        print('Tabellen nicht abrufbar: %s' % e)
+        tabellen = None
     daten = {
         'saison': '%d/%s' % (von.year, str(bis.year)[2:]),
         'quelle': url,
         'hallen': hallen_lesen(vseite),
         'spiele': spiele,
+        'tabellen': tabellen or [],
     }
     try:
         alt = json.load(open(ziel, encoding='utf-8'))
     except (OSError, ValueError):
         alt = None
-    if alt and alt.get('spiele') == daten['spiele'] and alt.get('hallen') == daten['hallen']:
-        print('Unverändert: %d Spiele.' % len(spiele))
+    if tabellen is None and alt:
+        daten['tabellen'] = alt.get('tabellen') or []  # Abruf gescheitert: letzten Stand behalten
+    if alt and all(alt.get(k) == daten[k] for k in ('spiele', 'hallen', 'tabellen')):
+        print('Unverändert: %d Spiele, %d Tabellen.' % (len(spiele), len(daten['tabellen'])))
         return
     daten['abgerufen'] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes')
     with open(ziel, 'w', encoding='utf-8') as f:
@@ -125,6 +244,8 @@ def main():
         f.write('\n')
     print('%d Spiele, %d mit Ergebnis, Hallen: %s' % (
         len(spiele), sum(1 for s in spiele if s['stand']), ', '.join(daten['hallen'].values())))
+    for t in daten['tabellen']:
+        print('Tabelle %s · %s: %d Zeilen, eigener Platz %s' % (t['mannschaft'], t['liga'], len(t['zeilen']), t['eigen']))
 
 
 if __name__ == '__main__':

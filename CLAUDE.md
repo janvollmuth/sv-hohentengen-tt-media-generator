@@ -8,7 +8,7 @@ Ausführliche Doku zu Aufbau, Designs und Feldern: `README.md`.
 
 ## Aktuelle Aufgabe
 
-Video-Export (animierte Stories/Beiträge als MP4), Phasen 1 und 2 umgesetzt: alle acht
+Video-Export (animierte Stories/Beiträge als MP4), Phasen 1 und 2 umgesetzt: alle neun
 Anlässe der Saison-Designs sind animiert. Der Plan steht in
 **`docs/PLAN-video-export.md`** und hält auch die Choreografien fest (Abschnitte 4 und 4a).
 Mit dem Plan arbeiten, Abweichungen vorher mit Jan klären.

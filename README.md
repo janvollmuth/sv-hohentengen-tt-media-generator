@@ -65,6 +65,7 @@ und in der Story Wappen, Foto & Rot und Anzeigetafel.
 | Spielerporträt | `portrait` | Story, 4:5, 1:1 |
 | Mitglieder werben | `werbung` | Story, 4:5, 1:1, A4 |
 | Vereinsnachricht | `nachricht` | Story, 4:5, 1:1, A4 |
+| Tabelle | `tabelle` | Story, 4:5, 1:1, A4 |
 
 Die Fußballabteilung hat eigene Anlässe (Abteilung **Fußball** ganz oben).
 **Derzeit deaktiviert:** der Button ist sichtbar, aber nicht anwählbar. Zum
@@ -166,6 +167,75 @@ zu sechs Spiele mit Mannschaft, Gegner und Punkten. Die Punkte werden aus einer
 Liste gewählt (0–10); Sieg / Remis / Niederlage bildet der Generator selbst.
 „— kein Spiel —“ blendet die Zeile aus, ab fünf Spielen wird enger gesetzt.
 Felder: `weZeitraum`, `weTeam1–6`, `weGegner1–6`, `weHeim1–6`, `weGast1–6`.
+
+### Tabelle
+
+Anlass `tabelle` (nur im Saison-Design, alle vier Formate): Liga, „Stand vom“
+und bis zu zehn Plätze mit Mannschaft, Spielen und Punkten. Die eigene
+Mannschaft wird rot hinterlegt (`tbEigen` = Zeile, im Layout
+`data-mark-if="tbEigen=3"` mit `data-mark-bg` / `data-mark-color`). Lange
+Vereinsnamen schrumpfen in ihrer Spalte (`data-fit-line`, nicht unter
+`data-min-fs`). Felder: `tbLiga`, `tbStand`, `tbEigen`, `tbName1–10`,
+`tbSp1–10`, `tbPkt1–10`, `tbZone1–10`; der Rang `tbPl1–10` steht nicht im Formular.
+
+**Fazit.** Unten im Bild steht ein kurzes Fazit (`tbFazitText`): der eigene
+Text aus „Fazit“ oder, wenn das Feld leer ist, automatisch aus der Tabelle
+(`tbFazitAuto()`): Platz 1 → „Herbstmeister!“ / „Meister!“ (sonst
+„Tabellenführer!“), Aufstieg / Relegation nach Zone, darunter der Abstand in
+Pluspunkten („Platz 3 – 2 Punkte hinter der Relegation“, „Platz 8 – 2 Punkte
+zur Relegation“), sonst „solides Mittelfeld“ bzw. der Punktestand. Der
+Zusatztext entfällt bei der Tabelle.
+
+**Karussell.** In Schritt 4 (nicht A4) erzeugt „Karussell: alle 5
+Mannschaften“ ein Bild je Mannschaft in der Reihenfolge Herren 1, 2, 3,
+U19 1, U19 2 (`TB_REIHENFOLGE`) samt gemeinsamem Beitragstext. Die beiden
+U19 spielen in derselben Gruppe: gleiche Tabelle, jeweils die eigene Zeile
+hervorgehoben. Der Knopf geht erst, wenn alle Halbrunden fertig sind, und
+nennt bis dahin, wo noch Spiele fehlen. Es nutzt nur die automatischen
+Daten; die eigenen Eingaben bleiben danach unverändert.
+
+Kopfzeile: `tbKopf` (berechnet) zeigt am Ende einer Halbrunde „Ende
+Hinrunde · So, 06.12.“ bzw. „Ende Rückrunde · …“, solange sie läuft nur
+„Stand So, 06.12.“.
+
+Auf- und Abstiegsplätze: ein schmaler Farbstreifen vor dem Platz (grün
+Aufstieg, gelb Relegation, grau Abstieg) und darunter eine Legende, die nur
+die vorkommenden Zonen zeigt. Im Layout `data-zone="tbZone3"` am Streifen,
+`data-zone-legend` / `data-zone-key` an der Legende; Farben in
+`TB_ZONE_FARBEN` (`app.js`). click-TT liefert die Zonen als Symbol vor der
+Zeile (bei der Relegation steckt die Richtung nur im Bildnamen
+`up_grey`/`down_grey`); beim Einfügen kommen sie nicht mit und lassen sich je
+Platz unter „Auf-/Abstieg“ wählen.
+
+Woher die Daten kommen:
+
+* **Automatisch (Beta):** `tools/spielplan_holen.py` holt neben dem Spielplan
+  die Mannschaften des Vereins (`clubTeams?club=4264`) und je Mannschaft die
+  Tabelle ihrer Gruppe (`groupPage`), Schlüssel `tabellen` in `spielplan.json`.
+  Schlägt nur der Tabellen-Abruf fehl, bleibt der letzte Stand stehen. In
+  Schritt 3 wählt man unter „Aus click-TT“ die Mannschaft; beim ersten Öffnen
+  ist die erste Mannschaft schon eingetragen. Hat eine Gruppe mehr als zehn
+  Mannschaften, kommt der Ausschnitt um die eigene Mannschaft.
+* **Einfügen:** Tabelle in click-TT oder myTischtennis markieren, kopieren und
+  unter „Tabelle selbst einfügen“ einfügen (`tabelleLesen()`); „Hohentengen“
+  wird hervorgehoben.
+* **Von Hand:** alle Felder lassen sich direkt ändern.
+
+**Nur am Ende einer Halbrunde.** Gepostet wird die Tabelle erst, wenn alle
+Mannschaften der Gruppe alle Spiele der Halbrunde gespielt haben: jede hat
+n−1 Begegnungen (Hinrunde) bzw. 2·(n−1) (Rückrunde), n = Mannschaften in der
+Gruppe (`tbHalbrunde()`). Geprüft wird die Spalte „Spiele“ in den Feldern,
+egal ob automatisch, eingefügt oder von Hand. Vorher stehen in Schritt 4
+statt der Export-Knöpfe ein Hinweis, wie viele Spiele noch fehlen. Die
+Auswahl „Aus click-TT“ zeigt je Mannschaft „Hinrunde fertig“ oder „noch n
+Spiele“. „Steht gerade an“ schlägt eine Tabelle nur vor, wenn ihre Halbrunde
+fertig ist und die Mannschaft in den letzten sieben Tagen gespielt hat.
+Zusätzlich gilt (Jans Vorgabe): Solange laut click-TT auch nur eine der fünf
+Mannschaften noch Spiele der Halbrunde offen hat, sind alle Tabellen
+gesperrt, auch die schon fertigen – gepostet wird gemeinsam. Der Hinweis
+nennt dann, welche Mannschaften noch wie viele Spiele haben.
+Grenzfall: Zieht eine Mannschaft zurück und click-TT führt sie weiter mit
+weniger Spielen, wird die Halbrunde nie „fertig“.
 
 ### Instagram-Account
 
@@ -439,7 +509,7 @@ selbst darauf.
 Der Knopf erscheint nur, wenn das Layout mindestens ein `data-anim` enthält und
 das Format nicht A4 ist. Der PNG-Export ist davon unberührt.
 
-Animiert sind in den Saison-Designs (dunkel und hell) alle acht Anlässe, jeweils
+Animiert sind in den Saison-Designs (dunkel und hell) alle neun Anlässe, jeweils
 als Story, 4:5 und 1:1:
 
 | Anlass | Der Aufbau in Stichworten |
@@ -448,6 +518,7 @@ als Story, 4:5 und 1:1:
 | Ergebnis | Foto zoomt, Kopfzeile, beide Mannschaftszeilen, Punkte zählen hoch, Ausgang-Plakette, Liga, Zusatztext |
 | Wochenvorschau | Wappen, Etikett, Zeitraum, Überschrift, dann Spielzeile für Spielzeile mit Heim/Auswärts-Marke, zuletzt der Zusatztext |
 | Ergebnisse der Woche | wie Wochenvorschau, dazu zählen je Zeile die Punkte hoch und der Ausgang ploppt auf |
+| Tabelle | Wappen, Etikett, Stand, Liga, Spaltenköpfe, dann Platz für Platz von oben |
 | Erinnerung | Wappen, „Heute Abend“, Uhrzeit ploppt auf, roter Kasten, Zusatztext, Verpflegungszeile |
 | Spielerporträt | Foto zoomt, Wappen, „Aus der Mannschaft“, Name, Rolle, Netzlinie, Text |
 | Mitglieder werben | Foto zoomt, Wappen, „Tischtennis beim SVH“, Titel, Text, Netzlinie, Training / Kontakt / Instagram |
