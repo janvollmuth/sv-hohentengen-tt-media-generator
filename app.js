@@ -22,6 +22,7 @@ var OCCASIONS = [
   { id: 'ergebnis', label: 'Ergebnis', dept: 'tt' },
   { id: 'wochenvorschau', label: 'Wochenvorschau', dept: 'tt' },
   { id: 'ergebnisse', label: 'Ergebnisse der Woche', dept: 'tt' },
+  { id: 'tabelle', label: 'Tabelle', dept: 'tt' },
   { id: 'portrait', label: 'Spielerporträt', dept: 'tt' },
   { id: 'werbung', label: 'Mitglieder werben', dept: 'tt' },
   { id: 'nachricht', label: 'Vereinsnachricht', dept: 'tt' },
@@ -151,12 +152,18 @@ var FIELDS = [
      Eingabefeld, immer der hinterlegte Wert. */
   { id: 'insta', label: 'Instagram-Account', scope: 'dept', fixed: true,
     defs: { tt: '@svhohentengen1948.tt', fb: '' } },
+  /* Tabelle (Kopf): Liga, Stand und welche Zeile hervorgehoben wird.
+     Die Zeilen selbst stehen weiter unten (tbPl/tbName/tbSp/tbPkt). */
+  { id: 'tbLiga', label: 'Liga', max: 34, def: 'Bezirksklasse Gr.\u00a02' },
+  { id: 'tbStand', label: 'Stand vom', picker: 'date', short: true, def: isoDate(HEUTE) },
+  { id: 'tbEigen', label: 'Hervorheben: Platz', short: true, def: '3', options: ['', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], emptyLabel: '– keiner –' },
   { id: 'zusatz', label: 'Zusätzlicher Text', scope: 'occasion', textarea: true, max: 70, defs: {
       ankuendigung: 'Kommt vorbei!',
       erinnerung: 'Wir brauchen euch — kommt vorbei!',
       ergebnis: 'Danke für eure Unterstützung!',
       wochenvorschau: 'Drückt uns die Daumen!',
       ergebnisse: 'Danke für eure Unterstützung!',
+      tabelle: 'Wir bleiben dran!',
       fbSpieltag: 'Kommt vorbei und macht Stimmung!',
       fbErinnerung: 'Kommt vorbei und unterstützt die Mannschaft!',
       fbErgebnis: 'Danke für eure Unterstützung!'
@@ -217,6 +224,50 @@ var FIELDS = [
   { id: 'weGegner6', label: 'Gegner', group: 'Spiel 6', short: true, optional: true, dependsOn: 'weTeam6', def: '', max: 26 },
   { id: 'weHeim6', label: 'Punkte SVH', group: 'Spiel 6', short: true, dependsOn: 'weTeam6', def: '', options: ['', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], emptyLabel: '–' },
   { id: 'weGast6', label: 'Punkte Gegner', group: 'Spiel 6', short: true, dependsOn: 'weTeam6', def: '', options: ['', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], emptyLabel: '–' },
+  /* Tabelle: bis zu zehn Plätze. Ohne Mannschaft verschwindet die Zeile.
+     Die eigene Mannschaft wird über ihren Platz hervorgehoben (tbEigen,
+     im Layout per data-mark-if). Der Rang (tbPl) steht nicht im Formular –
+     er kommt aus click-TT bzw. ist 1–10. */
+  { id: 'tbPl1', hidden: true, def: '1' },
+  { id: 'tbName1', label: 'Mannschaft', group: 'Platz 1', optional: true, rebuild: true, def: 'TTC Musterstadt', max: 32 },
+  { id: 'tbSp1', label: 'Spiele', group: 'Platz 1', short: true, dependsOn: 'tbName1', def: '7', max: 3 },
+  { id: 'tbPkt1', label: 'Punkte', group: 'Platz 1', short: true, dependsOn: 'tbName1', def: '12:2', max: 6 },
+  { id: 'tbPl2', hidden: true, def: '2' },
+  { id: 'tbName2', label: 'Mannschaft', group: 'Platz 2', optional: true, rebuild: true, def: 'TV Beispielheim', max: 32 },
+  { id: 'tbSp2', label: 'Spiele', group: 'Platz 2', short: true, dependsOn: 'tbName2', def: '7', max: 3 },
+  { id: 'tbPkt2', label: 'Punkte', group: 'Platz 2', short: true, dependsOn: 'tbName2', def: '11:3', max: 6 },
+  { id: 'tbPl3', hidden: true, def: '3' },
+  { id: 'tbName3', label: 'Mannschaft', group: 'Platz 3', optional: true, rebuild: true, def: 'SV Hohentengen', max: 32 },
+  { id: 'tbSp3', label: 'Spiele', group: 'Platz 3', short: true, dependsOn: 'tbName3', def: '7', max: 3 },
+  { id: 'tbPkt3', label: 'Punkte', group: 'Platz 3', short: true, dependsOn: 'tbName3', def: '9:5', max: 6 },
+  { id: 'tbPl4', hidden: true, def: '4' },
+  { id: 'tbName4', label: 'Mannschaft', group: 'Platz 4', optional: true, rebuild: true, def: 'SG Nachbarort', max: 32 },
+  { id: 'tbSp4', label: 'Spiele', group: 'Platz 4', short: true, dependsOn: 'tbName4', def: '7', max: 3 },
+  { id: 'tbPkt4', label: 'Punkte', group: 'Platz 4', short: true, dependsOn: 'tbName4', def: '8:6', max: 6 },
+  { id: 'tbPl5', hidden: true, def: '5' },
+  { id: 'tbName5', label: 'Mannschaft', group: 'Platz 5', optional: true, rebuild: true, def: 'TSV Altdorf', max: 32 },
+  { id: 'tbSp5', label: 'Spiele', group: 'Platz 5', short: true, dependsOn: 'tbName5', def: '7', max: 3 },
+  { id: 'tbPkt5', label: 'Punkte', group: 'Platz 5', short: true, dependsOn: 'tbName5', def: '6:8', max: 6 },
+  { id: 'tbPl6', hidden: true, def: '6' },
+  { id: 'tbName6', label: 'Mannschaft', group: 'Platz 6', optional: true, rebuild: true, def: 'TTF Neudorf', max: 32 },
+  { id: 'tbSp6', label: 'Spiele', group: 'Platz 6', short: true, dependsOn: 'tbName6', def: '7', max: 3 },
+  { id: 'tbPkt6', label: 'Punkte', group: 'Platz 6', short: true, dependsOn: 'tbName6', def: '5:9', max: 6 },
+  { id: 'tbPl7', hidden: true, def: '7' },
+  { id: 'tbName7', label: 'Mannschaft', group: 'Platz 7', optional: true, rebuild: true, def: 'SC Bergheim', max: 32 },
+  { id: 'tbSp7', label: 'Spiele', group: 'Platz 7', short: true, dependsOn: 'tbName7', def: '7', max: 3 },
+  { id: 'tbPkt7', label: 'Punkte', group: 'Platz 7', short: true, dependsOn: 'tbName7', def: '3:11', max: 6 },
+  { id: 'tbPl8', hidden: true, def: '8' },
+  { id: 'tbName8', label: 'Mannschaft', group: 'Platz 8', optional: true, rebuild: true, def: 'TSG Talhausen', max: 32 },
+  { id: 'tbSp8', label: 'Spiele', group: 'Platz 8', short: true, dependsOn: 'tbName8', def: '7', max: 3 },
+  { id: 'tbPkt8', label: 'Punkte', group: 'Platz 8', short: true, dependsOn: 'tbName8', def: '2:12', max: 6 },
+  { id: 'tbPl9', hidden: true, def: '9' },
+  { id: 'tbName9', label: 'Mannschaft', group: 'Platz 9', optional: true, rebuild: true, def: '', max: 32 },
+  { id: 'tbSp9', label: 'Spiele', group: 'Platz 9', short: true, dependsOn: 'tbName9', def: '', max: 3 },
+  { id: 'tbPkt9', label: 'Punkte', group: 'Platz 9', short: true, dependsOn: 'tbName9', def: '', max: 6 },
+  { id: 'tbPl10', hidden: true, def: '10' },
+  { id: 'tbName10', label: 'Mannschaft', group: 'Platz 10', optional: true, rebuild: true, def: '', max: 32 },
+  { id: 'tbSp10', label: 'Spiele', group: 'Platz 10', short: true, dependsOn: 'tbName10', def: '', max: 3 },
+  { id: 'tbPkt10', label: 'Punkte', group: 'Platz 10', short: true, dependsOn: 'tbName10', def: '', max: 6 },
   { id: 'verpflegung', label: 'Hinweis Bewirtung', def: 'Für Essen und Getränke ist gesorgt!', max: 40 },
   { id: 'hashtags', label: 'Hashtags', scope: 'dept', fixed: true,
     defs: {
@@ -676,8 +727,11 @@ function layoutGoals(node, v) {
    Reicht das nicht (lange Namen, zweizeilige Mannschaften), wird nachgemessen
    und schrittweise weiter verkleinert, bis Zusatztext und Fußband frei sind. */
 function layoutWeek(node, v) {
-  var rows = node.querySelectorAll('[data-hide-empty^="wvTeam"], [data-hide-empty^="weTeam"]');
+  var rows = node.querySelectorAll('[data-hide-empty^="wvTeam"], [data-hide-empty^="weTeam"], [data-hide-empty^="tbName"]');
   if (!rows.length) return;
+  /* Die Tabelle ist auf zehn Zeilen ausgelegt: dort wird erst verkleinert,
+     wenn es nachgemessen nicht passt. */
+  var tabelle = rows[0].getAttribute('data-hide-empty').indexOf('tbName') === 0;
   var n = 0;
   Array.prototype.forEach.call(rows, function (r) {
     if (String(v[r.getAttribute('data-hide-empty')] || '').trim()) n++;
@@ -702,7 +756,7 @@ function layoutWeek(node, v) {
       });
     });
   }
-  var f = n <= 4 ? 1 : (n === 5 ? 0.86 : 0.74);
+  var f = tabelle ? 1 : (n <= 4 ? 1 : (n === 5 ? 0.86 : 0.74));
   apply(f);
   var box = node.querySelector('[data-wv-box]');
   if (box && box.isConnected && box.clientHeight) {
@@ -716,6 +770,23 @@ function layoutWeek(node, v) {
     if (box.scrollHeight > box.clientHeight + 1 && extra) extra.style.display = 'none';
     if (box.scrollHeight > box.clientHeight + 1) { minK = 0.85; apply(f); }
   }
+  fitLines(node);
+}
+
+/* data-fit-line: einzeilige Texte (lange Vereinsnamen in der Tabelle)
+   schrumpfen, bis sie in ihre Spalte passen, höchstens bis data-min-fs.
+   Was dann noch übersteht, kürzt die Zelle mit „…“. */
+function fitLines(node) {
+  Array.prototype.forEach.call(node.querySelectorAll('[data-fit-line]'), function (el) {
+    if (!el.isConnected || !el.clientWidth || el.offsetParent === null) return;
+    var fs = parseFloat(el.style.fontSize) || parseFloat(getComputedStyle(el).fontSize);
+    var mn = parseFloat(el.getAttribute('data-min-fs')) || fs * 0.7;
+    var guard = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && fs > mn && guard++ < 40) {
+      fs = Math.max(mn, fs - 1);
+      el.style.fontSize = fs + 'px';
+    }
+  });
 }
 
 function paintNode(node, occ) {
@@ -735,6 +806,19 @@ function paintNode(node, occ) {
        Wiedereinblenden zurückgeben — sonst fällt die Zeile auf block. */
     if (!el.hasAttribute('data-display')) el.setAttribute('data-display', el.style.display === 'none' ? '' : el.style.display);
     el.style.display = (v[id] != null && String(v[id]).trim() !== '') ? el.getAttribute('data-display') : 'none';
+  });
+  /* data-mark-if="feld=wert": passt der Wert, bekommt das Element die
+     Fläche data-mark-bg und seine Texte mit data-mark-color deren Farbe
+     (Tabelle: eigene Mannschaft). Sonst gilt wieder das Layout. */
+  Array.prototype.forEach.call(node.querySelectorAll('[data-mark-if]'), function (el) {
+    var cond = el.getAttribute('data-mark-if').split('=');
+    var on = String(v[cond[0]] || '') === cond[1];
+    if (!el.hasAttribute('data-base-bg')) el.setAttribute('data-base-bg', el.style.background || '');
+    el.style.background = on ? el.getAttribute('data-mark-bg') : el.getAttribute('data-base-bg');
+    Array.prototype.forEach.call(el.querySelectorAll('[data-mark-color]'), function (t) {
+      if (!t.hasAttribute('data-base-color')) t.setAttribute('data-base-color', t.style.color || '');
+      t.style.color = on ? t.getAttribute('data-mark-color') : t.getAttribute('data-base-color');
+    });
   });
   layoutGoals(node, v);
   layoutWeek(node, v);
@@ -1329,6 +1413,7 @@ function buildOccasions() {
 }
 function pickOccasion(id) {
   spWocheVorbereiten(id);
+  tbVorbereiten(id);
   state.occasion = id;
   state.dept = deptOf(id);
   var fmts = formatsFor(id);
@@ -1449,7 +1534,7 @@ var spielplan = null;      /* von Hand eingefügt (pro Gerät gespeichert) */
 var spielplanAuto = null;  /* automatisch geladen (Beta) */
 var spielplanAutoFehler = false;
 try { spielplan = JSON.parse(localStorage.getItem(SPIELPLAN_STORE) || 'null'); } catch (e) { spielplan = null; }
-var SP_ANLAESSE = { ankuendigung: 'heim', erinnerung: 'heim', ergebnis: 'ergebnis', wochenvorschau: 'woche', ergebnisse: 'woche' };
+var SP_ANLAESSE = { ankuendigung: 'heim', erinnerung: 'heim', ergebnis: 'ergebnis', wochenvorschau: 'woche', ergebnisse: 'woche', tabelle: 'tabelle' };
 
 /* Ligakürzel aus click-TT („E BOL“, „J19 KLB“) in Klartext für das Feld Liga. */
 var SP_LIGEN = {
@@ -1596,10 +1681,12 @@ function spielplanLaden() {
     .then(function (j) {
       var spiele = (j.spiele || []).map(function (r) { return spSpiel(r, j.hallen); }).filter(Boolean);
       if (!spiele.length) throw new Error('Spielplan leer');
-      spielplanAuto = { spiele: spSortiert(spiele), stand: j.abgerufen || '', saison: j.saison || '' };
+      spielplanAuto = { spiele: spSortiert(spiele), stand: j.abgerufen || '', saison: j.saison || '',
+        tabellen: (j.tabellen || []).map(tbAusClickTT).filter(Boolean) };
     })
     .catch(function (e) { console.warn(e); spielplanAutoFehler = true; })
     .then(function () {
+      if (state.occasion === 'tabelle' && tbVorbereiten('tabelle')) { persist(); paintAll(); }
       /* Felder neu aufbauen, falls Schritt 3 gerade offen ist – aber nicht
          mitten im Tippen. */
       var fokus = document.activeElement;
@@ -1679,6 +1766,189 @@ function spWocheUebernehmen(occ, spiele) {
   return liste.length;
 }
 
+/* ---------- Tabelle ----------
+   Die Tabellen kommen mit dem automatischen Spielplan (spielplan.json,
+   Schlüssel „tabellen“, je Mannschaft des Vereins die Tabelle ihrer Gruppe).
+   Von Hand geht es über „Tabelle einfügen“ (aus click-TT oder
+   myTischtennis kopiert) oder direkt in den Feldern. */
+var TB_MAX = 10;
+
+/* „Erwachsene Bezirksklasse Gr. 2“ → „Bezirksklasse Gr. 2“,
+   „Jugend 19 Kreisliga B Gr. 3 VR“ → „Jugend 19 Kreisliga B Gr. 3“. */
+function tbLigaName(liga) {
+  /* „Gr. 2“ bleibt zusammen, sonst steht die 2 allein in der zweiten Zeile. */
+  return String(liga || '').replace(/^(Erwachsene|Herren)\s+/i, '').replace(/\s+(VR|RR)$/, '').trim()
+    .replace(/\b(Gr\.|Gruppe)\s+(\w+)$/, '$1\u00a0$2');
+}
+/* click-TT-Mannschaft („Erwachsene II“, „Jugend 19“) → unsere Schreibweise. */
+function tbTeamName(mannschaft) {
+  var m = /\b(VI|IV|V|III|II|I)\s*$/.exec(String(mannschaft || ''));
+  var nr = m ? { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 }[m[1]] : 1;
+  var jugend = /jugend|jungen|m(ä|ae)dchen|U\s?1\d/i.test(mannschaft);
+  return 'SV Hohentengen' + (jugend ? ' U19' : '') + (nr > 1 ? ' ' + nr : '');
+}
+function tbAusClickTT(t) {
+  if (!t || !t.zeilen || !t.zeilen.length) return null;
+  return {
+    team: tbTeamName(t.mannschaft), liga: tbLigaName(t.liga), eigen: t.eigen || null,
+    zeilen: t.zeilen.map(function (z) { return { pl: String(z.platz), name: z.name, sp: z.sp, pkt: z.punkte }; })
+  };
+}
+function tbTabellen() { return spielplanAuto && spielplanAuto.tabellen ? spielplanAuto.tabellen : []; }
+
+/* Zeilen in die Felder schreiben. Hat die Gruppe mehr als zehn Mannschaften,
+   kommt ein Ausschnitt mit der eigenen Mannschaft. */
+function tbUebernehmen(occ, t) {
+  var z = t.zeilen, ab = 0;
+  if (z.length > TB_MAX && t.eigen) {
+    var i = 0;
+    for (var k = 0; k < z.length; k++) if (Number(z[k].pl) === Number(t.eigen)) i = k;
+    ab = Math.max(0, Math.min(z.length - TB_MAX, i - Math.floor(TB_MAX / 2)));
+  }
+  z = z.slice(ab, ab + TB_MAX);
+  /* Hervorgehoben wird nach Zeile (data-mark-if="tbEigen=3" ist die dritte
+     Zeile im Layout); bis zehn Mannschaften ist das zugleich der Platz. */
+  var zeile = '';
+  for (var n = 1; n <= TB_MAX; n++) {
+    if (z[n - 1] && t.eigen && Number(z[n - 1].pl) === Number(t.eigen)) zeile = String(n);
+    var r = z[n - 1];
+    spSetze('tbPl' + n, occ, r ? r.pl : String(n));
+    spSetze('tbName' + n, occ, r ? r.name : '');
+    spSetze('tbSp' + n, occ, r ? r.sp : '');
+    spSetze('tbPkt' + n, occ, r ? r.pkt : '');
+  }
+  if (t.liga) spSetze('tbLiga', occ, t.liga);
+  spSetze('tbEigen', occ, zeile);
+  spSetze('tbStand', occ, isoDate(new Date()));
+  if (t.team) state.values['spTabelle'] = t.team;
+}
+
+/* Beim Wählen des Anlasses: einmal die Tabelle der ersten Mannschaft holen.
+   Danach bleibt, was man gewählt oder geändert hat. */
+function tbVorbereiten(occ) {
+  if (occ !== 'tabelle' || state.values['spTabelle']) return false;
+  var t = tbTabellen()[0];
+  if (!t) return false;
+  tbUebernehmen(occ, t);
+  return true;
+}
+
+/* Kopierte Tabelle lesen (click-TT, myTischtennis). Browser trennen Zellen
+   mal mit Tabs, mal mit Zeilenumbrüchen – deshalb wird auf Wortebene
+   gesucht: Rang, Name, dann Begegnungen, S, U, N, Spiele, +/-, Punkte.
+   Ohne S/U/N (manche Ansichten) geht es auch. */
+function tabelleLesen(text) {
+  var w = String(text || '').replace(/ /g, ' ').split(/\s+/).filter(Boolean);
+  var out = [], i = 0;
+  function zahl(x) { return /^\d{1,3}$/.test(x || ''); }
+  function stand(x) { return /^\d{1,4}:\d{1,4}$/.test(x || ''); }
+  function diff(x) { return /^[+\-−±]?\d{1,4}$/.test(x || ''); }
+  while (i < w.length) {
+    if (!zahl(w[i]) || Number(w[i]) < 1 || Number(w[i]) > 30) { i++; continue; }
+    var j = i + 1, name = [];
+    while (j < w.length && !(zahl(w[j]) && name.length)) { if (stand(w[j])) break; name.push(w[j]); j++; }
+    if (!name.length || !zahl(w[j])) { i++; continue; }
+    /* Zahl im Vereinsnamen („TV Isny 46“): vor dem ersten Stand stehen sonst
+       genau vier Zahlen (Begegnungen, S, U, N) oder eine (Begegnungen). */
+    var vor = 0;
+    while (zahl(w[j + vor])) vor++;
+    if ((vor === 5 || vor === 2) && stand(w[j + vor])) { name.push(w[j]); j++; }
+    var sp = w[j];
+    /* Ende der Zeile: die nächsten beiden Stände (Spiele, Punkte). */
+    var k = j + 1, staende = [];
+    while (k < w.length && k <= j + 7) {
+      if (stand(w[k])) { staende.push(k); if (staende.length === 2) break; }
+      else if (!zahl(w[k]) && !diff(w[k])) break;
+      k++;
+    }
+    if (!staende.length) { i++; continue; }
+    var pkt = w[staende[staende.length - 1]];
+    var nm = name.join(' ');
+    if (/^(Rang|Platz|Mannschaft|Pl\.?)$/i.test(nm)) { i++; continue; }
+    out.push({ pl: w[i], name: nm, sp: sp, pkt: pkt });
+    i = staende[staende.length - 1] + 1;
+  }
+  return out;
+}
+
+function tabelleBlock(box, fertig) {
+  var occ = 'tabelle';
+  box.firstChild.textContent = 'Aus click-TT';
+  var tabs = tbTabellen();
+  var quelle = document.createElement('div');
+  quelle.className = 'f-note sp-quelle';
+  if (tabs.length) {
+    var sel = document.createElement('select');
+    sel.className = 'sp-sel';
+    var o0 = document.createElement('option');
+    o0.value = '';
+    o0.textContent = 'Mannschaft auswählen …';
+    sel.appendChild(o0);
+    tabs.forEach(function (t, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = t.team + ' · ' + t.liga + (t.eigen ? ' · Platz ' + t.eigen : '');
+      if (state.values['spTabelle'] === t.team) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function () {
+      if (sel.value === '') return;
+      var t = tabs[Number(sel.value)];
+      tbUebernehmen(occ, t);
+      fertig('Tabelle von ' + t.team + ' übernommen.');
+    });
+    box.appendChild(sel);
+    var beta = document.createElement('span');
+    beta.className = 'beta';
+    beta.textContent = 'Beta';
+    quelle.appendChild(beta);
+    quelle.appendChild(document.createTextNode(' Automatisch aus click-TT geladen'
+      + (spielplanAuto.stand ? ', Stand ' + spStandText(spielplanAuto.stand) : '') + '. Bitte vor dem Posten kurz prüfen.'));
+  } else {
+    quelle.textContent = spielplanAutoFehler || spielplanAuto
+      ? 'Die automatische Tabelle (Beta) ist gerade nicht da. Du kannst sie unten einfügen – oder alles direkt eintragen.'
+      : 'Die Tabelle lädt gerade aus click-TT …';
+  }
+  var msg = document.createElement('div');
+  msg.className = 'f-note sp-msg';
+  box.appendChild(msg);
+  box.appendChild(quelle);
+
+  var det = document.createElement('details');
+  det.className = 'sp-ein';
+  det.open = !tabs.length && !!(spielplanAutoFehler || spielplanAuto);
+  var sum = document.createElement('summary');
+  sum.textContent = 'Tabelle selbst einfügen';
+  det.appendChild(sum);
+  var hilfe = document.createElement('div');
+  hilfe.className = 'f-note';
+  hilfe.textContent = 'In click-TT oder myTischtennis die Tabelle der Gruppe öffnen, von Platz 1 bis zum letzten Platz markieren, kopieren und hier einfügen.';
+  var ta = document.createElement('textarea');
+  ta.className = 'sp-ta';
+  ta.rows = 4;
+  ta.placeholder = 'Hier einfügen …';
+  var ok = document.createElement('button');
+  ok.type = 'button';
+  ok.className = 'ghost sp-b';
+  ok.textContent = 'Tabelle übernehmen';
+  var info = document.createElement('div');
+  info.className = 'f-check';
+  ok.addEventListener('click', function () {
+    var zeilen = tabelleLesen(ta.value);
+    if (zeilen.length < 2) {
+      info.className = 'f-check warn';
+      info.textContent = 'Darin habe ich keine Tabelle gefunden. Bitte alle Zeilen mit Platz, Mannschaft und Punkten kopieren.';
+      return;
+    }
+    var eigen = null;
+    zeilen.forEach(function (z) { if (!eigen && /hohentengen/i.test(z.name)) eigen = z.pl; });
+    tbUebernehmen(occ, { zeilen: zeilen, eigen: eigen, liga: '', team: '' });
+    fertig(zeilen.length + ' Plätze übernommen' + (eigen ? ', SV Hohentengen auf Platz ' + eigen + ' hervorgehoben.' : '.') + ' Liga bitte unten prüfen.');
+  });
+  det.appendChild(hilfe); det.appendChild(ta); det.appendChild(ok); det.appendChild(info);
+  box.appendChild(det);
+}
+
 function spielplanBlock(occ) {
   var art = SP_ANLAESSE[occ];
   if (!art || deptOf(occ) !== 'tt') return null;
@@ -1697,6 +1967,11 @@ function spielplanBlock(occ) {
     buildFields();
     var neu = document.querySelector('.sp .sp-msg');
     if (neu && text) neu.textContent = text;
+  }
+
+  if (art === 'tabelle') {
+    tabelleBlock(box, fertig);
+    return box;
   }
 
   var aktiv = spAktiv();
@@ -1835,6 +2110,10 @@ function buildFields() {
   Array.prototype.forEach.call(node.querySelectorAll('[data-field]'), function (el) {
     present[el.getAttribute('data-field')] = true;
   });
+  /* Felder, die nur steuern (z. B. welche Tabellenzeile hervorgehoben wird). */
+  Array.prototype.forEach.call(node.querySelectorAll('[data-mark-if]'), function (el) {
+    present[el.getAttribute('data-mark-if').split('=')[0]] = true;
+  });
   FIELDS.forEach(function (f) {
     if (!f.computed || !present[f.id]) return;
     var probe = {};
@@ -1852,7 +2131,7 @@ function buildFields() {
 
   var pending = null, group = null;
   FIELDS.forEach(function (f) {
-    if (f.computed || f.fixed || !present[f.id]) return;
+    if (f.computed || f.fixed || f.hidden || !present[f.id]) return;
     if (f.dependsOn) {
       var dep = FIELDS.filter(function (g) { return g.id === f.dependsOn; })[0];
       if (dep && !String(valueOf(dep, occ) || '').trim()) return;
@@ -2271,6 +2550,10 @@ function anstehendeVorschlaege(spiele, jetzt) {
       var stand = s.heimspiel ? s.h + ':' + s.g : s.g + ':' + s.h;
       out.push({ occ: 'ergebnis', was: 'Ergebnis', wann: s.d === heute ? 'Heute' : s.d === isoDate(plusDays(jetzt, -1)) ? 'Gestern' : fmtTag(parseIsoDate(s.d)), text: paar(s) + ' ' + stand, spiel: s });
     });
+  /* Nach dem letzten Spieltag: die Tabelle dieser Mannschaft. */
+  var zuletzt = spiele.filter(function (s) { return s.h !== '' && s.d >= vor3 && s.d <= heute; }).pop();
+  var tab = zuletzt && tbTabellen().filter(function (t) { return t.team === zuletzt.team; })[0];
+  if (tab) out.push({ occ: 'tabelle', was: 'Tabelle', wann: tab.team, text: tab.liga + (tab.eigen ? ' · Platz ' + tab.eigen : ''), tabelle: tab });
   /* Wochenbeiträge. */
   var weMo = spWocheFuer('ergebnisse', jetzt), weN = spWocheSpiele(spiele, weMo, true).length;
   if (weN >= 2) out.push({ occ: 'ergebnisse', was: 'Ergebnisse der Woche', wann: 'KW ' + isoWeek(weMo), text: weN + ' Spiele mit Ergebnis' });
@@ -2285,7 +2568,9 @@ function anstehendeVorschlaege(spiele, jetzt) {
 }
 
 function anstehendWaehlen(v) {
-  if (v.spiel) {
+  if (v.tabelle) {
+    tbUebernehmen(v.occ, v.tabelle);
+  } else if (v.spiel) {
     spUebernehmen(v.spiel, v.occ);
   } else {
     /* Wochenbeitrag: Woche setzen und füllen, auch wenn sie schon drinsteht. */
@@ -2659,6 +2944,18 @@ function captionFor(occ) {
         var stand = h !== '' && g !== '' ? ' ' + h + ':' + g + ' ' : ' – ';
         return '🏓 ' + v['weTeam' + i] + stand + v['weGegner' + i];
       }).forEach(add);
+      add('');
+      add(zeile(v.zusatz));
+      break;
+    case 'tabelle':
+      var eigen = String(v['tbName' + v.tbEigen] || '').trim() ? Number(v.tbEigen) : null;
+      add('Tabelle ' + zeile(v.tbLiga) + (v.tbStand ? ' (Stand ' + v.tbStand + ')' : '') + ':');
+      if (eigen) add(v['tbName' + eigen] + ' steht auf Platz ' + v['tbPl' + eigen] + ' mit ' + v['tbPkt' + eigen] + ' Punkten.');
+      add('');
+      for (var r = 1; r <= TB_MAX; r++) {
+        if (!String(v['tbName' + r] || '').trim()) continue;
+        add((r === eigen ? '👉 ' : '') + v['tbPl' + r] + '. ' + v['tbName' + r] + ' · ' + v['tbPkt' + r]);
+      }
       add('');
       add(zeile(v.zusatz));
       break;

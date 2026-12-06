@@ -297,6 +297,24 @@ Die Werte mit `kenburns` liegen über der 2-%-Marke aus Abschnitt 7, weil das Fo
 weiterzoomt — die in Abschnitt 3 festgehaltene Ausnahme. Außerhalb des Fotokastens
 stimmt der letzte Frame wie gefordert mit dem PNG überein.
 
+### 4a.6 Tabelle (`tabelle`)
+
+*Ergänzt am 06.12.2026.* Gleicher Kopf wie Ergebnisse der Woche, danach die
+Tabellenzeilen als Staffel. A4 ohne Bewegung.
+
+| Element | Effekt | Start (s) | Dauer (s) |
+| --- | --- | --- | --- |
+| Wappen | `fade` | 0.3 | 1.2 |
+| Etikett „Tabelle“ | `stamp` | 0.7 | 0.7 |
+| „Stand …“ | `fade` | 1.3 | 1 |
+| Liga | `slide-up` (80 px) | 1.6 | 1.2 |
+| Spaltenköpfe | `fade` | 2.3 | 0.8 |
+| Zeilen 1–10 | `slide-left`, Staffel 0.35 s | ab 2.6 | 0.8 |
+| Zusatztext | `slide-up`, `data-anim-after="list"` | +1 | 1.2 |
+
+Bei zehn Zeilen steht das Bild nach rund 7.5 s. Die hervorgehobene eigene
+Mannschaft fährt mit ihrer Zeile ein (Fläche gehört zur Zeile).
+
 ## 5. UI-Änderungen
 
 - `index.html`: neuer Button `<button type="button" class="ghost" id="save-video" hidden>Video speichern</button>`
