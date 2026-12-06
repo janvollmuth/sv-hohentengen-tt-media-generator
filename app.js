@@ -160,6 +160,8 @@ var FIELDS = [
      Die Zeilen selbst stehen weiter unten (tbPl/tbName/tbSp/tbPkt). */
   { id: 'tbLiga', label: 'Liga', max: 34, def: 'Bezirksklasse Gr.\u00a02' },
   { id: 'tbStand', label: 'Stand vom', picker: 'date', short: true, def: isoDate(HEUTE) },
+  { id: 'tbFazit', label: 'Fazit', optional: true, max: 48, def: '',
+    subtitle: 'Leer lassen: kommt automatisch aus der Tabelle, z. B. „Herbstmeister!“ oder „Platz 3 – 2 Punkte hinter der Relegation“.' },
   { id: 'tbEigen', label: 'Hervorheben: Platz', short: true, def: '3', options: ['', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], emptyLabel: '– keiner –' },
   { id: 'zusatz', label: 'Zusätzlicher Text', scope: 'occasion', textarea: true, max: 70, defs: {
       ankuendigung: 'Kommt vorbei!',
@@ -167,7 +169,6 @@ var FIELDS = [
       ergebnis: 'Danke für eure Unterstützung!',
       wochenvorschau: 'Drückt uns die Daumen!',
       ergebnisse: 'Danke für eure Unterstützung!',
-      tabelle: 'Wir bleiben dran!',
       fbSpieltag: 'Kommt vorbei und macht Stimmung!',
       fbErinnerung: 'Kommt vorbei und unterstützt die Mannschaft!',
       fbErgebnis: 'Danke für eure Unterstützung!'
@@ -298,6 +299,8 @@ var FIELDS = [
       var h = tbHalbrundeAusWerten(v);
       return (h && h.fertig ? 'Ende ' + h.runde + ' · ' : 'Stand ') + v.tbStand;
     } },
+  /* Fazit unten in der Tabelle: eigener Text oder der automatische. */
+  { id: 'tbFazitText', computed: function (v) { return String(v.tbFazit || '').trim() || tbFazitAuto(v); } },
   { id: 'paarung', computed: function (v) { return v.heim + ' – ' + v.gegner; } },
   /* Kürzel für den Ersatz-Wappenkreis: Vereinstyp UND Ortsname, damit zwei
      Vereine nie dasselbe Monogramm bekommen. Kurzwörter mit mehreren
@@ -1874,6 +1877,139 @@ function tbHalbrundeText(h) {
   return 'Die ' + h.runde + ' läuft noch, es ' + (h.offen === 1 ? 'fehlt noch 1 Spiel' : 'fehlen noch ' + h.offen + ' Spiele')
     + '. Die Tabelle wird erst gepostet, wenn alle Mannschaften alle Spiele der Halbrunde gespielt haben.';
 }
+/* Automatisches Fazit aus der Sicht der hervorgehobenen Mannschaft.
+   Punkte = Pluspunkte („13:3“ → 13). Kurz halten: steht groß unten im Bild. */
+function tbFazitAuto(v) {
+  var e = Number(v.tbEigen);
+  if (!e || !String(v['tbName' + e] || '').trim()) return '';
+  var h = tbHalbrundeAusWerten(v);
+  var fertig = h && h.fertig;
+  function plus(i) { var m = /^(\d+)/.exec(String(v['tbPkt' + i] || '')); return m ? Number(m[1]) : null; }
+  function zone(i) { return String(v['tbZone' + i] || ''); }
+  function pkt(n) { return n === 1 ? '1 Punkt' : n + ' Punkte'; }
+  var pl = String(v['tbPl' + e] || e), z = zone(e), eigen = plus(e);
+  var platz = 'Platz ' + pl + ' – ';
+  if (pl === '1') return fertig ? (h.runde === 'Hinrunde' ? 'Herbstmeister!' : 'Meister!') : 'Tabellenführer!';
+  if (z === 'Aufstieg') return platz + 'Aufstiegsplatz!';
+  if (z === 'Relegation ↑') return platz + 'Relegation zum Aufstieg!';
+  if (z === 'Relegation ↓') return platz + 'Relegation gegen den Abstieg';
+  var i;
+  if (z === 'Abstieg') {
+    if (fertig && h.runde === 'Rückrunde') return platz + 'leider Abstieg';
+    for (i = e - 1; i >= 1; i--) {
+      if (zone(i) !== 'Abstieg' && plus(i) != null && eigen != null) {
+        var rel = zone(i) === 'Relegation ↓';
+        var g = plus(i) - eigen;
+        return platz + (g <= 0 ? 'punktgleich mit dem ' + (rel ? 'Relegationsplatz' : 'rettenden Platz')
+          : pkt(g) + (rel ? ' zur Relegation' : ' zum Klassenerhalt'));
+      }
+    }
+    return platz + 'wir kämpfen weiter!';
+  }
+  /* Mittelfeld: Abstand nach oben (Aufstieg/Relegation) oder Polster nach unten. */
+  var oben = null, unten = null;
+  for (i = e - 1; i >= 1; i--) if (/^(Aufstieg|Relegation ↑)$/.test(zone(i))) { oben = i; break; }
+  for (i = e + 1; i <= TB_MAX; i++) if (/^(Abstieg|Relegation ↓)$/.test(zone(i)) && String(v['tbName' + i] || '').trim()) { unten = i; break; }
+  if (oben && eigen != null && plus(oben) != null && plus(oben) - eigen <= 4) {
+    var go = plus(oben) - eigen;
+    var was = zone(oben) === 'Aufstieg' ? 'dem Aufstiegsplatz' : 'der Relegation';
+    return platz + (go === 0 ? 'punktgleich mit ' + was : pkt(go) + ' hinter ' + was);
+  }
+  if (unten && eigen != null && plus(unten) != null && eigen - plus(unten) <= 4) {
+    var gu = eigen - plus(unten);
+    return platz + (gu === 0 ? 'punktgleich mit der Abstiegszone' : pkt(gu) + ' Polster nach unten');
+  }
+  /* Untere Hälfte ohne Abstiegszone (unterste Liga): einfach den Stand. */
+  var n = 0;
+  for (i = 1; i <= TB_MAX; i++) if (String(v['tbName' + i] || '').trim()) n++;
+  if (e > n / 2) return platz + v['tbPkt' + e] + ' Punkte';
+  return platz + 'solides Mittelfeld';
+}
+
+/* ---------- Karussell: alle Mannschaften in einem Beitrag ----------
+   Reihenfolge nach Jans Vorgabe: Herren 1, 2, 3, dann U19 1 und 2. Die
+   beiden U19 spielen in derselben Gruppe: gleiche Tabelle, jeweils die
+   eigene Zeile hervorgehoben. Nur wenn alle Halbrunden fertig sind. */
+var TB_REIHENFOLGE = ['SV Hohentengen', 'SV Hohentengen 2', 'SV Hohentengen 3', 'SV Hohentengen U19', 'SV Hohentengen U19 2'];
+function tbKarussellTabellen() {
+  return tbTabellen().filter(function (t) { return TB_REIHENFOLGE.indexOf(t.team) > -1; })
+    .sort(function (a, b) { return TB_REIHENFOLGE.indexOf(a.team) - TB_REIHENFOLGE.indexOf(b.team); });
+}
+function tbKarussellOffen(tabs) {
+  return tabs.filter(function (t) { return !(t.halbrunde && t.halbrunde.fertig); });
+}
+function tbKarussellKnopf() {
+  var btn = document.getElementById('save-karussell');
+  var pack = document.getElementById('save-pack');
+  if (!btn && pack) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'save-karussell';
+    btn.className = 'ghost xb';
+    btn.innerHTML = '<span class="xb-t"></span><span class="xb-s"></span>';
+    pack.parentNode.insertBefore(btn, pack.nextSibling);
+    btn.addEventListener('click', tbKarussellErstellen);
+  }
+  if (!btn) return;
+  var tabs = tbKarussellTabellen();
+  btn.hidden = state.occasion !== 'tabelle' || state.format === 'a4' || tabs.length < 2;
+  if (btn.hidden) return;
+  var offen = tbKarussellOffen(tabs);
+  btn.disabled = !!offen.length;
+  btn.querySelector('.xb-t').textContent = 'Karussell: alle ' + tabs.length + ' Mannschaften';
+  btn.querySelector('.xb-s').textContent = offen.length
+    ? 'Geht, sobald alle Halbrunden fertig sind. Noch offen: ' + offen.map(function (t) {
+        return t.team.replace('SV Hohentengen', 'SVH') + (t.halbrunde ? ' (' + t.halbrunde.offen + ')' : '');
+      }).join(', ')
+    : 'Ein Bild je Mannschaft, Reihenfolge Herren 1–3, U19 1–2 – zusammen als ein Beitrag posten';
+}
+function tbKarussellErstellen() {
+  var btn = document.getElementById('save-karussell');
+  var occ = 'tabelle', fmt = state.format, design = state.design;
+  var tabs = tbKarussellTabellen();
+  if (tbKarussellOffen(tabs).length) return;
+  /* Aktuelle Eingaben merken und danach zurückholen. */
+  var alt = {};
+  Object.keys(state.values).forEach(function (k) { if (/^tb|^spTabelle$/.test(k)) alt[k] = state.values[k]; });
+  busy(btn, true, 'Erzeuge …');
+  if (typeof layoutSperren === 'function') layoutSperren();
+  var p = progress(tabs.length);
+  var files = [], zeilen = [];
+  tabs.reduce(function (prev, t, i) {
+    return prev.then(function () {
+      p.step(i + 1, t.team);
+      tbUebernehmen(occ, t);
+      state.values.tbFazit = '';
+      var v = resolved(occ);
+      zeilen.push('🏓 ' + t.team + ' (' + t.liga.replace(/\u00a0/g, ' ') + '): ' + v.tbFazitText);
+      paintAll();
+      return renderFile(occ, fmt, design).then(function (f) {
+        if (f) files.push(new File([f], f.name.replace(/\.png$/, '-' + (i + 1) + '-' + slug(t.team) + '.png'), { type: f.type }));
+        p.doneStep(i + 1);
+      });
+    });
+  }, Promise.resolve())
+    .then(function () {
+      p.end();
+      var runde = tabs[0].halbrunde ? tabs[0].halbrunde.runde : '';
+      var text = ['Unsere Tabellen zum Ende der ' + runde + '!', ''].concat(zeilen);
+      var tags = String(resolved(occ).hashtags || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean).join(' ');
+      if (tags) text.push('', tags);
+      return deliver(files, text.join('\n'));
+    })
+    .catch(fail)
+    .then(function () {
+      p.end();
+      Object.keys(state.values).forEach(function (k) { if (/^tb|^spTabelle$/.test(k)) delete state.values[k]; });
+      Object.keys(alt).forEach(function (k) { state.values[k] = alt[k]; });
+      persist();
+      paintAll();
+      if (typeof layoutFreigeben === 'function') layoutFreigeben();
+      busy(btn, false);
+      tbKarussellKnopf();
+    });
+}
+
 /* In Schritt 3/4: Export-Knöpfe nur bei fertiger Halbrunde, sonst ein
    Hinweis an ihrer Stelle. */
 function tbSperreAnwenden() {
@@ -1882,6 +2018,7 @@ function tbSperreAnwenden() {
   var box = document.getElementById('tb-sperre');
   var h = state.occasion === 'tabelle' ? tbHalbrundeAusFeldern('tabelle') : { fertig: true };
   var zu = !h || !h.fertig;
+  tbKarussellKnopf();
   btns.hidden = zu;
   hintEl.hidden = zu;
   if (!zu) { if (box) box.hidden = true; return; }
@@ -3063,13 +3200,12 @@ function captionFor(occ) {
       var eigen = String(v['tbName' + v.tbEigen] || '').trim() ? Number(v.tbEigen) : null;
       add('Tabelle ' + zeile(v.tbLiga) + ' (' + v.tbKopf + '):');
       if (eigen) add(v['tbName' + eigen] + ' steht auf Platz ' + v['tbPl' + eigen] + ' mit ' + v['tbPkt' + eigen] + ' Punkten.');
+      add(zeile(v.tbFazitText));
       add('');
       for (var r = 1; r <= TB_MAX; r++) {
         if (!String(v['tbName' + r] || '').trim()) continue;
         add((r === eigen ? '👉 ' : '') + v['tbPl' + r] + '. ' + v['tbName' + r] + ' · ' + v['tbPkt' + r]);
       }
-      add('');
-      add(zeile(v.zusatz));
       break;
     case 'portrait':
       add('Aus der Mannschaft: ' + v.spielerName);
@@ -3148,7 +3284,7 @@ function copyTextAlt(text) {
 /* Fertige Dateien: teilen (geht direkt nach Instagram/WhatsApp) oder speichern.
    Die Auswahl kommt immer — Teilen ist nur dort möglich, wo der Browser es
    anbietet (Handy ja; Desktop und eingebettete Vorschau meist nicht). */
-function deliver(files) {
+function deliver(files, eigenerText) {
   files = files.filter(Boolean);
   if (!files.length) return Promise.resolve();
   merkeVerlauf(state.occasion);
@@ -3181,7 +3317,7 @@ function deliver(files) {
 
     /* Beitragstext: nicht beim reinen A4-Aushang, der wird gedruckt. */
     var nurA4 = files.every(function (f) { return /-a4(-|\.)/.test(f.name); });
-    var capText = nurA4 ? '' : captionFor(state.occasion);
+    var capText = nurA4 ? '' : (eigenerText || captionFor(state.occasion));
     var capBox = null, capMsg = null;
     if (capText) {
       var capHead = document.createElement('div');

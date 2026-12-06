@@ -178,6 +178,22 @@ Vereinsnamen schrumpfen in ihrer Spalte (`data-fit-line`, nicht unter
 `data-min-fs`). Felder: `tbLiga`, `tbStand`, `tbEigen`, `tbName1–10`,
 `tbSp1–10`, `tbPkt1–10`, `tbZone1–10`; der Rang `tbPl1–10` steht nicht im Formular.
 
+**Fazit.** Unten im Bild steht ein kurzes Fazit (`tbFazitText`): der eigene
+Text aus „Fazit“ oder, wenn das Feld leer ist, automatisch aus der Tabelle
+(`tbFazitAuto()`): Platz 1 → „Herbstmeister!“ / „Meister!“ (sonst
+„Tabellenführer!“), Aufstieg / Relegation nach Zone, darunter der Abstand in
+Pluspunkten („Platz 3 – 2 Punkte hinter der Relegation“, „Platz 8 – 2 Punkte
+zur Relegation“), sonst „solides Mittelfeld“ bzw. der Punktestand. Der
+Zusatztext entfällt bei der Tabelle.
+
+**Karussell.** In Schritt 4 (nicht A4) erzeugt „Karussell: alle 5
+Mannschaften“ ein Bild je Mannschaft in der Reihenfolge Herren 1, 2, 3,
+U19 1, U19 2 (`TB_REIHENFOLGE`) samt gemeinsamem Beitragstext. Die beiden
+U19 spielen in derselben Gruppe: gleiche Tabelle, jeweils die eigene Zeile
+hervorgehoben. Der Knopf geht erst, wenn alle Halbrunden fertig sind, und
+nennt bis dahin, wo noch Spiele fehlen. Es nutzt nur die automatischen
+Daten; die eigenen Eingaben bleiben danach unverändert.
+
 Kopfzeile: `tbKopf` (berechnet) zeigt am Ende einer Halbrunde „Ende
 Hinrunde · So, 06.12.“ bzw. „Ende Rückrunde · …“, solange sie läuft nur
 „Stand So, 06.12.“.
