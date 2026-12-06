@@ -272,8 +272,8 @@ click-TT. Je Spieler Rang (1.1 …), Name, Q-TTR, Einsätze, Bilanz je Position
 ohne Einsatz fallen weg, Ersatzspieler (Rang aus einer anderen Mannschaft)
 stehen grau unter einem Strich. Darunter alle Doppel-Paarungen (zweispaltig,
 Namen kurz „A. Adams / P. Novotny“) und die Summe der Mannschaft
-(Einzel · Doppel · Gesamt). Leere Spalten (keine Q-TTR, Positionen ohne
-Wert) fallen weg.
+(Einzel · Doppel · Gesamt). Positionen ohne Wert fallen weg; fehlt in click-TT der Q-TTR
+(neue Jugendspieler), steht „–“.
 
 Schritt 3 hat keine Textfelder, nur Knöpfe: **Mannschaft** (Herren 1–3,
 U19 1–2), **Zeitraum** (Hinrunde, Rückrunde, Saison = beide Halbrunden

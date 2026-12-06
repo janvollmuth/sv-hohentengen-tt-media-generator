@@ -2647,7 +2647,7 @@ function bzModell(team, wahl) {
   var n = roh && roh.positionen ? roh.positionen : 6, nr = bzTeamNr(team);
   var sp = (roh ? roh.spieler || [] : []).filter(function (s) { return s.einsaetze > 0; })
     .sort(function (x, y) { return bzRangWert(x.rang) - bzRangWert(y.rang); });
-  var stamm = 0, ersatz = 0, mitQ = false;
+  var stamm = 0, ersatz = 0;
   var spieler = sp.map(function (s) {
     var stil = [];
     if (Math.floor(bzRangWert(s.rang) / 100) !== nr) {
@@ -2655,8 +2655,7 @@ function bzModell(team, wahl) {
       if (!ersatz++ && stamm) stil.push('trenner');
     } else stamm++;
     if (bzPositiv(s.gesamt)) stil.push('plus');
-    if (s.qttr) mitQ = true;
-    var z = { rang: s.rang, name: bzName(s.name), qttr: s.qttr || '', eins: String(s.einsaetze),
+    var z = { rang: s.rang, name: bzName(s.name), qttr: s.qttr || '–', eins: String(s.einsaetze),
       gesamt: s.gesamt || '', quote: bzQuote(s.gesamt), stil: stil };
     for (var i = 1; i <= 6; i++) z['p' + i] = (s.pos || [])[i - 1] || '';
     return z;
@@ -2665,7 +2664,8 @@ function bzModell(team, wahl) {
     return { paar: d.paar.split(' / ').map(bzKurzName).join(' / '), anzahl: String(d.anzahl || ''),
       bilanz: d.bilanz || '', quote: bzQuote(d.bilanz), stil: bzPositiv(d.bilanz) ? ['plus'] : [] };
   });
-  var aus = { qttr: !mitQ };
+  /* Q-TTR-Spalte immer zeigen (Jans Wunsch): ohne Wert in click-TT steht „–“. */
+  var aus = { qttr: false };
   /* Positionen ohne einen einzigen Wert (auch: eingefügt ohne Spalten) weglassen. */
   for (var k = 1; k <= 6; k++) aus['p' + k] = k > n || !sp.some(function (s) { return (s.pos || [])[k - 1]; });
   return { team: team, runde: runde, roh: !!roh, liga: roh && roh.liga ? tbLigaName(roh.liga) : '',
