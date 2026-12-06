@@ -36,6 +36,7 @@ dev/handy-test.py       Testserver per HTTPS, um am Handy zu probieren
 designs/manifest.json   Liste der Design-Vorlagen
 designs/saison-2026-27-dunkel.html  Saison-Design 2026/27, dunkel: alle Anlässe, alle Formate
 designs/saison-2026-27-hell.html    Saison-Design 2026/27, hell: alle Anlässe, alle Formate
+designs/saison-2026-27-druck.html   Saison-Design 2026/27, Druck: nur A4, tintensparend
 designs/archiv/                     frühere Designs (H, A–F), weiter anwählbar unter „Archiv“
 designs/R.html          Rasen: Fußball-Abteilung, Spielfeldlinien statt Foto
 logos/manifest.json     Gegner-Wappen (offen, ohne Passwort)
@@ -142,6 +143,15 @@ und Mitglieder werben optional: ohne Foto verschwindet der Bildkasten
 (`data-photo-box`), beim Ergebnis rückt der Text nach unten
 (`data-bottom-photo` / `data-bottom-nophoto`). Die Erinnerung bleibt in beiden
 Varianten rot, sie ist das Signal-Motiv.
+
+Dazu für den A4-Aushang die Variante **Druck** (`S27P`,
+`saison-2026-27-druck.html`, Jans Wunsch: tintensparend): weißer Grund, das
+Etikett und „Kommt vorbei“ nur als rote Kontur, Saisonleiste und Fußzeile als
+Linie statt Fläche, die eigene Tabellenzeile zart rot. Die Datei wird aus den
+A4-Blöcken der hellen Variante erzeugt (`python3 tools/druck_design.py`); nach Änderungen dort neu ableiten.
+Mit `"druck": true` im Manifest wird sie beim Wechsel auf A4 vorgewählt
+(`pickFormat()`), Dunkel und Hell bleiben wählbar. Deckung laut Messung etwa
+5–8 % statt 13–19 % (Hell).
 
 Im Generator stehen die Saison-Designs oben. Frühere Designs sind im Manifest
 mit `"archiv": true` markiert und erscheinen eingeklappt unter
