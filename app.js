@@ -1875,7 +1875,7 @@ function tbHalbrundeAusWerten(v) {
 function tbHalbrundeText(h) {
   if (!h) return 'Bei jeder Mannschaft die Zahl der Spiele eintragen, dann lässt sich die Tabelle erstellen.';
   return 'Die ' + h.runde + ' läuft noch, es ' + (h.offen === 1 ? 'fehlt noch 1 Spiel' : 'fehlen noch ' + h.offen + ' Spiele')
-    + '. Die Tabelle wird erst gepostet, wenn alle Mannschaften alle Spiele der Halbrunde gespielt haben.';
+    + '. Die Tabellen werden erst gepostet, wenn alle Mannschaften alle Spiele der Halbrunde gespielt haben.';
 }
 /* Automatisches Fazit aus der Sicht der hervorgehobenen Mannschaft.
    Punkte = Pluspunkte („13:3“ → 13). Kurz halten: steht groß unten im Bild. */
@@ -2017,7 +2017,11 @@ function tbSperreAnwenden() {
   if (!btns) return;
   var box = document.getElementById('tb-sperre');
   var h = state.occasion === 'tabelle' ? tbHalbrundeAusFeldern('tabelle') : { fertig: true };
-  var zu = !h || !h.fertig;
+  /* Jans Vorgabe: Tabellen gibt es nur gemeinsam am Ende der Halbrunde –
+     solange eine Mannschaft (laut click-TT) noch Spiele offen hat, ist
+     auch jede einzelne Tabelle gesperrt. */
+  var offen = state.occasion === 'tabelle' ? tbKarussellOffen(tbKarussellTabellen()) : [];
+  var zu = !h || !h.fertig || offen.length > 0;
   tbKarussellKnopf();
   btns.hidden = zu;
   hintEl.hidden = zu;
@@ -2029,7 +2033,15 @@ function tbSperreAnwenden() {
     btns.parentNode.insertBefore(box, btns);
   }
   box.hidden = false;
-  box.textContent = tbHalbrundeText(h);
+  box.textContent = h && h.fertig ? tbOffenText(offen) : tbHalbrundeText(h);
+}
+function tbOffenText(offen) {
+  var runde = offen[0] && offen[0].halbrunde ? offen[0].halbrunde.runde : 'Halbrunde';
+  return 'Die Tabellen werden gemeinsam am Ende der ' + runde + ' gepostet. Noch nicht fertig: '
+    + offen.map(function (t) {
+      var n = t.halbrunde ? t.halbrunde.offen : 0;
+      return t.team + (n ? ' (' + (n === 1 ? '1 Spiel' : n + ' Spiele') + ')' : '');
+    }).join(', ') + '.';
 }
 
 /* Zeilen in die Felder schreiben. Hat die Gruppe mehr als zehn Mannschaften,
@@ -2795,7 +2807,8 @@ function anstehendeVorschlaege(spiele, jetzt) {
      vergangenen sieben Tagen): Tabelle posten. Vorher nie – gepostet wird
      sie nur am Ende einer Halbrunde. */
   var vor7 = isoDate(plusDays(jetzt, -7));
-  tbTabellen().filter(function (t) { return t.halbrunde && t.halbrunde.fertig; }).forEach(function (t) {
+  var tbAlle = tbKarussellTabellen();
+  (tbKarussellOffen(tbAlle).length ? [] : tbAlle).forEach(function (t) {
     var letzte = spiele.filter(function (s) { return s.team === t.team && s.h !== '' && s.d <= heute; }).pop();
     if (!letzte || letzte.d < vor7) return;
     if (out.filter(function (x) { return x.occ === 'tabelle'; }).length >= 1) return;

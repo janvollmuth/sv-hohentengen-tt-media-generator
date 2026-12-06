@@ -230,6 +230,10 @@ statt der Export-Knöpfe ein Hinweis, wie viele Spiele noch fehlen. Die
 Auswahl „Aus click-TT“ zeigt je Mannschaft „Hinrunde fertig“ oder „noch n
 Spiele“. „Steht gerade an“ schlägt eine Tabelle nur vor, wenn ihre Halbrunde
 fertig ist und die Mannschaft in den letzten sieben Tagen gespielt hat.
+Zusätzlich gilt (Jans Vorgabe): Solange laut click-TT auch nur eine der fünf
+Mannschaften noch Spiele der Halbrunde offen hat, sind alle Tabellen
+gesperrt, auch die schon fertigen – gepostet wird gemeinsam. Der Hinweis
+nennt dann, welche Mannschaften noch wie viele Spiele haben.
 Grenzfall: Zieht eine Mannschaft zurück und click-TT führt sie weiter mit
 weniger Spielen, wird die Halbrunde nie „fertig“.
 
