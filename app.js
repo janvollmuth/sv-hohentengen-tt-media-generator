@@ -232,6 +232,9 @@ var FIELDS = [
      Die eigene Mannschaft wird über ihren Platz hervorgehoben (tbEigen,
      im Layout per data-mark-if). Der Rang (tbPl) steht nicht im Formular –
      er kommt aus click-TT bzw. ist 1–10. */
+  /* Mannschaften in der Gruppe – nur nötig, wenn es mehr als zehn sind und
+     die Grafik einen Ausschnitt zeigt (sonst zählen die Zeilen). */
+  { id: 'tbAnzahl', hidden: true, def: '' },
   { id: 'tbPl1', hidden: true, def: '1' },
   { id: 'tbName1', label: 'Mannschaft', group: 'Platz 1', optional: true, rebuild: true, def: 'TTC Musterstadt', max: 32 },
   { id: 'tbSp1', label: 'Spiele', group: 'Platz 1', short: true, dependsOn: 'tbName1', def: '7', max: 3 },
@@ -1061,6 +1064,7 @@ function paintNow() {
   var gen = ++paintGen;
   var cur = key(state.design, state.occasion, state.format);
   if (nodes[cur]) paintNode(nodes[cur], state.occasion);
+  tbSperreAnwenden();
   /* Erst die übrigen Formate des aktuellen Anlasses (für „Alle Formate“),
      dann der Rest. In Zeitscheiben von ~10 ms, damit Tippen flüssig bleibt. */
   var all = Object.keys(nodes).filter(function (k) { return k !== cur; });
@@ -1822,6 +1826,7 @@ function tbAusClickTT(t) {
   if (!t || !t.zeilen || !t.zeilen.length) return null;
   return {
     team: tbTeamName(t.mannschaft), liga: tbLigaName(t.liga), eigen: t.eigen || null,
+    halbrunde: tbHalbrunde(t.zeilen.map(function (z) { return z.sp; }), t.zeilen.length),
     zeilen: t.zeilen.map(function (z) {
       return { pl: String(z.platz), name: z.name, sp: z.sp, pkt: z.punkte,
         zone: { auf: 'Aufstieg', 'rel-auf': 'Relegation ↑', 'rel-ab': 'Relegation ↓', ab: 'Abstieg' }[z.zone] || '' };
@@ -1829,6 +1834,59 @@ function tbAusClickTT(t) {
   };
 }
 function tbTabellen() { return spielplanAuto && spielplanAuto.tabellen ? spielplanAuto.tabellen : []; }
+
+/* Ist die Halbrunde fertig? Gepostet wird die Tabelle nur am Ende einer
+   Halbrunde (Jans Vorgabe). Fertig heißt: jede Mannschaft hat gleich viele
+   Begegnungen, und zwar n−1 (Vorrunde) bzw. 2·(n−1) (Rückrunde).
+   sp: Begegnungen je Mannschaft, n: Mannschaften in der Gruppe.
+   Ergebnis: { fertig, runde: 'Vorrunde'|'Rückrunde', offen: fehlende Spiele }
+   oder null, wenn Angaben fehlen. */
+function tbHalbrunde(sp, n) {
+  n = n || sp.length;
+  if (n < 2 || !sp.length) return null;
+  var zahlen = sp.map(function (x) { return /^\d+$/.test(String(x || '').trim()) ? Number(x) : NaN; });
+  if (zahlen.some(isNaN)) return null;
+  var max = Math.max.apply(null, zahlen);
+  var rueck = max > n - 1;
+  var ziel = (rueck ? 2 : 1) * (n - 1);
+  var fehlend = 0;
+  zahlen.forEach(function (z) { fehlend += Math.max(0, ziel - z); });
+  /* Ausschnitt (mehr als zehn Mannschaften): die nicht gezeigten Zeilen
+     kennen wir nicht, also nur prüfen, was da ist. */
+  return { fertig: fehlend === 0, runde: rueck ? 'Rückrunde' : 'Vorrunde', offen: Math.ceil(fehlend / 2) };
+}
+/* Stand der Halbrunde nach den Feldern – gilt für automatisch, eingefügt
+   und von Hand gleichermaßen. */
+function tbHalbrundeAusFeldern(occ) {
+  var v = resolved(occ), sp = [];
+  for (var i = 1; i <= TB_MAX; i++) if (String(v['tbName' + i] || '').trim()) sp.push(v['tbSp' + i]);
+  return tbHalbrunde(sp, Number(v.tbAnzahl) || 0);
+}
+function tbHalbrundeText(h) {
+  if (!h) return 'Bei jeder Mannschaft die Zahl der Spiele eintragen, dann lässt sich die Tabelle erstellen.';
+  return 'Die ' + h.runde + ' läuft noch, es ' + (h.offen === 1 ? 'fehlt noch 1 Spiel' : 'fehlen noch ' + h.offen + ' Spiele')
+    + '. Die Tabelle wird erst gepostet, wenn alle Mannschaften alle Spiele der Halbrunde gespielt haben.';
+}
+/* In Schritt 3/4: Export-Knöpfe nur bei fertiger Halbrunde, sonst ein
+   Hinweis an ihrer Stelle. */
+function tbSperreAnwenden() {
+  var btns = document.getElementById('btns');
+  if (!btns) return;
+  var box = document.getElementById('tb-sperre');
+  var h = state.occasion === 'tabelle' ? tbHalbrundeAusFeldern('tabelle') : { fertig: true };
+  var zu = !h || !h.fertig;
+  btns.hidden = zu;
+  hintEl.hidden = zu;
+  if (!zu) { if (box) box.hidden = true; return; }
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'tb-sperre';
+    box.className = 'tb-sperre';
+    btns.parentNode.insertBefore(box, btns);
+  }
+  box.hidden = false;
+  box.textContent = tbHalbrundeText(h);
+}
 
 /* Zeilen in die Felder schreiben. Hat die Gruppe mehr als zehn Mannschaften,
    kommt ein Ausschnitt mit der eigenen Mannschaft. */
@@ -1853,6 +1911,7 @@ function tbUebernehmen(occ, t) {
     spSetze('tbZone' + n, occ, r && r.zone ? r.zone : '');
   }
   if (t.liga) spSetze('tbLiga', occ, t.liga);
+  spSetze('tbAnzahl', occ, t.zeilen.length > TB_MAX ? String(t.zeilen.length) : '');
   spSetze('tbEigen', occ, zeile);
   spSetze('tbStand', occ, isoDate(new Date()));
   if (t.team) state.values['spTabelle'] = t.team;
@@ -1862,7 +1921,8 @@ function tbUebernehmen(occ, t) {
    Danach bleibt, was man gewählt oder geändert hat. */
 function tbVorbereiten(occ) {
   if (occ !== 'tabelle' || state.values['spTabelle']) return false;
-  var t = tbTabellen()[0];
+  var alle = tbTabellen();
+  var t = alle.filter(function (x) { return x.halbrunde && x.halbrunde.fertig; })[0] || alle[0];
   if (!t) return false;
   tbUebernehmen(occ, t);
   return true;
@@ -1922,7 +1982,9 @@ function tabelleBlock(box, fertig) {
     tabs.forEach(function (t, i) {
       var o = document.createElement('option');
       o.value = String(i);
-      o.textContent = t.team + ' · ' + t.liga + (t.eigen ? ' · Platz ' + t.eigen : '');
+      var hr = t.halbrunde;
+      o.textContent = t.team + ' · ' + t.liga + (t.eigen ? ' · Platz ' + t.eigen : '')
+        + (hr && hr.fertig ? ' · ' + hr.runde + ' fertig' : hr ? ' · noch ' + hr.offen + (hr.offen === 1 ? ' Spiel' : ' Spiele') : '');
       if (state.values['spTabelle'] === t.team) o.selected = true;
       sel.appendChild(o);
     });
@@ -2585,10 +2647,17 @@ function anstehendeVorschlaege(spiele, jetzt) {
       var stand = s.heimspiel ? s.h + ':' + s.g : s.g + ':' + s.h;
       out.push({ occ: 'ergebnis', was: 'Ergebnis', wann: s.d === heute ? 'Heute' : s.d === isoDate(plusDays(jetzt, -1)) ? 'Gestern' : fmtTag(parseIsoDate(s.d)), text: paar(s) + ' ' + stand, spiel: s });
     });
-  /* Nach dem letzten Spieltag: die Tabelle dieser Mannschaft. */
-  var zuletzt = spiele.filter(function (s) { return s.h !== '' && s.d >= vor3 && s.d <= heute; }).pop();
-  var tab = zuletzt && tbTabellen().filter(function (t) { return t.team === zuletzt.team; })[0];
-  if (tab) out.push({ occ: 'tabelle', was: 'Tabelle', wann: tab.team, text: tab.liga + (tab.eigen ? ' · Platz ' + tab.eigen : ''), tabelle: tab });
+  /* Halbrunde gerade fertig geworden (letztes Spiel der Mannschaft in den
+     vergangenen sieben Tagen): Tabelle posten. Vorher nie – gepostet wird
+     sie nur am Ende einer Halbrunde. */
+  var vor7 = isoDate(plusDays(jetzt, -7));
+  tbTabellen().filter(function (t) { return t.halbrunde && t.halbrunde.fertig; }).forEach(function (t) {
+    var letzte = spiele.filter(function (s) { return s.team === t.team && s.h !== '' && s.d <= heute; }).pop();
+    if (!letzte || letzte.d < vor7) return;
+    if (out.filter(function (x) { return x.occ === 'tabelle'; }).length >= 1) return;
+    out.push({ occ: 'tabelle', was: 'Tabelle · ' + t.halbrunde.runde + ' fertig', wann: t.team,
+      text: t.liga + (t.eigen ? ' · Platz ' + t.eigen : ''), tabelle: t });
+  });
   /* Wochenbeiträge. */
   var weMo = spWocheFuer('ergebnisse', jetzt), weN = spWocheSpiele(spiele, weMo, true).length;
   if (weN >= 2) out.push({ occ: 'ergebnisse', was: 'Ergebnisse der Woche', wann: 'KW ' + isoWeek(weMo), text: weN + ' Spiele mit Ergebnis' });
@@ -2723,6 +2792,7 @@ function sync() {
      auch nicht mehr. */
   if (typeof videoAufraeumen === 'function') videoAufraeumen();
 
+  tbSperreAnwenden();
   hintEl.textContent = fmt.id === 'a4'
     ? 'A4 mit 300 dpi — zum Ausdrucken oder per Mail an die Druckerei.'
     : fmt.note + ' px, genau die Größe, die Instagram erwartet. Teilen bietet der Browser am Handy an, am Computer wird gespeichert.';

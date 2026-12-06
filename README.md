@@ -201,8 +201,17 @@ Woher die Daten kommen:
   wird hervorgehoben.
 * **Von Hand:** alle Felder lassen sich direkt ändern.
 
-„Steht gerade an“ schlägt nach einem Spiel der letzten drei Tage die Tabelle
-dieser Mannschaft vor.
+**Nur am Ende einer Halbrunde.** Gepostet wird die Tabelle erst, wenn alle
+Mannschaften der Gruppe alle Spiele der Halbrunde gespielt haben: jede hat
+n−1 Begegnungen (Vorrunde) bzw. 2·(n−1) (Rückrunde), n = Mannschaften in der
+Gruppe (`tbHalbrunde()`). Geprüft wird die Spalte „Spiele“ in den Feldern,
+egal ob automatisch, eingefügt oder von Hand. Vorher stehen in Schritt 4
+statt der Export-Knöpfe ein Hinweis, wie viele Spiele noch fehlen. Die
+Auswahl „Aus click-TT“ zeigt je Mannschaft „Vorrunde fertig“ oder „noch n
+Spiele“. „Steht gerade an“ schlägt eine Tabelle nur vor, wenn ihre Halbrunde
+fertig ist und die Mannschaft in den letzten sieben Tagen gespielt hat.
+Grenzfall: Zieht eine Mannschaft zurück und click-TT führt sie weiter mit
+weniger Spielen, wird die Halbrunde nie „fertig“.
 
 ### Instagram-Account
 

@@ -266,3 +266,11 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-ca
 .an-t{font-size:17px;line-height:1.3}
 .an-n{font-size:14px;color:#909090}
 .sp-b2{font-size:15px;padding:9px 12px;border-color:#363636}
+/* Tabelle vor Ende der Halbrunde: Hinweis statt Export-Knöpfe */
+.btns[hidden],.tb-sperre[hidden]{display:none}
+.tb-sperre{width:346px;max-width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid #E8A33D;border-radius:8px;background:rgba(232,163,61,0.1);font-size:15px;line-height:1.45;color:#F5F2EE}
+.editor.at3 .tb-sperre{display:none}
+@media (max-width:430px){.tb-sperre{width:300px}}
+@media (min-width:900px){
+  .editor.at4 .tb-sperre{grid-column:2;grid-row:1;width:380px;max-width:380px}
+}
