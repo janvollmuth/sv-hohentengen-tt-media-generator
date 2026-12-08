@@ -92,9 +92,9 @@
    "verlegt": false,
    "ort": "1",
    "liga": "J19 KLB",
-   "heim": "TTG Sigmaringen/Laiz IV",
-   "gast": "SV Hohentengen",
-   "stand": "2:8"
+   "heim": "SV Hohentengen II",
+   "gast": "FC Mittelbiberach",
+   "stand": "0:10"
   },
   {
    "datum": "2026-10-17",
@@ -102,9 +102,9 @@
    "verlegt": false,
    "ort": "1",
    "liga": "J19 KLB",
-   "heim": "SV Hohentengen II",
-   "gast": "FC Mittelbiberach",
-   "stand": "0:10"
+   "heim": "TTG Sigmaringen/Laiz IV",
+   "gast": "SV Hohentengen",
+   "stand": "2:8"
   },
   {
    "datum": "2026-10-17",
@@ -378,12 +378,32 @@
   },
   {
    "datum": "2027-01-30",
+   "zeit": "17:00",
+   "verlegt": false,
+   "ort": "3",
+   "liga": "E BK",
+   "heim": "TSV Ertingen",
+   "gast": "SV Hohentengen II",
+   "stand": ""
+  },
+  {
+   "datum": "2027-01-30",
    "zeit": "18:00",
    "verlegt": false,
    "ort": "1",
    "liga": "E BOL",
    "heim": "SV Hohentengen",
    "gast": "TSV Laubach",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-06",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "SV Hohentengen II",
+   "gast": "TT Blitzenr.-Wolpertsw. (SG)",
    "stand": ""
   },
   {
@@ -417,6 +437,16 @@
    "stand": ""
   },
   {
+   "datum": "2027-02-20",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "SV Hohentengen II",
+   "gast": "TTF Altshausen II",
+   "stand": ""
+  },
+  {
    "datum": "2027-02-27",
    "zeit": "18:00",
    "verlegt": false,
@@ -437,6 +467,16 @@
    "stand": ""
   },
   {
+   "datum": "2027-03-06",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "SV Hohentengen II",
+   "gast": "TSV Bad Saulgau II",
+   "stand": ""
+  },
+  {
    "datum": "2027-03-13",
    "zeit": "14:00",
    "verlegt": false,
@@ -454,6 +494,26 @@
    "liga": "E KLC",
    "heim": "TSV Eschach",
    "gast": "SV Hohentengen III",
+   "stand": ""
+  },
+  {
+   "datum": "2027-03-13",
+   "zeit": "18:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "SG Aulendorf II",
+   "gast": "SV Hohentengen II",
+   "stand": ""
+  },
+  {
+   "datum": "2027-03-20",
+   "zeit": "15:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "SV Hohentengen II",
+   "gast": "SV Fronhofen",
    "stand": ""
   },
   {
@@ -484,6 +544,16 @@
    "liga": "E BOL",
    "heim": "SV Hohentengen",
    "gast": "TSV Warthausen",
+   "stand": ""
+  },
+  {
+   "datum": "2027-04-10",
+   "zeit": "17:30",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "E BK",
+   "heim": "SV Dürmentingen",
+   "gast": "SV Hohentengen II",
    "stand": ""
   },
   {
@@ -2263,5 +2333,5 @@
    "halbrunde": "vorrunde"
   }
  ],
- "abgerufen": "2026-12-06T15:24+00:00"
+ "abgerufen": "2026-12-08T00:29+00:00"
 }
