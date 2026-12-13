@@ -1757,7 +1757,12 @@ function spielplanLaden() {
     .then(function (j) {
       var spiele = (j.spiele || []).map(function (r) { return spSpiel(r, j.hallen); }).filter(Boolean);
       if (!spiele.length) throw new Error('Spielplan leer');
+      /* Tabellen und Bilanzen können älter sein als der Spielplan (seit der
+         click-TT-Sperre kommt der Spielplan vom Liveticker, siehe
+         tools/spielplan_vom_ticker.py) – deshalb ein eigener Stand. */
       spielplanAuto = { spiele: spSortiert(spiele), stand: j.abgerufen || '', saison: j.saison || '',
+        tabStand: j.tabellen_stand || j.abgerufen || '',
+        herkunft: /mytischtennis/i.test(j.quelle || '') ? 'myTischtennis' : 'click-TT',
         tabellen: (j.tabellen || []).map(tbAusClickTT).filter(Boolean), bilanzen: j.bilanzen || [] };
     })
     .catch(function (e) { console.warn(e); spielplanAutoFehler = true; })
@@ -2031,7 +2036,7 @@ function tbUebernehmen(occ, t) {
 var TB_FELD_RE = /^tb(Pl|Name|Sp|Pkt|Zone)\d+$|^tb(Liga|Stand|Fazit|Eigen|Anzahl)$/;
 function tbAnpassungen() {
   var a = state.values.karussellAnpassungen;
-  var stand = spielplanAuto ? spielplanAuto.stand : '';
+  var stand = spielplanAuto ? spielplanAuto.tabStand : '';
   if (!a || typeof a !== 'object' || a.stand !== stand) a = state.values.karussellAnpassungen = { stand: stand, teams: {} };
   return a.teams;
 }
@@ -2461,7 +2466,7 @@ function tbKartenBlock(box) {
   beta.textContent = 'Beta';
   quelle.appendChild(beta);
   quelle.appendChild(document.createTextNode(' Automatisch aus click-TT geladen'
-    + (spielplanAuto.stand ? ', Stand ' + spStandText(spielplanAuto.stand) : '') + '. Bitte vor dem Posten kurz prüfen.'));
+    + (spielplanAuto.tabStand ? ', Stand ' + spStandText(spielplanAuto.tabStand) : '') + '. Bitte vor dem Posten kurz prüfen.'));
   box.appendChild(quelle);
 }
 
@@ -2500,7 +2505,7 @@ function tabelleBlock(box, fertig) {
     beta.textContent = 'Beta';
     quelle.appendChild(beta);
     quelle.appendChild(document.createTextNode(' Automatisch aus click-TT geladen'
-      + (spielplanAuto.stand ? ', Stand ' + spStandText(spielplanAuto.stand) : '') + '. Bitte vor dem Posten kurz prüfen.'));
+      + (spielplanAuto.tabStand ? ', Stand ' + spStandText(spielplanAuto.tabStand) : '') + '. Bitte vor dem Posten kurz prüfen.'));
   } else {
     quelle.textContent = spielplanAutoFehler || spielplanAuto
       ? 'Die automatische Tabelle (Beta) ist gerade nicht da. Du kannst sie unten einfügen – oder alles direkt eintragen.'
@@ -2681,7 +2686,7 @@ function bzSaisonText() {
 /* Kopfzeile: „Hinrunde 2026/27 · Stand So, 06.12.“ */
 function bzKopfText(v) {
   var m = bzModellAusWerten(v);
-  var stand = m.stand || (spielplanAuto && spielplanAuto.stand) || '';
+  var stand = m.stand || (spielplanAuto && spielplanAuto.tabStand) || '';
   var d = stand ? new Date(stand) : null;
   var wann = d && !isNaN(d) ? ' · Stand ' + fmtTag(d) : '';
   return (m.runde === 'Saison' ? 'Saison ' : m.runde + ' ') + bzSaisonText() + wann;
@@ -2947,7 +2952,7 @@ function bilanzBlock(box, fertig) {
     beta.textContent = 'Beta';
     quelle.appendChild(beta);
     quelle.appendChild(document.createTextNode(' Automatisch aus click-TT geladen'
-      + (spielplanAuto.stand ? ', Stand ' + spStandText(spielplanAuto.stand) : '') + '. Bitte vor dem Ausdrucken kurz prüfen.'));
+      + (spielplanAuto.tabStand ? ', Stand ' + spStandText(spielplanAuto.tabStand) : '') + '. Bitte vor dem Ausdrucken kurz prüfen.'));
   } else {
     quelle.textContent = spielplanAutoFehler || spielplanAuto
       ? 'Die automatischen Bilanzen (Beta) sind gerade nicht da. Du kannst sie unten aus click-TT einfügen.'
@@ -3108,7 +3113,7 @@ function spielplanBlock(occ) {
     beta.className = 'beta';
     beta.textContent = 'Beta';
     quelle.appendChild(beta);
-    quelle.appendChild(document.createTextNode(' Automatisch aus click-TT geladen, ' + aktiv.spiele.length + ' Spiele'
+    quelle.appendChild(document.createTextNode(' Automatisch aus ' + spielplanAuto.herkunft + ' geladen, ' + aktiv.spiele.length + ' Spiele'
       + (spielplanAuto.stand ? ', Stand ' + spStandText(spielplanAuto.stand) : '') + '. Bitte vor dem Posten kurz prüfen.'));
   } else if (aktiv) {
     quelle.textContent = 'Von Hand eingefügt: ' + aktiv.spiele.length + ' Spiele, Stand ' + fmtTag(parseIsoDate(spielplan.stand)).slice(4);
