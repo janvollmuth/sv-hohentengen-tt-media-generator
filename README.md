@@ -369,9 +369,18 @@ unberührt. Der Generator lädt die Datei beim Start über
 `raw.githubusercontent.com` (`SPIELPLAN_URL` in `app.js`); in der Oberfläche
 steht dann „Beta · Automatisch aus click-TT geladen“.
 
+**Seit dem 10.12.2026 sperrt click-TT diesen Abruf (403, auch von der
+Heimleitung).** Den Spielplan liefert seitdem Jans Raspberry Pi: Der dortige
+Liveticker hat die Spielpläne aller Mannschaften ohnehin täglich frisch.
+`tools/pi_spielplan.sh` läuft dort per cron (7:15 und 22:45), baut mit
+`tools/spielplan_vom_ticker.py` daraus `spielplan.json` und schiebt sie in
+`spielplan-daten`. Liga, Halle und Verlegt-Kennzeichen kommen aus dem alten
+Stand, Ergebnisse neuer Spiele aus den Ticker-Ergebnissen. Tabellen und
+Spielerbilanzen bleiben auf dem letzten click-TT-Stand (`tabellen_stand`).
+Der Zeitplan der Action ist abgeschaltet.
+
 * Von Hand starten: GitHub → Actions → Spielplan → „Run workflow“.
-* Schlägt der Abruf fehl (z. B. weil click-TT sein Seitenlayout ändert),
-  schickt GitHub eine Mail; im Generator bleibt der letzte Stand stehen.
+* Schlägt der Abruf fehl, bleibt im Generator der letzte Stand stehen.
 * myTischtennis.de lässt sich so nicht abrufen (Verifizierungsseite gegen
   Bots); click-TT liefert dieselben Daten.
 * Ligakürzel werden ausgeschrieben (`E BOL` → Bezirksoberliga,

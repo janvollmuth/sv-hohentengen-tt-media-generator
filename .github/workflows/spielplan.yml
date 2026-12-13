@@ -1,13 +1,12 @@
 # Spielplan aus click-TT holen (Beta). Ergebnis: spielplan.json im Branch
-# „spielplan-daten“, den der Generator beim Start lädt. Die Live-Seite (main)
-# bleibt dabei unberührt. Von Hand starten: Actions → Spielplan → Run workflow.
+# „spielplan-daten“, den der Generator beim Start lädt.
+#
+# Seit dem 10.12.2026 weist click-TT diesen Abruf ab (403). Den Spielplan
+# liefert seitdem Jans Raspberry Pi aus den Daten des Livetickers
+# (tools/pi_spielplan.sh). Der Zeitplan ist deshalb abgeschaltet; die Action
+# bleibt zum Ausprobieren von Hand: Actions → Spielplan → Run workflow.
 name: Spielplan
 on:
-  schedule:
-    # Zeiten in UTC: morgens und mittags, dazu Fr–So abends für frische Ergebnisse.
-    - cron: '15 4 * * *'
-    - cron: '15 11 * * *'
-    - cron: '30 20,21 * * 5,6,0'
   workflow_dispatch:
 permissions:
   contents: write
