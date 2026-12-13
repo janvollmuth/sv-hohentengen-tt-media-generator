@@ -9,7 +9,9 @@ Dieses Skript liest sie nur aus, es ruft selbst nichts aus dem Netz ab.
 Der Ticker kennt je Begegnung nur Termin, Heim, Gast und ob gespielt. Alles
 andere (Liga-Kürzel, Halle, Ergebnis, Verlegt-Kennzeichen) kommt aus der
 bisherigen spielplan.json, Ergebnisse neuer Spiele aus den game_states-Dateien
-des Tickers. Tabellen und Spielerbilanzen bleiben auf dem letzten Stand.
+des Tickers. Die offenen Spiele je Gruppe (für das Entsperr-Datum der Tabellen)
+rechnet das Skript aus den Gruppenspielplänen des Tickers. Tabellen und
+Spielerbilanzen bleiben auf dem letzten Stand.
 
 Nur Standardbibliothek. Aufruf:
     python3 tools/spielplan_vom_ticker.py <ticker-datenordner> <spielplan.json>
@@ -74,6 +76,54 @@ def tage(a, b):
     return abs((datetime.date.fromisoformat(a) - datetime.date.fromisoformat(b)).days)
 
 
+def halbrunde_offen(fixtures):
+    """Offene Begegnungen der laufenden Halbrunde einer Gruppe: [{datum, heim, gast}].
+
+    Ohne neuen Abruf aus dem Gruppenspielplan des Tickers. Hinrunde ist je
+    Paarung das frühere der beiden Spiele (Heim und Gast getauscht), Rückrunde
+    das spätere. Jugendgruppen mit nur einer Runde haben je Paarung ein Spiel.
+    Läuft noch ein Hinrundenspiel, zählt die Hinrunde, sonst die Rückrunde.
+    """
+    paare = {}
+    for fx in fixtures:
+        if not fx.get('start') or not fx.get('home') or not fx.get('away'):
+            continue
+        paare.setdefault(frozenset((fx['home'], fx['away'])), []).append(fx)
+    hin, rueck = [], []
+    for liste in paare.values():
+        liste.sort(key=lambda f: f['start'])
+        hin.append(liste[0])
+        rueck.extend(liste[1:])
+    runde = hin if any(f.get('state') != 'done' for f in hin) else rueck
+    offen = [f for f in runde if f.get('state') != 'done']
+    offen.sort(key=lambda f: (f['start'], f['home']))
+    return [{'datum': lokal(f['start'])[0], 'heim': f['home'], 'gast': f['away']} for f in offen]
+
+
+def gruppen_offen(ordner):
+    """Je Ticker-Gruppe die offenen Spiele der laufenden Halbrunde."""
+    out = {}
+    for pfad in sorted(glob.glob(os.path.join(ordner, 'schedule_*.json'))):
+        gruppe = os.path.basename(pfad)[len('schedule_'):-len('.json')]
+        try:
+            out[gruppe] = halbrunde_offen(lesen(pfad).get('fixtures') or [])
+        except (OSError, ValueError, TypeError) as e:
+            print('Offene Spiele %s übersprungen: %s' % (gruppe, e))
+    return out
+
+
+def tabellen_offen(tabellen, ordner):
+    """Setzt in jeder Tabelle „offen“ (Grundlage des Entsperr-Datums) neu."""
+    offen = gruppen_offen(ordner)
+    out = []
+    for t in tabellen:
+        t = dict(t)
+        if t.get('gruppe') in offen:
+            t['offen'] = offen[t['gruppe']]
+        out.append(t)
+    return out
+
+
 def bauen(ordner, alt):
     alte = list((alt or {}).get('spiele') or [])
     frei = list(range(len(alte)))  # noch nicht zugeordnete alte Einträge
@@ -122,7 +172,8 @@ def main():
     if not spiele:
         raise SystemExit('Keine Spiele des Vereins im Ticker gefunden.')
     alt = alt or {}
-    if alt.get('spiele') == spiele:
+    tabellen = tabellen_offen(alt.get('tabellen') or [], ordner)
+    if alt.get('spiele') == spiele and alt.get('tabellen', []) == tabellen:
         print('Unverändert: %d Spiele.' % len(spiele))
         return
     heute = datetime.date.today()
@@ -132,7 +183,7 @@ def main():
         'quelle': 'myTischtennis (über den Liveticker)',
         'hallen': alt.get('hallen') or {},
         'spiele': spiele,
-        'tabellen': alt.get('tabellen') or [],
+        'tabellen': tabellen,
         'bilanzen': alt.get('bilanzen') or [],
         # Tabellen/Bilanzen stammen noch aus dem letzten click-TT-Abruf
         'tabellen_stand': alt.get('tabellen_stand') or alt.get('abgerufen') or '',
