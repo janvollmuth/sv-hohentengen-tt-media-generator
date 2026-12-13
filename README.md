@@ -374,10 +374,18 @@ Heimleitung).** Den Spielplan liefert seitdem Jans Raspberry Pi: Der dortige
 Liveticker hat die Spielpläne aller Mannschaften ohnehin täglich frisch.
 `tools/pi_spielplan.sh` läuft dort per cron (7:15 und 22:45), baut mit
 `tools/spielplan_vom_ticker.py` daraus `spielplan.json` und schiebt sie in
-`spielplan-daten`. Liga, Halle und Verlegt-Kennzeichen kommen aus dem alten
-Stand, Ergebnisse neuer Spiele aus den Ticker-Ergebnissen. Tabellen und
-Spielerbilanzen bleiben auf dem letzten click-TT-Stand (`tabellen_stand`).
-Der Zeitplan der Action ist abgeschaltet.
+`spielplan-daten`. Termine, Halle, Liga, Ergebnis und Verlegt-Kennzeichen
+stehen im Gruppenspielplan des Tickers (`data/schedule_<gruppe>.json`); fehlt
+etwas, gilt der alte Stand. Die offenen Spiele je Gruppe (Entsperr-Datum der
+Tabellen) rechnet das Skript ebenfalls daraus.
+
+Tabellen, Spielerbilanzen und Q-TTR holt der Ticker seit Dezember 2026 selbst
+(`liga_daten.py` im Ticker, Datei `data/liga_<gruppe>.json`): nur wenn der
+morgendliche Spielplan neue Ergebnisse zeigt, je Gruppe 1 Abruf für die
+Tabelle, 1 für die Bilanzen der betroffenen Halbrunde und einmal je Halbrunde
+die Mannschaftsmeldung. Fehlt eine Gruppe, bleibt dort der letzte Stand
+(`tabellen_stand` = ältester Stand aller Tabellen). Der Zeitplan der Action
+ist abgeschaltet.
 
 * Von Hand starten: GitHub → Actions → Spielplan → „Run workflow“.
 * Schlägt der Abruf fehl, bleibt im Generator der letzte Stand stehen.
