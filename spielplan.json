@@ -826,7 +826,148 @@
      "zone": "ab"
     }
    ],
-   "offen": []
+   "offen": [
+    {
+     "datum": "2027-01-23",
+     "heim": "SV Dürmentingen",
+     "gast": "TSV Ertingen"
+    },
+    {
+     "datum": "2027-01-23",
+     "heim": "TT Blitzenr.-Wolpertsw. (SG)",
+     "gast": "SG Aulendorf II"
+    },
+    {
+     "datum": "2027-01-30",
+     "heim": "SG Aulendorf II",
+     "gast": "SV Dürmentingen"
+    },
+    {
+     "datum": "2027-01-30",
+     "heim": "TSV Ertingen",
+     "gast": "SV Hohentengen II"
+    },
+    {
+     "datum": "2027-01-30",
+     "heim": "TTF Altshausen II",
+     "gast": "TSV Bad Saulgau II"
+    },
+    {
+     "datum": "2027-02-06",
+     "heim": "SV Hohentengen II",
+     "gast": "TT Blitzenr.-Wolpertsw. (SG)"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "TSV Bad Saulgau II",
+     "gast": "SV Dürmentingen"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "TSV Ertingen",
+     "gast": "SV Fronhofen"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "SG Aulendorf II",
+     "gast": "TTF Altshausen II"
+    },
+    {
+     "datum": "2027-02-20",
+     "heim": "SV Hohentengen II",
+     "gast": "TTF Altshausen II"
+    },
+    {
+     "datum": "2027-02-20",
+     "heim": "TT Blitzenr.-Wolpertsw. (SG)",
+     "gast": "SV Dürmentingen"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "TSV Bad Saulgau II",
+     "gast": "TT Blitzenr.-Wolpertsw. (SG)"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "SV Fronhofen",
+     "gast": "SG Aulendorf II"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "TTF Altshausen II",
+     "gast": "TSV Ertingen"
+    },
+    {
+     "datum": "2027-03-06",
+     "heim": "SV Hohentengen II",
+     "gast": "TSV Bad Saulgau II"
+    },
+    {
+     "datum": "2027-03-06",
+     "heim": "TT Blitzenr.-Wolpertsw. (SG)",
+     "gast": "SV Fronhofen"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "TSV Bad Saulgau II",
+     "gast": "SV Fronhofen"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "SG Aulendorf II",
+     "gast": "SV Hohentengen II"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "SV Hohentengen II",
+     "gast": "SV Fronhofen"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "TSV Bad Saulgau II",
+     "gast": "SG Aulendorf II"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "SV Dürmentingen",
+     "gast": "TTF Altshausen II"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "TT Blitzenr.-Wolpertsw. (SG)",
+     "gast": "TSV Ertingen"
+    },
+    {
+     "datum": "2027-04-03",
+     "heim": "TSV Ertingen",
+     "gast": "TSV Bad Saulgau II"
+    },
+    {
+     "datum": "2027-04-03",
+     "heim": "SV Fronhofen",
+     "gast": "SV Dürmentingen"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "SV Dürmentingen",
+     "gast": "SV Hohentengen II"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "TT Blitzenr.-Wolpertsw. (SG)",
+     "gast": "TTF Altshausen II"
+    },
+    {
+     "datum": "2027-04-17",
+     "heim": "TSV Ertingen",
+     "gast": "SG Aulendorf II"
+    },
+    {
+     "datum": "2027-04-17",
+     "heim": "SV Fronhofen",
+     "gast": "TTF Altshausen II"
+    }
+   ]
   },
   {
    "mannschaft": "Erwachsene III",
@@ -921,14 +1062,109 @@
    ],
    "offen": [
     {
-     "datum": "2026-12-12",
-     "heim": "SV Hohentengen III",
+     "datum": "2027-01-23",
+     "heim": "TSV Meckenbeuren IV",
+     "gast": "SV Hohentengen III"
+    },
+    {
+     "datum": "2027-01-30",
+     "heim": "TT Blitzenr.-Wolpertsw. (SG) II",
      "gast": "TSV Eschach"
     },
     {
-     "datum": "2026-12-12",
-     "heim": "TSV Meckenbeuren IV",
+     "datum": "2027-02-13",
+     "heim": "TSV Eschach",
      "gast": "SG Aulendorf IV"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "SV Hohentengen III",
+     "gast": "TSV Bad Saulgau IV"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "SVW Weingarten V",
+     "gast": "TSV Meckenbeuren IV"
+    },
+    {
+     "datum": "2027-02-20",
+     "heim": "SVW Weingarten V",
+     "gast": "TT Blitzenr.-Wolpertsw. (SG) II"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "TSV Bad Saulgau IV",
+     "gast": "TSV Eschach"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "SG Aulendorf IV",
+     "gast": "SVW Weingarten V"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "TT Blitzenr.-Wolpertsw. (SG) II",
+     "gast": "SV Hohentengen III"
+    },
+    {
+     "datum": "2027-03-06",
+     "heim": "TSV Meckenbeuren IV",
+     "gast": "TT Blitzenr.-Wolpertsw. (SG) II"
+    },
+    {
+     "datum": "2027-03-06",
+     "heim": "SVW Weingarten V",
+     "gast": "TSV Bad Saulgau IV"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "TSV Bad Saulgau IV",
+     "gast": "SG Aulendorf IV"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "TSV Eschach",
+     "gast": "SV Hohentengen III"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "SG Aulendorf IV",
+     "gast": "TSV Meckenbeuren IV"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "TSV Eschach",
+     "gast": "SVW Weingarten V"
+    },
+    {
+     "datum": "2027-04-03",
+     "heim": "SV Hohentengen III",
+     "gast": "SG Aulendorf IV"
+    },
+    {
+     "datum": "2027-04-03",
+     "heim": "TSV Meckenbeuren IV",
+     "gast": "TSV Eschach"
+    },
+    {
+     "datum": "2027-04-03",
+     "heim": "TT Blitzenr.-Wolpertsw. (SG) II",
+     "gast": "TSV Bad Saulgau IV"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "SG Aulendorf IV",
+     "gast": "TT Blitzenr.-Wolpertsw. (SG) II"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "TSV Bad Saulgau IV",
+     "gast": "TSV Meckenbeuren IV"
+    },
+    {
+     "datum": "2027-04-17",
+     "heim": "SV Hohentengen III",
+     "gast": "SVW Weingarten V"
     }
    ]
   },
@@ -1035,33 +1271,7 @@
      "zone": "ab"
     }
    ],
-   "offen": [
-    {
-     "datum": "2026-12-12",
-     "heim": "TTG Sigmaringen/Laiz IV",
-     "gast": "TSV Ertingen"
-    },
-    {
-     "datum": "2026-12-12",
-     "heim": "TTG Sigmaringen/Laiz III",
-     "gast": "SV Hohentengen II"
-    },
-    {
-     "datum": "2026-12-12",
-     "heim": "FC Mittelbiberach",
-     "gast": "SV Stafflangen II"
-    },
-    {
-     "datum": "2026-12-12",
-     "heim": "TTG Sigmaringen/Laiz IV",
-     "gast": "SV Hohentengen II"
-    },
-    {
-     "datum": "2026-12-12",
-     "heim": "TTG Sigmaringen/Laiz III",
-     "gast": "TSV Ertingen"
-    }
-   ]
+   "offen": []
   },
   {
    "mannschaft": "Jugend 19 II",
@@ -1166,255 +1376,10 @@
      "zone": "ab"
     }
    ],
-   "offen": [
-    {
-     "datum": "2026-12-12",
-     "heim": "TTG Sigmaringen/Laiz IV",
-     "gast": "TSV Ertingen"
-    },
-    {
-     "datum": "2026-12-12",
-     "heim": "TTG Sigmaringen/Laiz III",
-     "gast": "SV Hohentengen II"
-    },
-    {
-     "datum": "2026-12-12",
-     "heim": "FC Mittelbiberach",
-     "gast": "SV Stafflangen II"
-    },
-    {
-     "datum": "2026-12-12",
-     "heim": "TTG Sigmaringen/Laiz IV",
-     "gast": "SV Hohentengen II"
-    },
-    {
-     "datum": "2026-12-12",
-     "heim": "TTG Sigmaringen/Laiz III",
-     "gast": "TSV Ertingen"
-    }
-   ]
+   "offen": []
   }
  ],
  "bilanzen": [
-  {
-   "positionen": 6,
-   "spieler": [
-    {
-     "rang": "1.1",
-     "name": "Novotny, Petr",
-     "zusatz": "",
-     "einsaetze": 9,
-     "einzel": 9,
-     "pos": [
-      "5:4",
-      "8:1",
-      "",
-      "",
-      "",
-      ""
-     ],
-     "gesamt": "13:5",
-     "qttr": "1827"
-    },
-    {
-     "rang": "1.2",
-     "name": "Adams, Andreas",
-     "zusatz": "",
-     "einsaetze": 8,
-     "einzel": 8,
-     "pos": [
-      "5:3",
-      "6:2",
-      "",
-      "",
-      "",
-      ""
-     ],
-     "gesamt": "11:5",
-     "qttr": "1732"
-    },
-    {
-     "rang": "1.3",
-     "name": "Schauer, Marcel",
-     "zusatz": "",
-     "einsaetze": 9,
-     "einzel": 9,
-     "pos": [
-      "0:1",
-      "0:1",
-      "5:3",
-      "6:2",
-      "",
-      ""
-     ],
-     "gesamt": "11:7",
-     "qttr": "1665"
-    },
-    {
-     "rang": "1.4",
-     "name": "Teufel, Dominik",
-     "zusatz": "",
-     "einsaetze": 7,
-     "einzel": 7,
-     "pos": [
-      "",
-      "",
-      "1:5",
-      "0:7",
-      "",
-      ""
-     ],
-     "gesamt": "1:12",
-     "qttr": "1544"
-    },
-    {
-     "rang": "1.5",
-     "name": "Frank, Daniel-Johannes",
-     "zusatz": "",
-     "einsaetze": 8,
-     "einzel": 8,
-     "pos": [
-      "",
-      "",
-      "1:2",
-      "1:1",
-      "1:4",
-      "1:4"
-     ],
-     "gesamt": "4:11",
-     "qttr": "1527"
-    },
-    {
-     "rang": "1.6",
-     "name": "Späth, Fabian",
-     "zusatz": "",
-     "einsaetze": 9,
-     "einzel": 9,
-     "pos": [
-      "",
-      "",
-      "",
-      "",
-      "1:6",
-      "1:5"
-     ],
-     "gesamt": "2:11",
-     "qttr": "1484"
-    },
-    {
-     "rang": "2.1",
-     "name": "Kern, Rainer",
-     "zusatz": "",
-     "einsaetze": 1,
-     "einzel": 1,
-     "pos": [
-      "",
-      "",
-      "",
-      "",
-      "0:1",
-      ""
-     ],
-     "gesamt": "0:1",
-     "qttr": "1464"
-    },
-    {
-     "rang": "2.5",
-     "name": "Vollmuth, Jan",
-     "zusatz": "",
-     "einsaetze": 1,
-     "einzel": 1,
-     "pos": [
-      "",
-      "",
-      "",
-      "",
-      "0:1",
-      "0:1"
-     ],
-     "gesamt": "0:2",
-     "qttr": "1394"
-    },
-    {
-     "rang": "2.7",
-     "name": "Sugg, Josef",
-     "zusatz": "",
-     "einsaetze": 2,
-     "einzel": 2,
-     "pos": [
-      "",
-      "",
-      "",
-      "",
-      "0:2",
-      "0:1"
-     ],
-     "gesamt": "0:3",
-     "qttr": "1368"
-    }
-   ],
-   "doppel": [
-    {
-     "paar": "Adams, Andreas / Novotny, Petr",
-     "anzahl": 7,
-     "bilanz": "7:2"
-    },
-    {
-     "paar": "Frank, Daniel-Johannes / Späth, Fabian",
-     "anzahl": 7,
-     "bilanz": "0:7"
-    },
-    {
-     "paar": "Schauer, Marcel / Teufel, Dominik",
-     "anzahl": 5,
-     "bilanz": "1:4"
-    },
-    {
-     "paar": "Novotny, Petr / Schauer, Marcel",
-     "anzahl": 2,
-     "bilanz": "1:1"
-    },
-    {
-     "paar": "Schauer, Marcel / Sugg, Josef",
-     "anzahl": 1,
-     "bilanz": "0:1"
-    },
-    {
-     "paar": "Schauer, Marcel / Späth, Fabian",
-     "anzahl": 1,
-     "bilanz": "0:1"
-    },
-    {
-     "paar": "Kern, Rainer / Teufel, Dominik",
-     "anzahl": 1,
-     "bilanz": "0:1"
-    },
-    {
-     "paar": "Späth, Fabian / Vollmuth, Jan",
-     "anzahl": 1,
-     "bilanz": "0:1"
-    },
-    {
-     "paar": "Frank, Daniel-Johannes / Teufel, Dominik",
-     "anzahl": 1,
-     "bilanz": "0:1"
-    },
-    {
-     "paar": "Adams, Andreas / Sugg, Josef",
-     "anzahl": 1,
-     "bilanz": "0:1"
-    }
-   ],
-   "summe": {
-    "einzel": "42:57",
-    "doppel": "9:20",
-    "gesamt": "51:77"
-   },
-   "mannschaft": "Erwachsene",
-   "liga": "Erwachsene Bezirksoberliga",
-   "gruppe": "530337",
-   "halbrunde": "vorrunde"
-  },
   {
    "positionen": 6,
    "spieler": [
@@ -1966,6 +1931,225 @@
    "halbrunde": "vorrunde"
   },
   {
+   "positionen": 6,
+   "spieler": [
+    {
+     "rang": "1.1",
+     "name": "Novotny, Petr",
+     "zusatz": "",
+     "einsaetze": 9,
+     "einzel": 9,
+     "pos": [
+      "5:4",
+      "8:1",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "13:5",
+     "qttr": "1827"
+    },
+    {
+     "rang": "1.2",
+     "name": "Adams, Andreas",
+     "zusatz": "",
+     "einsaetze": 8,
+     "einzel": 8,
+     "pos": [
+      "5:3",
+      "6:2",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "gesamt": "11:5",
+     "qttr": "1732"
+    },
+    {
+     "rang": "1.3",
+     "name": "Schauer, Marcel",
+     "zusatz": "",
+     "einsaetze": 9,
+     "einzel": 9,
+     "pos": [
+      "0:1",
+      "0:1",
+      "5:3",
+      "6:2",
+      "",
+      ""
+     ],
+     "gesamt": "11:7",
+     "qttr": "1665"
+    },
+    {
+     "rang": "1.4",
+     "name": "Teufel, Dominik",
+     "zusatz": "",
+     "einsaetze": 7,
+     "einzel": 7,
+     "pos": [
+      "",
+      "",
+      "1:5",
+      "0:7",
+      "",
+      ""
+     ],
+     "gesamt": "1:12",
+     "qttr": "1544"
+    },
+    {
+     "rang": "1.5",
+     "name": "Frank, Daniel-Johannes",
+     "zusatz": "",
+     "einsaetze": 8,
+     "einzel": 8,
+     "pos": [
+      "",
+      "",
+      "1:2",
+      "1:1",
+      "1:4",
+      "1:4"
+     ],
+     "gesamt": "4:11",
+     "qttr": "1527"
+    },
+    {
+     "rang": "1.6",
+     "name": "Späth, Fabian",
+     "zusatz": "",
+     "einsaetze": 9,
+     "einzel": 9,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "1:6",
+      "1:5"
+     ],
+     "gesamt": "2:11",
+     "qttr": "1484"
+    },
+    {
+     "rang": "2.1",
+     "name": "Kern, Rainer",
+     "zusatz": "",
+     "einsaetze": 1,
+     "einzel": 1,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:1",
+      ""
+     ],
+     "gesamt": "0:1",
+     "qttr": "1464"
+    },
+    {
+     "rang": "2.5",
+     "name": "Vollmuth, Jan",
+     "zusatz": "",
+     "einsaetze": 1,
+     "einzel": 1,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:1",
+      "0:1"
+     ],
+     "gesamt": "0:2",
+     "qttr": "1394"
+    },
+    {
+     "rang": "2.7",
+     "name": "Sugg, Josef",
+     "zusatz": "",
+     "einsaetze": 2,
+     "einzel": 2,
+     "pos": [
+      "",
+      "",
+      "",
+      "",
+      "0:2",
+      "0:1"
+     ],
+     "gesamt": "0:3",
+     "qttr": "1368"
+    }
+   ],
+   "doppel": [
+    {
+     "paar": "Adams, Andreas / Novotny, Petr",
+     "anzahl": 7,
+     "bilanz": "7:2"
+    },
+    {
+     "paar": "Frank, Daniel-Johannes / Späth, Fabian",
+     "anzahl": 7,
+     "bilanz": "0:7"
+    },
+    {
+     "paar": "Schauer, Marcel / Teufel, Dominik",
+     "anzahl": 5,
+     "bilanz": "1:4"
+    },
+    {
+     "paar": "Novotny, Petr / Schauer, Marcel",
+     "anzahl": 2,
+     "bilanz": "1:1"
+    },
+    {
+     "paar": "Schauer, Marcel / Sugg, Josef",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Schauer, Marcel / Späth, Fabian",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Kern, Rainer / Teufel, Dominik",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Späth, Fabian / Vollmuth, Jan",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Frank, Daniel-Johannes / Teufel, Dominik",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Adams, Andreas / Sugg, Josef",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    }
+   ],
+   "summe": {
+    "einzel": "42:57",
+    "doppel": "9:20",
+    "gesamt": "51:77"
+   },
+   "mannschaft": "Erwachsene",
+   "liga": "Erwachsene Bezirksoberliga",
+   "gruppe": "530337",
+   "halbrunde": "vorrunde"
+  },
+  {
    "positionen": 4,
    "spieler": [
     {
@@ -2324,5 +2508,5 @@
   }
  ],
  "tabellen_stand": "2026-12-08T22:22+00:00",
- "abgerufen": "2026-12-13T16:19+00:00"
+ "abgerufen": "2026-12-13T21:45+00:00"
 }
