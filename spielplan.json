@@ -1,6 +1,6 @@
 {
  "saison": "2026/27",
- "quelle": "https://ttbw.click-tt.de/cgi-bin/WebObjects/nuLigaTTDE.woa/wa/clubMeetings?club=4264&searchType=1&searchTimeRangeFrom=01.08.2026&searchTimeRangeTo=31.07.2027&selectedTeamId=WONoSelectionString&searchMeetings=Suchen",
+ "quelle": "myTischtennis (über den Liveticker)",
  "hallen": {
   "1": "Schulsporthalle, Schulstraße 4-8",
   "2": "Göge Halle, Josef-Kurth-Straße"
@@ -334,7 +334,7 @@
    "liga": "J19 KLB",
    "heim": "TTG Sigmaringen/Laiz III",
    "gast": "SV Hohentengen II",
-   "stand": ""
+   "stand": "8:2"
   },
   {
    "datum": "2026-12-12",
@@ -344,7 +344,7 @@
    "liga": "J19 KLB",
    "heim": "TTG Sigmaringen/Laiz IV",
    "gast": "SV Hohentengen II",
-   "stand": ""
+   "stand": "7:3"
   },
   {
    "datum": "2026-12-12",
@@ -354,7 +354,7 @@
    "liga": "E KLC",
    "heim": "SV Hohentengen III",
    "gast": "TSV Eschach",
-   "stand": ""
+   "stand": "2:9"
   },
   {
    "datum": "2027-01-23",
@@ -451,9 +451,9 @@
    "zeit": "18:00",
    "verlegt": false,
    "ort": "1",
-   "liga": "E KLC",
-   "heim": "TT Blitzenr.-Wolpertsw. (SG) II",
-   "gast": "SV Hohentengen III",
+   "liga": "E BOL",
+   "heim": "SV Hohentengen",
+   "gast": "TSG Lindau-Zech",
    "stand": ""
   },
   {
@@ -461,9 +461,9 @@
    "zeit": "18:00",
    "verlegt": false,
    "ort": "1",
-   "liga": "E BOL",
-   "heim": "SV Hohentengen",
-   "gast": "TSG Lindau-Zech",
+   "liga": "E KLC",
+   "heim": "TT Blitzenr.-Wolpertsw. (SG) II",
+   "gast": "SV Hohentengen III",
    "stand": ""
   },
   {
@@ -2323,5 +2323,6 @@
    "halbrunde": "vorrunde"
   }
  ],
- "abgerufen": "2026-12-08T22:22+00:00"
+ "tabellen_stand": "2026-12-08T22:22+00:00",
+ "abgerufen": "2026-12-13T16:19+00:00"
 }
