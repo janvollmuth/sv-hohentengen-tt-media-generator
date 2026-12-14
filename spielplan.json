@@ -587,17 +587,29 @@
     {
      "platz": 1,
      "name": "SV Deuchelried",
-     "sp": "8",
-     "s": "8",
+     "sp": "9",
+     "s": "9",
      "u": "0",
      "n": "0",
-     "spiele": "72:30",
-     "diff": "+42",
-     "punkte": "16:0",
+     "spiele": "81:33",
+     "diff": "+48",
+     "punkte": "18:0",
      "zone": "auf"
     },
     {
      "platz": 2,
+     "name": "TSV Laupheim",
+     "sp": "9",
+     "s": "7",
+     "u": "1",
+     "n": "1",
+     "spiele": "76:34",
+     "diff": "+42",
+     "punkte": "15:3",
+     "zone": "rel-auf"
+    },
+    {
+     "platz": 3,
      "name": "SV Baindt",
      "sp": "9",
      "s": "7",
@@ -606,18 +618,6 @@
      "spiele": "73:47",
      "diff": "+26",
      "punkte": "14:4",
-     "zone": "rel-auf"
-    },
-    {
-     "platz": 3,
-     "name": "TSV Laupheim",
-     "sp": "8",
-     "s": "6",
-     "u": "1",
-     "n": "1",
-     "spiele": "67:33",
-     "diff": "+34",
-     "punkte": "13:3",
      "zone": ""
     },
     {
@@ -635,37 +635,37 @@
     {
      "platz": 5,
      "name": "TSV Warthausen",
-     "sp": "8",
+     "sp": "9",
      "s": "3",
      "u": "2",
-     "n": "3",
-     "spiele": "52:57",
-     "diff": "-5",
-     "punkte": "8:8",
+     "n": "4",
+     "spiele": "53:66",
+     "diff": "-13",
+     "punkte": "8:10",
      "zone": ""
     },
     {
      "platz": 6,
      "name": "TV Isny 46",
-     "sp": "8",
+     "sp": "9",
      "s": "3",
      "u": "1",
-     "n": "4",
-     "spiele": "45:60",
-     "diff": "-15",
-     "punkte": "7:9",
+     "n": "5",
+     "spiele": "49:69",
+     "diff": "-20",
+     "punkte": "7:11",
      "zone": ""
     },
     {
      "platz": 7,
      "name": "TSG Lindau-Zech",
-     "sp": "8",
-     "s": "2",
+     "sp": "9",
+     "s": "3",
      "u": "0",
      "n": "6",
-     "spiele": "45:64",
-     "diff": "-19",
-     "punkte": "4:12",
+     "spiele": "54:68",
+     "diff": "-14",
+     "punkte": "6:12",
      "zone": "rel-ab"
     },
     {
@@ -683,13 +683,13 @@
     {
      "platz": 9,
      "name": "TSV Laubach",
-     "sp": "8",
+     "sp": "9",
      "s": "1",
      "u": "1",
-     "n": "6",
-     "spiele": "41:69",
-     "diff": "-28",
-     "punkte": "3:13",
+     "n": "7",
+     "spiele": "44:78",
+     "diff": "-34",
+     "punkte": "3:15",
      "zone": "ab"
     },
     {
@@ -707,19 +707,229 @@
    ],
    "offen": [
     {
-     "datum": "2026-12-12",
+     "datum": "2027-01-23",
      "heim": "TSV Warthausen",
-     "gast": "TSV Laupheim"
+     "gast": "TSG Leutkirch"
     },
     {
-     "datum": "2026-12-12",
-     "heim": "SV Deuchelried",
+     "datum": "2027-01-23",
+     "heim": "SV Baindt",
+     "gast": "TV Isny 46"
+    },
+    {
+     "datum": "2027-01-23",
+     "heim": "TSV Laupheim",
+     "gast": "SV Hohentengen"
+    },
+    {
+     "datum": "2027-01-23",
+     "heim": "TSG Lindau-Zech",
+     "gast": "SV Deuchelried"
+    },
+    {
+     "datum": "2027-01-30",
+     "heim": "SV Hohentengen",
      "gast": "TSV Laubach"
     },
     {
-     "datum": "2026-12-12",
-     "heim": "TSG Lindau-Zech",
+     "datum": "2027-01-30",
+     "heim": "TV Isny 46",
+     "gast": "TSG Lindau-Zech"
+    },
+    {
+     "datum": "2027-01-30",
+     "heim": "TSV Warthausen",
+     "gast": "SV Baindt"
+    },
+    {
+     "datum": "2027-02-06",
+     "heim": "TSV Laupheim",
+     "gast": "TSG Lindau-Zech"
+    },
+    {
+     "datum": "2027-02-06",
+     "heim": "SV Rissegg",
      "gast": "TV Isny 46"
+    },
+    {
+     "datum": "2027-02-06",
+     "heim": "SV Deuchelried",
+     "gast": "SV Hohentengen"
+    },
+    {
+     "datum": "2027-02-07",
+     "heim": "SV Baindt",
+     "gast": "SV Hohentengen"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "TSG Leutkirch",
+     "gast": "SV Rissegg"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "TSV Laubach",
+     "gast": "SV Deuchelried"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "TSV Laupheim",
+     "gast": "TSV Warthausen"
+    },
+    {
+     "datum": "2027-02-20",
+     "heim": "TV Isny 46",
+     "gast": "TSG Leutkirch"
+    },
+    {
+     "datum": "2027-02-20",
+     "heim": "TSG Lindau-Zech",
+     "gast": "TSV Warthausen"
+    },
+    {
+     "datum": "2027-02-20",
+     "heim": "TSV Laubach",
+     "gast": "TSV Laupheim"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "TSV Laubach",
+     "gast": "TSG Leutkirch"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "SV Hohentengen",
+     "gast": "TSG Lindau-Zech"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "SV Rissegg",
+     "gast": "TSV Warthausen"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "SV Deuchelried",
+     "gast": "SV Baindt"
+    },
+    {
+     "datum": "2027-03-06",
+     "heim": "TSV Warthausen",
+     "gast": "SV Deuchelried"
+    },
+    {
+     "datum": "2027-03-06",
+     "heim": "TSV Laupheim",
+     "gast": "SV Rissegg"
+    },
+    {
+     "datum": "2027-03-06",
+     "heim": "TSG Lindau-Zech",
+     "gast": "TSG Leutkirch"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "TSG Leutkirch",
+     "gast": "SV Hohentengen"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "SV Baindt",
+     "gast": "TSV Laubach"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "TSG Leutkirch",
+     "gast": "TSV Laupheim"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "TV Isny 46",
+     "gast": "TSV Warthausen"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "SV Deuchelried",
+     "gast": "SV Rissegg"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "TSV Laupheim",
+     "gast": "SV Baindt"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "SV Rissegg",
+     "gast": "SV Hohentengen"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "SV Deuchelried",
+     "gast": "TV Isny 46"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "TSV Laubach",
+     "gast": "TSG Lindau-Zech"
+    },
+    {
+     "datum": "2027-04-03",
+     "heim": "TSV Laubach",
+     "gast": "TV Isny 46"
+    },
+    {
+     "datum": "2027-04-03",
+     "heim": "SV Hohentengen",
+     "gast": "TSV Warthausen"
+    },
+    {
+     "datum": "2027-04-03",
+     "heim": "SV Rissegg",
+     "gast": "SV Baindt"
+    },
+    {
+     "datum": "2027-04-04",
+     "heim": "SV Baindt",
+     "gast": "TSG Lindau-Zech"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "TSG Leutkirch",
+     "gast": "SV Baindt"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "TSG Leutkirch",
+     "gast": "SV Deuchelried"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "TSG Lindau-Zech",
+     "gast": "SV Rissegg"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "TV Isny 46",
+     "gast": "TSV Laupheim"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "TSV Warthausen",
+     "gast": "TSV Laubach"
+    },
+    {
+     "datum": "2027-04-17",
+     "heim": "SV Hohentengen",
+     "gast": "TV Isny 46"
+    },
+    {
+     "datum": "2027-04-17",
+     "heim": "TSV Laupheim",
+     "gast": "SV Deuchelried"
+    },
+    {
+     "datum": "2027-04-17",
+     "heim": "SV Rissegg",
+     "gast": "TSV Laubach"
     }
    ]
   },
@@ -973,7 +1183,7 @@
    "mannschaft": "Erwachsene III",
    "liga": "Erwachsene Kreisliga C Gr. 2",
    "gruppe": "528960",
-   "eigen": 6,
+   "eigen": 7,
    "zeilen": [
     {
      "platz": 1,
@@ -1002,25 +1212,25 @@
     {
      "platz": 3,
      "name": "TSV Eschach",
-     "sp": "5",
-     "s": "2",
+     "sp": "6",
+     "s": "3",
      "u": "1",
      "n": "2",
-     "spiele": "39:34",
-     "diff": "+5",
-     "punkte": "5:5",
+     "spiele": "48:36",
+     "diff": "+12",
+     "punkte": "7:5",
      "zone": ""
     },
     {
      "platz": 4,
      "name": "TSV Meckenbeuren IV",
-     "sp": "5",
-     "s": "2",
+     "sp": "6",
+     "s": "3",
      "u": "1",
      "n": "2",
-     "spiele": "32:33",
-     "diff": "-1",
-     "punkte": "5:5",
+     "spiele": "41:40",
+     "diff": "+1",
+     "punkte": "7:5",
      "zone": ""
     },
     {
@@ -1037,26 +1247,26 @@
     },
     {
      "platz": 6,
-     "name": "SV Hohentengen III",
-     "sp": "5",
+     "name": "SG Aulendorf IV",
+     "sp": "6",
      "s": "0",
      "u": "1",
-     "n": "4",
-     "spiele": "26:44",
-     "diff": "-18",
-     "punkte": "1:9",
+     "n": "5",
+     "spiele": "31:53",
+     "diff": "-22",
+     "punkte": "1:11",
      "zone": ""
     },
     {
      "platz": 7,
-     "name": "SG Aulendorf IV",
-     "sp": "5",
+     "name": "SV Hohentengen III",
+     "sp": "6",
      "s": "0",
      "u": "1",
-     "n": "4",
-     "spiele": "24:44",
-     "diff": "-20",
-     "punkte": "1:9",
+     "n": "5",
+     "spiele": "28:53",
+     "diff": "-25",
+     "punkte": "1:11",
      "zone": ""
     }
    ],
@@ -1172,10 +1382,22 @@
    "mannschaft": "Jugend 19",
    "liga": "Jugend 19 Kreisliga B Gr. 3 VR",
    "gruppe": "531502",
-   "eigen": 1,
+   "eigen": 2,
    "zeilen": [
     {
      "platz": 1,
+     "name": "TTG Sigmaringen/Laiz III",
+     "sp": "7",
+     "s": "6",
+     "u": "0",
+     "n": "1",
+     "spiele": "50:20",
+     "diff": "+30",
+     "punkte": "12:2",
+     "zone": "auf"
+    },
+    {
+     "platz": 2,
      "name": "SV Hohentengen",
      "sp": "7",
      "s": "6",
@@ -1184,10 +1406,10 @@
      "spiele": "44:26",
      "diff": "+18",
      "punkte": "12:2",
-     "zone": "auf"
+     "zone": ""
     },
     {
-     "platz": 2,
+     "platz": 3,
      "name": "TTG Sigmaringen/Laiz II",
      "sp": "7",
      "s": "5",
@@ -1199,75 +1421,63 @@
      "zone": ""
     },
     {
-     "platz": 3,
-     "name": "TTG Sigmaringen/Laiz III",
-     "sp": "5",
-     "s": "4",
-     "u": "0",
-     "n": "1",
-     "spiele": "33:17",
-     "diff": "+16",
-     "punkte": "8:2",
-     "zone": ""
-    },
-    {
      "platz": 4,
      "name": "FC Mittelbiberach",
-     "sp": "6",
-     "s": "4",
+     "sp": "7",
+     "s": "5",
      "u": "0",
      "n": "2",
-     "spiele": "39:21",
-     "diff": "+18",
-     "punkte": "8:4",
+     "spiele": "47:23",
+     "diff": "+24",
+     "punkte": "10:4",
      "zone": ""
     },
     {
      "platz": 5,
      "name": "SV Stafflangen II",
-     "sp": "6",
+     "sp": "7",
      "s": "1",
      "u": "2",
-     "n": "3",
-     "spiele": "25:35",
-     "diff": "-10",
-     "punkte": "4:8",
+     "n": "4",
+     "spiele": "27:43",
+     "diff": "-16",
+     "punkte": "4:10",
      "zone": "ab"
     },
     {
      "platz": 6,
-     "name": "SV Hohentengen II",
-     "sp": "5",
+     "name": "TTG Sigmaringen/Laiz IV",
+     "sp": "7",
      "s": "1",
-     "u": "0",
+     "u": "2",
      "n": "4",
-     "spiele": "13:37",
-     "diff": "-24",
-     "punkte": "2:8",
+     "spiele": "24:46",
+     "diff": "-22",
+     "punkte": "4:10",
      "zone": "ab"
     },
     {
      "platz": 7,
      "name": "TSV Ertingen",
-     "sp": "5",
+     "sp": "7",
      "s": "0",
-     "u": "1",
-     "n": "4",
-     "spiele": "17:33",
-     "diff": "-16",
-     "punkte": "1:9",
+     "u": "2",
+     "n": "5",
+     "spiele": "23:47",
+     "diff": "-24",
+     "punkte": "2:12",
      "zone": "ab"
     },
     {
      "platz": 8,
-     "name": "TTG Sigmaringen/Laiz IV",
-     "sp": "5",
-     "s": "0",
-     "u": "1",
-     "n": "4",
-     "spiele": "12:38",
-     "diff": "-26",
-     "punkte": "1:9",
+     "name": "SV Hohentengen II",
+     "sp": "7",
+     "s": "1",
+     "u": "0",
+     "n": "6",
+     "spiele": "18:52",
+     "diff": "-34",
+     "punkte": "2:12",
      "zone": "ab"
     }
    ],
@@ -1277,10 +1487,22 @@
    "mannschaft": "Jugend 19 II",
    "liga": "Jugend 19 Kreisliga B Gr. 3 VR",
    "gruppe": "531502",
-   "eigen": 6,
+   "eigen": 8,
    "zeilen": [
     {
      "platz": 1,
+     "name": "TTG Sigmaringen/Laiz III",
+     "sp": "7",
+     "s": "6",
+     "u": "0",
+     "n": "1",
+     "spiele": "50:20",
+     "diff": "+30",
+     "punkte": "12:2",
+     "zone": "auf"
+    },
+    {
+     "platz": 2,
      "name": "SV Hohentengen",
      "sp": "7",
      "s": "6",
@@ -1289,10 +1511,10 @@
      "spiele": "44:26",
      "diff": "+18",
      "punkte": "12:2",
-     "zone": "auf"
+     "zone": ""
     },
     {
-     "platz": 2,
+     "platz": 3,
      "name": "TTG Sigmaringen/Laiz II",
      "sp": "7",
      "s": "5",
@@ -1304,75 +1526,63 @@
      "zone": ""
     },
     {
-     "platz": 3,
-     "name": "TTG Sigmaringen/Laiz III",
-     "sp": "5",
-     "s": "4",
-     "u": "0",
-     "n": "1",
-     "spiele": "33:17",
-     "diff": "+16",
-     "punkte": "8:2",
-     "zone": ""
-    },
-    {
      "platz": 4,
      "name": "FC Mittelbiberach",
-     "sp": "6",
-     "s": "4",
+     "sp": "7",
+     "s": "5",
      "u": "0",
      "n": "2",
-     "spiele": "39:21",
-     "diff": "+18",
-     "punkte": "8:4",
+     "spiele": "47:23",
+     "diff": "+24",
+     "punkte": "10:4",
      "zone": ""
     },
     {
      "platz": 5,
      "name": "SV Stafflangen II",
-     "sp": "6",
+     "sp": "7",
      "s": "1",
      "u": "2",
-     "n": "3",
-     "spiele": "25:35",
-     "diff": "-10",
-     "punkte": "4:8",
+     "n": "4",
+     "spiele": "27:43",
+     "diff": "-16",
+     "punkte": "4:10",
      "zone": "ab"
     },
     {
      "platz": 6,
-     "name": "SV Hohentengen II",
-     "sp": "5",
+     "name": "TTG Sigmaringen/Laiz IV",
+     "sp": "7",
      "s": "1",
-     "u": "0",
+     "u": "2",
      "n": "4",
-     "spiele": "13:37",
-     "diff": "-24",
-     "punkte": "2:8",
+     "spiele": "24:46",
+     "diff": "-22",
+     "punkte": "4:10",
      "zone": "ab"
     },
     {
      "platz": 7,
      "name": "TSV Ertingen",
-     "sp": "5",
+     "sp": "7",
      "s": "0",
-     "u": "1",
-     "n": "4",
-     "spiele": "17:33",
-     "diff": "-16",
-     "punkte": "1:9",
+     "u": "2",
+     "n": "5",
+     "spiele": "23:47",
+     "diff": "-24",
+     "punkte": "2:12",
      "zone": "ab"
     },
     {
      "platz": 8,
-     "name": "TTG Sigmaringen/Laiz IV",
-     "sp": "5",
-     "s": "0",
-     "u": "1",
-     "n": "4",
-     "spiele": "12:38",
-     "diff": "-26",
-     "punkte": "1:9",
+     "name": "SV Hohentengen II",
+     "sp": "7",
+     "s": "1",
+     "u": "0",
+     "n": "6",
+     "spiele": "18:52",
+     "diff": "-34",
+     "punkte": "2:12",
      "zone": "ab"
     }
    ],
@@ -1403,7 +1613,7 @@
     {
      "rang": "2.2",
      "name": "Kern, Jonas",
-     "zusatz": "",
+     "zusatz": "Nachmeldung ab 15.11.2026, RES",
      "einsaetze": 0,
      "einzel": 0,
      "pos": [
@@ -1414,7 +1624,7 @@
       "",
       ""
      ],
-     "gesamt": "",
+     "gesamt": "0:0",
      "qttr": "1465"
     },
     {
@@ -1437,7 +1647,7 @@
     {
      "rang": "2.4",
      "name": "Teufel, Nicolai",
-     "zusatz": "",
+     "zusatz": "RES",
      "einsaetze": 2,
      "einzel": 2,
      "pos": [
@@ -1482,7 +1692,7 @@
       "",
       ""
      ],
-     "gesamt": "",
+     "gesamt": "0:0",
      "qttr": "1376"
     },
     {
@@ -1590,17 +1800,17 @@
    ],
    "doppel": [
     {
-     "paar": "Grauer, Martin / Kern, Rainer",
+     "paar": "Kern, Rainer / Grauer, Martin",
      "anzahl": 5,
      "bilanz": "4:1"
     },
     {
-     "paar": "Stumpp, Oliver / Sugg, Josef",
+     "paar": "Sugg, Josef / Stumpp, Oliver",
      "anzahl": 5,
      "bilanz": "0:5"
     },
     {
-     "paar": "Lössl, Marco / Vollmuth, Jan",
+     "paar": "Vollmuth, Jan / Lössl, Marco",
      "anzahl": 2,
      "bilanz": "0:2"
     },
@@ -1610,32 +1820,32 @@
      "bilanz": "0:2"
     },
     {
-     "paar": "Fritzen, Guido / Sugg, Josef",
+     "paar": "Sugg, Josef / Fritzen, Guido",
      "anzahl": 1,
      "bilanz": "1:0"
     },
     {
-     "paar": "Schauer, Fabio / Vollmuth, Jan",
+     "paar": "Lössl, Marco / Fritzen, Guido",
      "anzahl": 1,
      "bilanz": "0:1"
     },
     {
-     "paar": "Fritzen, Guido / Lössl, Marco",
+     "paar": "Grauer, Martin / Fritzen, Guido",
      "anzahl": 1,
      "bilanz": "0:1"
     },
     {
-     "paar": "Fritzen, Guido / Vollmuth, Jan",
+     "paar": "Vollmuth, Jan / Schauer, Fabio",
      "anzahl": 1,
      "bilanz": "0:1"
     },
     {
-     "paar": "Sattler, Christoph / Sugg, Josef",
+     "paar": "Sugg, Josef / Sattler, Christoph",
      "anzahl": 1,
      "bilanz": "0:1"
     },
     {
-     "paar": "Fritzen, Guido / Grauer, Martin",
+     "paar": "Vollmuth, Jan / Fritzen, Guido",
      "anzahl": 1,
      "bilanz": "0:1"
     },
@@ -1679,17 +1889,17 @@
      "rang": "3.2",
      "name": "Fritzen, Guido",
      "zusatz": "",
-     "einsaetze": 5,
-     "einzel": 5,
+     "einsaetze": 6,
+     "einzel": 6,
      "pos": [
-      "1:4",
-      "4:1",
+      "1:5",
+      "4:2",
       "",
       "",
       "",
       ""
      ],
-     "gesamt": "5:5",
+     "gesamt": "5:7",
      "qttr": "1296"
     },
     {
@@ -1713,34 +1923,34 @@
      "rang": "3.4",
      "name": "Zimmermann, Sigrid",
      "zusatz": "",
-     "einsaetze": 3,
-     "einzel": 3,
+     "einsaetze": 4,
+     "einzel": 4,
      "pos": [
+      "0:3",
       "0:2",
-      "0:1",
       "1:0",
       "0:1",
       "",
       ""
      ],
-     "gesamt": "1:4",
+     "gesamt": "1:6",
      "qttr": "1210"
     },
     {
      "rang": "3.5",
      "name": "Keller, Bernhard",
      "zusatz": "",
-     "einsaetze": 2,
-     "einzel": 2,
+     "einsaetze": 3,
+     "einzel": 3,
      "pos": [
       "",
       "",
       "0:2",
-      "0:2",
+      "0:3",
       "",
       ""
      ],
-     "gesamt": "0:4",
+     "gesamt": "0:5",
      "qttr": "1190"
     },
     {
@@ -1764,23 +1974,23 @@
      "rang": "3.7",
      "name": "Schauer, Fabio",
      "zusatz": "",
-     "einsaetze": 4,
-     "einzel": 4,
+     "einsaetze": 5,
+     "einzel": 5,
      "pos": [
       "",
       "",
-      "1:2",
+      "1:3",
       "3:1",
       "",
       ""
      ],
-     "gesamt": "4:3",
+     "gesamt": "4:4",
      "qttr": "1091"
     },
     {
      "rang": "3.8",
      "name": "Henneking, Henrik",
-     "zusatz": "SBEM",
+     "zusatz": "",
      "einsaetze": 2,
      "einzel": 2,
      "pos": [
@@ -1814,35 +2024,35 @@
     {
      "rang": "3.10",
      "name": "Spinnler, Justus",
-     "zusatz": "SBEM",
-     "einsaetze": 4,
-     "einzel": 4,
+     "zusatz": "",
+     "einsaetze": 5,
+     "einzel": 5,
      "pos": [
       "",
       "",
       "",
       "",
       "2:2",
-      "2:0"
+      "3:0"
      ],
-     "gesamt": "4:2",
+     "gesamt": "5:2",
      "qttr": "1041"
     },
     {
      "rang": "3.11",
      "name": "König, Andreas",
      "zusatz": "",
-     "einsaetze": 2,
-     "einzel": 2,
+     "einsaetze": 3,
+     "einzel": 3,
      "pos": [
       "",
       "",
       "",
       "",
-      "0:2",
+      "0:3",
       "1:0"
      ],
-     "gesamt": "1:2",
+     "gesamt": "1:3",
      "qttr": "975"
     },
     {
@@ -1859,18 +2069,18 @@
       "",
       ""
      ],
-     "gesamt": "",
+     "gesamt": "0:0",
      "qttr": "931"
     }
    ],
    "doppel": [
     {
      "paar": "Fritzen, Guido / Schauer, Fabio",
-     "anzahl": 3,
-     "bilanz": "1:3"
+     "anzahl": 4,
+     "bilanz": "2:3"
     },
     {
-     "paar": "Fritzen, Guido / Lössl, Marco",
+     "paar": "Lössl, Marco / Fritzen, Guido",
      "anzahl": 2,
      "bilanz": "3:0"
     },
@@ -1880,17 +2090,22 @@
      "bilanz": "1:1"
     },
     {
-     "paar": "Sattler, Christoph / Schauer, Fabio",
+     "paar": "Spinnler, Justus / König, Andreas",
+     "anzahl": 2,
+     "bilanz": "1:1"
+    },
+    {
+     "paar": "Keller, Bernhard / Zimmermann, Sigrid",
+     "anzahl": 2,
+     "bilanz": "0:2"
+    },
+    {
+     "paar": "Schauer, Fabio / Sattler, Christoph",
      "anzahl": 1,
      "bilanz": "1:0"
     },
     {
-     "paar": "König, Andreas / Spinnler, Justus",
-     "anzahl": 1,
-     "bilanz": "1:0"
-    },
-    {
-     "paar": "Sattler, Christoph / Zimmermann, Sigrid",
+     "paar": "Fränkel, Simon / Brotzer, Wilfried",
      "anzahl": 1,
      "bilanz": "0:1"
     },
@@ -1900,12 +2115,7 @@
      "bilanz": "0:1"
     },
     {
-     "paar": "Keller, Bernhard / König, Andreas",
-     "anzahl": 1,
-     "bilanz": "0:1"
-    },
-    {
-     "paar": "Brotzer, Wilfried / Fränkel, Simon",
+     "paar": "Sattler, Christoph / Zimmermann, Sigrid",
      "anzahl": 1,
      "bilanz": "0:1"
     },
@@ -1915,15 +2125,15 @@
      "bilanz": "0:1"
     },
     {
-     "paar": "Keller, Bernhard / Zimmermann, Sigrid",
+     "paar": "Keller, Bernhard / König, Andreas",
      "anzahl": 1,
      "bilanz": "0:1"
     }
    ],
    "summe": {
-    "einzel": "19:34",
-    "doppel": "7:10",
-    "gesamt": "26:44"
+    "einzel": "20:41",
+    "doppel": "8:12",
+    "gesamt": "28:53"
    },
    "mannschaft": "Erwachsene III",
    "liga": "Erwachsene Kreisliga C Gr. 2",
@@ -2089,7 +2299,7 @@
    ],
    "doppel": [
     {
-     "paar": "Adams, Andreas / Novotny, Petr",
+     "paar": "Novotny, Petr / Adams, Andreas",
      "anzahl": 7,
      "bilanz": "7:2"
     },
@@ -2109,6 +2319,11 @@
      "bilanz": "1:1"
     },
     {
+     "paar": "Späth, Fabian / Vollmuth, Jan",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
      "paar": "Schauer, Marcel / Sugg, Josef",
      "anzahl": 1,
      "bilanz": "0:1"
@@ -2119,17 +2334,12 @@
      "bilanz": "0:1"
     },
     {
-     "paar": "Kern, Rainer / Teufel, Dominik",
+     "paar": "Teufel, Dominik / Kern, Rainer",
      "anzahl": 1,
      "bilanz": "0:1"
     },
     {
-     "paar": "Späth, Fabian / Vollmuth, Jan",
-     "anzahl": 1,
-     "bilanz": "0:1"
-    },
-    {
-     "paar": "Frank, Daniel-Johannes / Teufel, Dominik",
+     "paar": "Teufel, Dominik / Frank, Daniel-Johannes",
      "anzahl": 1,
      "bilanz": "0:1"
     },
@@ -2164,7 +2374,7 @@
       "",
       ""
      ],
-     "gesamt": "",
+     "gesamt": "0:0",
      "qttr": "1077"
     },
     {
@@ -2179,7 +2389,7 @@
       "",
       ""
      ],
-     "gesamt": "",
+     "gesamt": "0:0",
      "qttr": "1041"
     },
     {
@@ -2209,7 +2419,7 @@
       "",
       ""
      ],
-     "gesamt": "",
+     "gesamt": "0:0",
      "qttr": "828"
     },
     {
@@ -2310,27 +2520,27 @@
      "bilanz": "5:0"
     },
     {
-     "paar": "Boscher, Nils / Michelberger, Felix",
+     "paar": "Boscher, Noah / Binder, Julian",
      "anzahl": 1,
      "bilanz": "1:0"
     },
     {
-     "paar": "Boscher, Nils / Stumpp, Paul-Louis",
+     "paar": "Stumpp, Paul-Louis / Boscher, Nils",
      "anzahl": 1,
      "bilanz": "1:0"
     },
     {
-     "paar": "Binder, Julian / Boscher, Noah",
+     "paar": "Michelberger, Felix / Boscher, Nils",
      "anzahl": 1,
      "bilanz": "1:0"
     },
     {
-     "paar": "Boscher, Noah / Ocker, Clemens",
+     "paar": "Michelberger, Felix / Binder, Julian",
      "anzahl": 1,
      "bilanz": "0:1"
     },
     {
-     "paar": "Binder, Julian / Michelberger, Felix",
+     "paar": "Boscher, Noah / Ocker, Clemens",
      "anzahl": 1,
      "bilanz": "0:1"
     }
@@ -2375,59 +2585,59 @@
       "",
       ""
      ],
-     "gesamt": "",
+     "gesamt": "0:0",
      "qttr": ""
     },
     {
      "rang": "2.3",
      "name": "Binder, Julian",
      "zusatz": "",
-     "einsaetze": 3,
-     "einzel": 3,
+     "einsaetze": 5,
+     "einzel": 5,
      "pos": [
-      "1:2",
-      "1:2",
-      "1:0",
+      "2:3",
+      "3:2",
+      "2:1",
       ""
      ],
-     "gesamt": "3:4",
+     "gesamt": "7:6",
      "qttr": ""
     },
     {
      "rang": "2.4",
      "name": "Fahlbusch, Emilian",
      "zusatz": "",
-     "einsaetze": 2,
-     "einzel": 2,
+     "einsaetze": 4,
+     "einzel": 4,
      "pos": [
-      "0:1",
-      "0:1",
-      "1:0",
-      "1:0"
+      "0:3",
+      "0:3",
+      "1:1",
+      "1:1"
      ],
-     "gesamt": "2:2",
+     "gesamt": "2:8",
      "qttr": ""
     },
     {
      "rang": "2.5",
      "name": "Novak, Emanuel",
      "zusatz": "",
-     "einsaetze": 4,
-     "einzel": 3,
+     "einsaetze": 5,
+     "einzel": 5,
      "pos": [
-      "0:1",
-      "0:1",
       "0:3",
-      "1:1"
+      "0:2",
+      "0:5",
+      "1:2"
      ],
-     "gesamt": "1:6",
+     "gesamt": "1:12",
      "qttr": ""
     },
     {
      "rang": "2.6",
      "name": "Schmid, Aaron",
      "zusatz": "",
-     "einsaetze": 4,
+     "einsaetze": 3,
      "einzel": 3,
      "pos": [
       "0:1",
@@ -2442,7 +2652,7 @@
      "rang": "2.7",
      "name": "Endres, Marlon",
      "zusatz": "",
-     "einsaetze": 2,
+     "einsaetze": 1,
      "einzel": 1,
      "pos": [
       "0:1",
@@ -2471,7 +2681,7 @@
    ],
    "doppel": [
     {
-     "paar": "Binder, Julian / Ocker, Clemens",
+     "paar": "Ocker, Clemens / Binder, Julian",
      "anzahl": 2,
      "bilanz": "2:0"
     },
@@ -2481,12 +2691,22 @@
      "bilanz": "0:2"
     },
     {
-     "paar": "Endres, Marlon / Schmid, Aaron",
+     "paar": "Schmid, Aaron / Endres, Marlon",
      "anzahl": 2,
      "bilanz": "0:2"
     },
     {
-     "paar": "Fahlbusch, Emilian / Ocker, Clemens",
+     "paar": "Binder, Julian / Novak, Emanuel",
+     "anzahl": 1,
+     "bilanz": "1:0"
+    },
+    {
+     "paar": "Ocker, Clemens / Fahlbusch, Emilian",
+     "anzahl": 1,
+     "bilanz": "0:1"
+    },
+    {
+     "paar": "Binder, Julian / Fahlbusch, Emilian",
      "anzahl": 1,
      "bilanz": "0:1"
     },
@@ -2497,9 +2717,9 @@
     }
    ],
    "summe": {
-    "einzel": "11:31",
-    "doppel": "2:6",
-    "gesamt": "13:37"
+    "einzel": "15:45",
+    "doppel": "3:7",
+    "gesamt": "18:52"
    },
    "mannschaft": "Jugend 19 II",
    "liga": "Jugend 19 Kreisliga B Gr. 3 VR",
@@ -2507,6 +2727,6 @@
    "halbrunde": "vorrunde"
   }
  ],
- "tabellen_stand": "2026-12-08T22:22+00:00",
- "abgerufen": "2026-12-13T21:45+00:00"
+ "tabellen_stand": "2026-12-14T05:07+00:00",
+ "abgerufen": "2026-12-14T06:15+00:00"
 }
