@@ -97,6 +97,13 @@ var HEUTE = new Date();
 /* Kalenderblatt der Einladung aus „Sa, 16.01.“ (formatiertes Datum). */
 var WTAGE_LANG = { So: 'Sonntag', Mo: 'Montag', Di: 'Dienstag', Mi: 'Mittwoch', Do: 'Donnerstag', Fr: 'Freitag', Sa: 'Samstag' };
 var MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+function evZeile(v, n) {
+  var anzahl = parseInt(v.evProgAnzahl, 10);
+  /* Beim Ermitteln, welche Eingaben ein Layout braucht, stehen hier
+     Platzhalter statt Zahlen – dann beide Felder zurückgeben. */
+  if (isNaN(anzahl)) return String(v.evProgAnzahl) + v['evProg' + n];
+  return n <= anzahl ? v['evProg' + n] : '';
+}
 function evKalender(txt) {
   var m = /^(So|Mo|Di|Mi|Do|Fr|Sa), (\d{2})\.(\d{2})\.$/.exec(String(txt || '').trim());
   if (!m) return null;
@@ -154,7 +161,7 @@ var FIELDS = [
       nachricht: 'Neuigkeiten aus der Abteilung',
       einladung: 'Vereinsmeisterschaft'
     } },
-  { id: 'text', label: 'Text', scope: 'occasion', textarea: true, max: 230, defs: {
+  { id: 'text', label: 'Text', scope: 'occasion', textarea: true, max: 230, maxByOcc: { einladung: 400 }, defs: {
       portrait: 'Seit zwölf Jahren im Verein, seit drei Jahren in der Ersten. Aufschlag mit Seitenschnitt, Nerven aus Draht.',
       werbung: 'Schläger gibt es bei uns, Vorkenntnisse brauchst du nicht. Einfach in Sportschuhen vorbeikommen — Kinder, Jugendliche und Erwachsene willkommen.',
       nachricht: 'Kurz und knapp, was gerade wichtig ist: Termine, Beschlüsse, Danksagungen — was die Abteilung wissen sollte.',
@@ -307,16 +314,23 @@ var FIELDS = [
   { id: 'bzMitTabelle', hidden: true, def: '' },
   /* Einladung (Vereinsmeisterschaft, Turnier, Feier): eigenes Datum und
      eigene Uhrzeit, damit der Heimspiel-Termin unberührt bleibt. Bis zu
-     vier Programmpunkte, leere verschwinden im Bild. */
+     acht Programmpunkte: die Anzahl wählt man, leere verschwinden im Bild.
+     upTo: [Feld, n] = Eingabe nur zeigen, wenn der Wert von Feld >= n. */
   { id: 'evUntertitel', label: 'Jahr / Untertitel', subtitle: 'Erscheint rot unter dem Titel, z. B. „2027“ oder „der Jugend“. Leer lassen geht auch.', optional: true, max: 22, def: String(plusDays(NAECHSTER_SA, 28).getFullYear()) },
   { id: 'evDatum', label: 'Datum', picker: 'date', short: true, def: isoDate(plusDays(NAECHSTER_SA, 28)) },
   { id: 'evUhrzeit', label: 'Beginn', picker: 'time', short: true, def: '13:00' },
   { id: 'evAnmeldung', label: 'Anmeldung', optional: true, max: 40, def: 'im Training oder per WhatsApp',
     subtitle: 'Wie und bis wann man sich anmeldet. Leer lassen, wenn keine Anmeldung nötig ist.' },
-  { id: 'evProg1', label: 'Punkt 1', group: 'Programm', optional: true, max: 40, def: 'Herren-Einzel' },
-  { id: 'evProg2', label: 'Punkt 2', group: 'Programm', optional: true, max: 40, def: 'Damen- und Jugend-Einzel' },
-  { id: 'evProg3', label: 'Punkt 3', group: 'Programm', optional: true, max: 40, def: 'Doppel – Partner werden zugelost' },
-  { id: 'evProg4', label: 'Punkt 4', group: 'Programm', optional: true, max: 40, def: 'Siegerehrung im Anschluss' },
+  { id: 'evProgAnzahl', label: 'Anzahl Punkte', group: 'Programm', short: true, rebuild: true, def: '4',
+    options: ['0', '1', '2', '3', '4', '5', '6', '7', '8'] },
+  { id: 'evProg1', label: 'Punkt 1', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 1], max: 40, def: 'Herren-Einzel' },
+  { id: 'evProg2', label: 'Punkt 2', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 2], max: 40, def: 'Damen- und Jugend-Einzel' },
+  { id: 'evProg3', label: 'Punkt 3', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 3], max: 40, def: 'Doppel – Partner werden zugelost' },
+  { id: 'evProg4', label: 'Punkt 4', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 4], max: 40, def: 'Siegerehrung im Anschluss' },
+  { id: 'evProg5', label: 'Punkt 5', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 5], max: 40, def: '' },
+  { id: 'evProg6', label: 'Punkt 6', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 6], max: 40, def: '' },
+  { id: 'evProg7', label: 'Punkt 7', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 7], max: 40, def: '' },
+  { id: 'evProg8', label: 'Punkt 8', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 8], max: 40, def: '' },
   { id: 'verpflegung', label: 'Hinweis Bewirtung', def: 'Für Essen und Getränke ist gesorgt!', max: 40 },
   { id: 'hashtags', label: 'Hashtags', scope: 'dept', fixed: true,
     defs: {
@@ -331,6 +345,15 @@ var FIELDS = [
      schrumpft die Zeile (data-fit-line). „Vereinsmeisterschaft“ bekommt sie
      automatisch, auch wenn sie von Hand getippt ist. */
   { id: 'evTitelText', computed: function (v) { return String(v.titel || '').replace(/(vereins|stadt|orts|kreis|jugend)(meisterschaft)/gi, '$1\u00ad$2'); } },
+  /* Programmzeilen im Bild: nur so viele, wie „Anzahl Punkte“ sagt. */
+  { id: 'evZeile1', computed: function (v) { return evZeile(v, 1); } },
+  { id: 'evZeile2', computed: function (v) { return evZeile(v, 2); } },
+  { id: 'evZeile3', computed: function (v) { return evZeile(v, 3); } },
+  { id: 'evZeile4', computed: function (v) { return evZeile(v, 4); } },
+  { id: 'evZeile5', computed: function (v) { return evZeile(v, 5); } },
+  { id: 'evZeile6', computed: function (v) { return evZeile(v, 6); } },
+  { id: 'evZeile7', computed: function (v) { return evZeile(v, 7); } },
+  { id: 'evZeile8', computed: function (v) { return evZeile(v, 8); } },
   { id: 'evUhrzeitText', computed: function (v) { return v.evUhrzeit ? v.evUhrzeit + ' Uhr' : ''; } },
   { id: 'termin', computed: function (v) { return v.datum + ' · ' + v.uhrzeit + ' Uhr'; } },
   /* Kopfzeile der Tabelle: „Ende Hinrunde · So, 06.12.“ – die Runde ergibt
@@ -3318,6 +3341,7 @@ function buildFields() {
       var dep = FIELDS.filter(function (g) { return g.id === f.dependsOn; })[0];
       if (dep && !String(valueOf(dep, occ) || '').trim()) return;
     }
+    if (f.upTo && !(parseInt(valueOf(fieldById(f.upTo[0]), occ), 10) >= f.upTo[1])) return;
     if (f.group && f.group !== group) {
       group = f.group; pending = null;
       var gh = document.createElement('div');
@@ -3349,7 +3373,9 @@ function fieldBlock(f, occ) {
   lab.setAttribute('for', 'in-' + f.id);
   head.appendChild(lab);
   var cnt = null;
-  if (f.max && !f.picker) {
+  /* Zeichengrenze: maxByOcc erlaubt einem Anlass mehr (Einladung: längerer Text). */
+  var maxZ = (f.maxByOcc && f.maxByOcc[occ]) || f.max;
+  if (maxZ && !f.picker) {
     cnt = document.createElement('span');
     cnt.className = 'cnt';
     head.appendChild(cnt);
@@ -3382,14 +3408,14 @@ function fieldBlock(f, occ) {
   if (f.textarea) requestAnimationFrame(grow);
   function showCount() {
     if (!cnt) return;
-    var left = f.max - input.value.length;
+    var left = maxZ - input.value.length;
     if (left < 0) {
       cnt.textContent = Math.abs(left) + ' zu viel';
       cnt.className = 'cnt over';
       input.classList.add('over');
     } else {
       input.classList.remove('over');
-      if (left <= Math.ceil(f.max * 0.15)) {
+      if (left <= Math.ceil(maxZ * 0.15)) {
         cnt.textContent = 'noch ' + left;
         cnt.className = 'cnt warn';
       } else {
@@ -4177,7 +4203,7 @@ function captionFor(occ) {
       add('');
       add('📅 ' + zeile(v.evDatum, v.evUhrzeitText));
       add('📍 ' + v.halle);
-      var prog = [1, 2, 3, 4].map(function (i) { return String(v['evProg' + i] || '').trim(); }).filter(Boolean);
+      var prog = [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return String(v['evZeile' + i] || '').trim(); }).filter(Boolean);
       if (prog.length) { add(''); add('Programm:'); prog.forEach(function (p) { add('▪️ ' + p); }); }
       if (String(v.evAnmeldung || '').trim()) { add(''); add('✍️ Anmeldung: ' + v.evAnmeldung); }
       add('');

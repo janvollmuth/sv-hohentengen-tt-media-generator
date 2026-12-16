@@ -186,12 +186,15 @@ Anlass `einladung` (Knopf „Einladung“, nur im Saison-Design, Story & WhatsAp
 und A4, Druck-Variante für den Aushang): für Vereinsmeisterschaft, Turnier,
 Weihnachtsfeier. Stempel „Einladung“, Titel mit rotem Untertitel (z. B. Jahr),
 Text, ein Kalenderblatt aus dem Datum (Wochentag · Tag · Monat), daneben Beginn,
-Halle und Anmeldung, darunter bis zu vier Programmpunkte und ein rotes Banner
+Halle und Anmeldung, darunter 0–8 Programmpunkte (Anzahl wählbar) und ein rotes Banner
 (`zusatz`). Kein Foto. Eigenes Datum und eigene Uhrzeit, damit der
 Heimspiel-Termin unberührt bleibt. Felder: `titel`, `evUntertitel`, `text`,
-`evDatum`, `evUhrzeit`, `halle`, `evAnmeldung`, `evProg1–4`, `zusatz`;
+`evDatum`, `evUhrzeit`, `halle`, `evAnmeldung`, `evProgAnzahl`, `evProg1–8`, `zusatz`
+(Text bis 400 Zeichen, `maxByOcc`; Eingaben über der Anzahl blendet `upTo` aus);
 berechnet: `evTitelText` (setzt in „…meisterschaft“ eine Trennstelle),
-`evKalWochentag`, `evKalTag`, `evKalMonat`, `evUhrzeitText`.
+`evKalWochentag`, `evKalTag`, `evKalMonat`, `evUhrzeitText`, `evZeile1–8`.
+Der Schrumpf-Rahmen endet oberhalb der Fußzeile (`bottom`, kein `padding-bottom`),
+sonst zählt der Überstand nicht als zu voll.
 Zu viel Text schrumpft gleichmäßig (`data-schrumpf-box`), ein zu langes Wort
 im Titel wird kleiner statt zerrissen (`data-fit-line`).
 
