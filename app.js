@@ -27,6 +27,7 @@ var OCCASIONS = [
   { id: 'portrait', label: 'Spielerporträt', dept: 'tt' },
   { id: 'werbung', label: 'Mitglieder werben', dept: 'tt' },
   { id: 'nachricht', label: 'Vereinsnachricht', dept: 'tt' },
+  { id: 'einladung', label: 'Einladung', dept: 'tt' },
   { id: 'fbSpieltag', label: 'Spieltag', dept: 'fb' },
   { id: 'fbErinnerung', label: 'Erinnerung', dept: 'fb' },
   { id: 'fbErgebnis', label: 'Ergebnis', dept: 'fb' }
@@ -93,6 +94,14 @@ function fmtPicker(f, raw) {
   return raw;
 }
 var HEUTE = new Date();
+/* Kalenderblatt der Einladung aus „Sa, 16.01.“ (formatiertes Datum). */
+var WTAGE_LANG = { So: 'Sonntag', Mo: 'Montag', Di: 'Dienstag', Mi: 'Mittwoch', Do: 'Donnerstag', Fr: 'Freitag', Sa: 'Samstag' };
+var MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+function evKalender(txt) {
+  var m = /^(So|Mo|Di|Mi|Do|Fr|Sa), (\d{2})\.(\d{2})\.$/.exec(String(txt || '').trim());
+  if (!m) return null;
+  return { wochentag: WTAGE_LANG[m[1]], tag: String(+m[2]), monat: MONATE[+m[3] - 1] };
+}
 /* Auf-/Abstiegszonen der Tabelle (Farbstreifen vor dem Platz). */
 var TB_ZONEN = ['', 'Aufstieg', 'Relegation ↑', 'Relegation ↓', 'Abstieg'];
 var TB_ZONE_FARBEN = { Aufstieg: '#2f9e44', Relegation: '#E8A33D', Abstieg: '#8f8f8f' };
@@ -142,12 +151,14 @@ var FIELDS = [
   { id: 'spielerRolle', label: 'Mannschaft / Position', subtitle: 'Position wird durchnummeriert, z. B. „Herren I · Position 3"', def: 'Herren I · Position 3', max: 36 },
   { id: 'titel', label: 'Titel', scope: 'occasion', max: 40, defs: {
       werbung: 'Komm zum Probetraining',
-      nachricht: 'Neuigkeiten aus der Abteilung'
+      nachricht: 'Neuigkeiten aus der Abteilung',
+      einladung: 'Vereinsmeisterschaft'
     } },
   { id: 'text', label: 'Text', scope: 'occasion', textarea: true, max: 230, defs: {
       portrait: 'Seit zwölf Jahren im Verein, seit drei Jahren in der Ersten. Aufschlag mit Seitenschnitt, Nerven aus Draht.',
       werbung: 'Schläger gibt es bei uns, Vorkenntnisse brauchst du nicht. Einfach in Sportschuhen vorbeikommen — Kinder, Jugendliche und Erwachsene willkommen.',
-      nachricht: 'Kurz und knapp, was gerade wichtig ist: Termine, Beschlüsse, Danksagungen — was die Abteilung wissen sollte.'
+      nachricht: 'Kurz und knapp, was gerade wichtig ist: Termine, Beschlüsse, Danksagungen — was die Abteilung wissen sollte.',
+      einladung: 'Ob Stammspieler, Jugend oder Hobby: Wir spielen unsere Vereinsmeister aus und freuen uns auf einen spannenden Tag in der Halle.'
     } },
   { id: 'zeiten', label: 'Trainingszeiten', def: 'Di & Do 19:00 Uhr · Mehrzweckhalle', max: 44 },
   { id: 'kontakt', label: 'Kontakt', scope: 'dept', max: 38,
@@ -172,7 +183,8 @@ var FIELDS = [
       ergebnisse: 'Danke für eure Unterstützung!',
       fbSpieltag: 'Kommt vorbei und macht Stimmung!',
       fbErinnerung: 'Kommt vorbei und unterstützt die Mannschaft!',
-      fbErgebnis: 'Danke für eure Unterstützung!'
+      fbErgebnis: 'Danke für eure Unterstützung!',
+      einladung: 'Alle sind willkommen – auch Hobbyspieler!'
     } },
   /* Wochenvorschau: bis zu sechs Spiele. Ohne Mannschaft verschwindet die
      Zeile im Bild, und die übrigen Felder dieses Spiels werden ausgeblendet. */
@@ -293,12 +305,33 @@ var FIELDS = [
   { id: 'bzTeam', hidden: true, def: 'SV Hohentengen' },
   { id: 'bzRunde', hidden: true, def: '' },
   { id: 'bzMitTabelle', hidden: true, def: '' },
+  /* Einladung (Vereinsmeisterschaft, Turnier, Feier): eigenes Datum und
+     eigene Uhrzeit, damit der Heimspiel-Termin unberührt bleibt. Bis zu
+     vier Programmpunkte, leere verschwinden im Bild. */
+  { id: 'evUntertitel', label: 'Jahr / Untertitel', subtitle: 'Erscheint rot unter dem Titel, z. B. „2027“ oder „der Jugend“. Leer lassen geht auch.', optional: true, max: 22, def: String(plusDays(NAECHSTER_SA, 28).getFullYear()) },
+  { id: 'evDatum', label: 'Datum', picker: 'date', short: true, def: isoDate(plusDays(NAECHSTER_SA, 28)) },
+  { id: 'evUhrzeit', label: 'Beginn', picker: 'time', short: true, def: '13:00' },
+  { id: 'evAnmeldung', label: 'Anmeldung', optional: true, max: 40, def: 'im Training oder per WhatsApp',
+    subtitle: 'Wie und bis wann man sich anmeldet. Leer lassen, wenn keine Anmeldung nötig ist.' },
+  { id: 'evProg1', label: 'Punkt 1', group: 'Programm', optional: true, max: 40, def: 'Herren-Einzel' },
+  { id: 'evProg2', label: 'Punkt 2', group: 'Programm', optional: true, max: 40, def: 'Damen- und Jugend-Einzel' },
+  { id: 'evProg3', label: 'Punkt 3', group: 'Programm', optional: true, max: 40, def: 'Doppel – Partner werden zugelost' },
+  { id: 'evProg4', label: 'Punkt 4', group: 'Programm', optional: true, max: 40, def: 'Siegerehrung im Anschluss' },
   { id: 'verpflegung', label: 'Hinweis Bewirtung', def: 'Für Essen und Getränke ist gesorgt!', max: 40 },
   { id: 'hashtags', label: 'Hashtags', scope: 'dept', fixed: true,
     defs: {
       tt: '#1948 | #nurderSVH | #tischtennis | #gemeinsamfürdenSVH',
       fb: '#1948 | #nurderSVH | #fussball | #gemeinsamfürdenSVH'
     } },
+  /* Einladung: Kalenderblatt aus dem Datum („Sa, 16.01.“ → Samstag · 16 · Januar). */
+  { id: 'evKalWochentag', computed: function (v) { var k = evKalender(v.evDatum); return k ? k.wochentag : v.evDatum; } },
+  { id: 'evKalTag', computed: function (v) { var k = evKalender(v.evDatum); return k ? k.tag : v.evDatum; } },
+  { id: 'evKalMonat', computed: function (v) { var k = evKalender(v.evDatum); return k ? k.monat : v.evDatum; } },
+  /* Titel der Einladung: lange Wörter brauchen eine Trennstelle, sonst
+     schrumpft die Zeile (data-fit-line). „Vereinsmeisterschaft“ bekommt sie
+     automatisch, auch wenn sie von Hand getippt ist. */
+  { id: 'evTitelText', computed: function (v) { return String(v.titel || '').replace(/(vereins|stadt|orts|kreis|jugend)(meisterschaft)/gi, '$1\u00ad$2'); } },
+  { id: 'evUhrzeitText', computed: function (v) { return v.evUhrzeit ? v.evUhrzeit + ' Uhr' : ''; } },
   { id: 'termin', computed: function (v) { return v.datum + ' · ' + v.uhrzeit + ' Uhr'; } },
   /* Kopfzeile der Tabelle: „Ende Hinrunde · So, 06.12.“ – die Runde ergibt
      sich aus den Spielen (tbHalbrunde), solange sie läuft nur „Stand …“. */
@@ -4136,6 +4169,19 @@ function captionFor(occ) {
       add(zeile(v.titel));
       add('');
       add(zeile(v.text));
+      break;
+    case 'einladung':
+      add('Einladung: ' + [v.titel, v.evUntertitel].join(' ').trim() + ' 🏓');
+      add('');
+      add(zeile(v.text));
+      add('');
+      add('📅 ' + zeile(v.evDatum, v.evUhrzeitText));
+      add('📍 ' + v.halle);
+      var prog = [1, 2, 3, 4].map(function (i) { return String(v['evProg' + i] || '').trim(); }).filter(Boolean);
+      if (prog.length) { add(''); add('Programm:'); prog.forEach(function (p) { add('▪️ ' + p); }); }
+      if (String(v.evAnmeldung || '').trim()) { add(''); add('✍️ Anmeldung: ' + v.evAnmeldung); }
+      add('');
+      add(zeile(v.zusatz));
       break;
     case 'fbSpieltag':
       add('Spieltag! ⚽');

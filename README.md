@@ -68,6 +68,7 @@ und in der Story Wappen, Foto & Rot und Anzeigetafel.
 | Vereinsnachricht | `nachricht` | Story, 4:5, 1:1, A4 |
 | Tabellen | `tabelle` | Story, 4:5, 1:1 (als Karussell), A4 |
 | Spielerbilanzen | `bilanz` | nur A4 |
+| Einladung | `einladung` | Story, A4 |
 
 Die Fußballabteilung hat eigene Anlässe (Abteilung **Fußball** ganz oben).
 **Derzeit deaktiviert:** der Button ist sichtbar, aber nicht anwählbar. Zum
@@ -178,6 +179,21 @@ zu sechs Spiele mit Mannschaft, Gegner und Punkten. Die Punkte werden aus einer
 Liste gewählt (0–10); Sieg / Remis / Niederlage bildet der Generator selbst.
 „— kein Spiel —“ blendet die Zeile aus, ab fünf Spielen wird enger gesetzt.
 Felder: `weZeitraum`, `weTeam1–6`, `weGegner1–6`, `weHeim1–6`, `weGast1–6`.
+
+### Einladung
+
+Anlass `einladung` (Knopf „Einladung“, nur im Saison-Design, Story & WhatsApp
+und A4, Druck-Variante für den Aushang): für Vereinsmeisterschaft, Turnier,
+Weihnachtsfeier. Stempel „Einladung“, Titel mit rotem Untertitel (z. B. Jahr),
+Text, ein Kalenderblatt aus dem Datum (Wochentag · Tag · Monat), daneben Beginn,
+Halle und Anmeldung, darunter bis zu vier Programmpunkte und ein rotes Banner
+(`zusatz`). Kein Foto. Eigenes Datum und eigene Uhrzeit, damit der
+Heimspiel-Termin unberührt bleibt. Felder: `titel`, `evUntertitel`, `text`,
+`evDatum`, `evUhrzeit`, `halle`, `evAnmeldung`, `evProg1–4`, `zusatz`;
+berechnet: `evTitelText` (setzt in „…meisterschaft“ eine Trennstelle),
+`evKalWochentag`, `evKalTag`, `evKalMonat`, `evUhrzeitText`.
+Zu viel Text schrumpft gleichmäßig (`data-schrumpf-box`), ein zu langes Wort
+im Titel wird kleiner statt zerrissen (`data-fit-line`).
 
 ### Tabellen
 

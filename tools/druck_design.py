@@ -5,7 +5,7 @@ Aufruf im Repo-Ordner: python3 tools/druck_design.py
 import re, sys
 src = open('designs/saison-2026-27-hell.html').read()
 blocks = re.findall(r'(<!-- [^>]*· a4 -->\n<div lang="de".*?)(?=\n<!-- |\Z)', src, re.S)
-assert len(blocks) == 7, len(blocks)
+assert len(blocks) == 8, len(blocks)
 out = []
 for b in blocks:
     n0 = len(b)
@@ -20,6 +20,16 @@ for b in blocks:
         b = b.replace('<div style="background:#E03131; padding:34px 44px;', '<div style="background:#FFFFFF; border:6px solid #E03131; padding:28px 38px;')
         b = b.replace('font-size:57px; line-height:1.08; color:#fff;', 'font-size:57px; line-height:1.08; color:#E03131;')
         b = b.replace('color:rgba(255,255,255,0.88); flex:none;', 'color:#151515; flex:none;')
+    # Einladung: Kalenderblatt und Schlussbanner als rote Kontur, Schrift rot
+    if 'data-occasion="einladung"' in b:
+        b, k = re.subn(r'background:#E03131; (display:flex; flex-direction:column; align-items:center;)', r'background:#FFFFFF; border:6px solid #E03131; \1', b)
+        assert k == 1, ('kalender', k)
+        b = re.sub(r'color:#ffffff;( line-height:1;"><span data-field="evKal| margin:[^"]*"><span data-field="evKal)', r'color:#E03131;\1', b)
+        b, k = re.subn(r'data-hide-empty="zusatz" style="flex:none; background:#E03131; ', r'data-hide-empty="zusatz" style="flex:none; background:#FFFFFF; border:6px solid #E03131; ', b)
+        assert k == 1, ('banner', k)
+        b = b.replace('line-height:1.1; color:#fff; text-transform:uppercase;', 'line-height:1.1; color:#E03131; text-transform:uppercase;')
+        # Punktierter Kreis oben rechts weg (spart Tinte)
+        b = re.sub(r'border:\d+px dotted rgba\(224,49,49,0\.28\);', 'border:none;', b)
     # Saisonleiste: nur Trennlinie statt grauer Fläche
     b, k = re.subn(r'(data-season-strip="1" style="[^"]*?)background:#E6E1DA;', r'\1background:#FFFFFF; border-left:3px solid #E6E1DA;', b)
     assert k == 1, ('strip', k)
