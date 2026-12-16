@@ -387,6 +387,17 @@ die Mannschaftsmeldung. Fehlt eine Gruppe, bleibt dort der letzte Stand
 (`tabellen_stand` = ältester Stand aller Tabellen). Der Zeitplan der Action
 ist abgeschaltet.
 
+**Lagebericht für das Home-Widget.** `tools/pi_status.sh` läuft auf dem Pi alle
+30 Minuten per cron und schiebt mit `tools/pi_status.py` eine `status.json` in
+den Branch **`status`** (immer genau ein Commit, per Force-Push). Darin: Zeit
+und Laufzeit des Pi, ob der Ticker-Dienst läuft, der Lagebericht des Tickers
+(`data/widget_status.json`: myTischtennis-Abfragen und Sperren, WhatsApp-Versand,
+Alter der Spielpläne) und der letzte Lauf von `pi_spielplan.sh`
+(`~/svh-spielplan-status.json`). Nur Zeiten, Zähler und ok/Fehler, weil die
+Datei öffentlich ist. Ist sie älter als eine Stunde, ist der Pi aus oder
+offline. Beide Pi-Skripte ersetzen sich nach einem erfolgreichen Lauf selbst
+durch die Fassung aus `main`.
+
 * Von Hand starten: GitHub → Actions → Spielplan → „Run workflow“.
 * Schlägt der Abruf fehl, bleibt im Generator der letzte Stand stehen.
 * myTischtennis.de lässt sich so nicht abrufen (Verifizierungsseite gegen
