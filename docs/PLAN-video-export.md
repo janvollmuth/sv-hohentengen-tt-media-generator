@@ -105,7 +105,7 @@ Am animierten Element:
 
 | Attribut | Werte | Bedeutung |
 | --- | --- | --- |
-| `data-anim` | `fade`, `slide-up`, `slide-down`, `slide-left`, `slide-right`, `scale-in`, `pop`, `wipe-right`, `kenburns`, `count` | Effekt |
+| `data-anim` | `fade`, `slide-up`, `slide-down`, `slide-left`, `slide-right`, `scale-in`, `pop`, `wipe-right`, `kenburns`, `count`, `bounce`, `schnee` | Effekt |
 | `data-anim-delay` | Sekunden, Standard `0` | Start |
 | `data-anim-dur` | Sekunden, Standard `1.2` (`kenburns`: ganze Videodauer, `count`: `1.5`) | Länge |
 | `data-anim-dist` | Pixel, Standard `120` | Weg bei `slide-*` |
@@ -121,6 +121,8 @@ Effekt-Definitionen (Fortschritt `p` 0→1, nach Easing):
 - `wipe-right`: Clip-Rechteck wächst von links nach rechts
 - `kenburns`: Skalierung 1.0 → 1.12 über die Dauer, **auf das eigene Rechteck beschnitten**, voll
   sichtbar ab t=0
+- `bounce`: fällt um `dist` von oben herein und springt nach (easeOutBounce), vor `delay` unsichtbar (Bälle im Weihnachtsbaum)
+- `schnee`: sinkt über die ganze Videodauer linear um `dist` und pendelt leicht, endet im Ruhezustand (läuft wie `kenburns` durch)
 - `count`: Zwischenwerte mit easeOut über die Dauer verteilt (am Anfang schnell, zum Ende langsamer); vor `delay` steht `0`
 
 Easing: `easeOutCubic` für alles, `easeOutBack` für `pop`, linear für `kenburns`. Vor `delay`

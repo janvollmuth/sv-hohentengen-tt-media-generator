@@ -45,6 +45,15 @@ function easeOutBack(p) {
   var c = 1.70158, c3 = c + 1;
   return 1 + c3 * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2);
 }
+/* Aufprall wie ein Tischtennisball: fällt, springt zweimal kleiner nach. */
+function easeOutBounce(p) {
+  var n = 7.5625, d = 2.75;
+  if (p < 1 / d) return n * p * p;
+  if (p < 2 / d) { p -= 1.5 / d; return n * p * p + 0.75; }
+  if (p < 2.5 / d) { p -= 2.25 / d; return n * p * p + 0.9375; }
+  p -= 2.625 / d;
+  return n * p * p + 0.984375;
+}
 function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
 /* ---------- Bibliothek nachladen ----------
@@ -394,8 +403,8 @@ function renderLayers(node, fmt, occ, css, bg, onStep) {
     var ende = 0, laeuftDurch = false;
     layers.forEach(function (L) {
       if (L.effect === 'static') return;
-      if (L.effect === 'kenburns') laeuftDurch = true;
-      var e = L.delay + (L.effect === 'kenburns' ? dauer : L.dur);
+      if (L.effect === 'kenburns' || L.effect === 'schnee') laeuftDurch = true;
+      var e = L.delay + (L.effect === 'kenburns' || L.effect === 'schnee' ? dauer : L.dur);
       if (e > ende) ende = e;
     });
     return { base: base, layers: layers, dauer: dauer, animEnde: laeuftDurch ? dauer : ende };
@@ -475,6 +484,20 @@ function layerState(L, t, dauer) {
       s.scale = 1 + 0.12 * clamp01(t / dauer);
       s.ox = ox; s.oy = oy;
       s.clip = { x: r.x, y: r.y, w: r.w, h: r.h };
+      break;
+    case 'bounce':
+      /* Fällt von oben (dist) herein und springt nach wie ein Ball;
+         vor dem Delay unsichtbar. */
+      s.alpha = t < L.delay ? 0 : 1;
+      s.ty = -(1 - easeOutBounce(p)) * L.dist;
+      break;
+    case 'schnee':
+      /* Schneefall: sinkt über die ganze Videodauer gleichmäßig um dist
+         nach unten und pendelt dabei leicht. Steht im letzten Frame genau
+         an seinem Platz im Layout, wie im Bild. */
+      var rest = 1 - clamp01(t / dauer);
+      s.ty = -rest * L.dist;
+      s.tx = Math.sin(t * Math.PI * 2 / 6) * 14 * rest;
       break;
     case 'count':
       /* Zwischenwerte mit easeOut verteilt, vor dem Delay steht 0 */

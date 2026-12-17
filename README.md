@@ -69,6 +69,7 @@ und in der Story Wappen, Foto & Rot und Anzeigetafel.
 | Tabellen | `tabelle` | Story, 4:5, 1:1 (als Karussell), A4 |
 | Spielerbilanzen | `bilanz` | nur A4 |
 | Einladung | `einladung` | Story, A4 |
+| Weihnachten & Neujahr | `feiertage` | Story, 4:5 |
 
 Die Fußballabteilung hat eigene Anlässe (Abteilung **Fußball** ganz oben).
 **Derzeit deaktiviert:** der Button ist sichtbar, aber nicht anwählbar. Zum
@@ -197,6 +198,20 @@ Der Schrumpf-Rahmen endet oberhalb der Fußzeile (`bottom`, kein `padding-bottom
 sonst zählt der Überstand nicht als zu voll.
 Zu viel Text schrumpft gleichmäßig (`data-schrumpf-box`), ein zu langes Wort
 im Titel wird kleiner statt zerrissen (`data-fit-line`).
+
+### Weihnachten & Neujahr
+
+Anlass `feiertage` (Knopf „Weihnachten & Neujahr“, nur im Saison-Design Hell
+und Dunkel, Story und 4:5): Stempel „Winterpause“, ein Tannenbaum aus
+Tischtennisbällen mit Stern, Titel mit roter zweiter Zeile, Text, darunter
+„So geht's weiter“ mit dem ersten Spiel jeder Mannschaft im
+neuen Jahr, rotes Banner (`zusatz`). Die Spielzeilen füllen sich aus dem
+Spielplan (`wnVorbereiten`, im Dezember ab 1. Januar). Vom 10.12. bis 6.1. steht der
+Anlass oben unter „Steht gerade an“.
+Felder: `titel`, `wnZeile2`, `text`, `wnTeam1–5`, `wnSpiel1–5`, `zusatz`.
+Im Video fallen die Bälle nacheinander in den Baum und springen nach
+(`data-anim="bounce"`), dahinter schneit es (`data-anim="schnee"`, läuft die
+ganzen 15 s und steht im letzten Frame wie im Bild).
 
 ### Tabellen
 
