@@ -204,12 +204,11 @@ im Titel wird kleiner statt zerrissen (`data-fit-line`).
 Anlass `feiertage` (Knopf „Weihnachten & Neujahr“, nur im Saison-Design Hell
 und Dunkel, Story und 4:5): Stempel „Winterpause“, ein Tannenbaum aus
 Tischtennisbällen mit Stern, Titel mit roter zweiter Zeile, Text, darunter
-„So geht's weiter“ mit Trainingsstart und dem ersten Spiel jeder Mannschaft im
+„So geht's weiter“ mit dem ersten Spiel jeder Mannschaft im
 neuen Jahr, rotes Banner (`zusatz`). Die Spielzeilen füllen sich aus dem
-Spielplan (`wnVorbereiten`, im Dezember ab 1. Januar), Training startet
-standardmäßig am ersten Di/Do ab dem 7. Januar. Vom 10.12. bis 6.1. steht der
+Spielplan (`wnVorbereiten`, im Dezember ab 1. Januar). Vom 10.12. bis 6.1. steht der
 Anlass oben unter „Steht gerade an“.
-Felder: `titel`, `wnZeile2`, `text`, `wnTraining`, `wnTeam1–5`, `wnSpiel1–5`, `zusatz`.
+Felder: `titel`, `wnZeile2`, `text`, `wnTeam1–5`, `wnSpiel1–5`, `zusatz`.
 Im Video fallen die Bälle nacheinander in den Baum und springen nach
 (`data-anim="bounce"`), dahinter schneit es (`data-anim="schnee"`, läuft die
 ganzen 15 s und steht im letzten Frame wie im Bild).

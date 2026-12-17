@@ -110,14 +110,6 @@ function evKalender(txt) {
   if (!m) return null;
   return { wochentag: WTAGE_LANG[m[1]], tag: String(+m[2]), monat: MONATE[+m[3] - 1] };
 }
-/* Weihnachten & Neujahr: Training startet nach Dreikönig, am ersten
-   Dienstag oder Donnerstag ab dem 7. Januar (Trainingstage Di & Do). */
-function wnTrainingStart(jetzt) {
-  var jahr = jetzt.getMonth() === 0 && jetzt.getDate() <= 7 ? jetzt.getFullYear() : jetzt.getFullYear() + 1;
-  var d = new Date(jahr, 0, 7);
-  while (d.getDay() !== 2 && d.getDay() !== 4) d.setDate(d.getDate() + 1);
-  return d;
-}
 /* Auf-/Abstiegszonen der Tabelle (Farbstreifen vor dem Platz). */
 var TB_ZONEN = ['', 'Aufstieg', 'Relegation ↑', 'Relegation ↓', 'Abstieg'];
 var TB_ZONE_FARBEN = { Aufstieg: '#2f9e44', Relegation: '#E8A33D', Abstieg: '#8f8f8f' };
@@ -347,8 +339,6 @@ var FIELDS = [
      füllen sich aus dem Spielplan (erstes Spiel jeder Mannschaft im neuen
      Jahr, siehe wnVorbereiten), leere verschwinden im Bild. */
   { id: 'wnZeile2', label: 'Zweite Zeile', subtitle: 'Erscheint rot unter dem Titel. Leer lassen geht auch.', optional: true, max: 30, def: '& einen guten Rutsch!' },
-  { id: 'wnTraining', label: 'Training', group: 'So geht’s weiter', optional: true, max: 30, def: 'ab ' + fmtTag(wnTrainingStart(HEUTE)),
-    subtitle: 'Wann das Training wieder losgeht. Leer lassen blendet die Zeile aus.' },
   { id: 'wnTeam1', label: 'Mannschaft', group: 'Zeile 1', short: true, optional: true, max: 16, def: 'Herren 1' },
   { id: 'wnSpiel1', label: 'Erstes Spiel', group: 'Zeile 1', optional: true, max: 44, def: 'Sa, 23.01. · bei TSV Laupheim' },
   { id: 'wnTeam2', label: 'Mannschaft', group: 'Zeile 2', short: true, optional: true, max: 16, def: 'Herren 3' },
@@ -4309,7 +4299,6 @@ function captionFor(occ) {
       add('');
       add(zeile(v.text));
       var weiter = [];
-      if (String(v.wnTraining || '').trim()) weiter.push('🏓 Training ' + v.wnTraining);
       [1, 2, 3, 4, 5].forEach(function (i) {
         var sp = String(v['wnSpiel' + i] || '').trim();
         if (sp) weiter.push('▪️ ' + (String(v['wnTeam' + i] || '').trim() ? v['wnTeam' + i] + ': ' : '') + sp);
