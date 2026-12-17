@@ -28,6 +28,7 @@ var OCCASIONS = [
   { id: 'werbung', label: 'Mitglieder werben', dept: 'tt' },
   { id: 'nachricht', label: 'Vereinsnachricht', dept: 'tt' },
   { id: 'einladung', label: 'Einladung', dept: 'tt' },
+  { id: 'feiertage', label: 'Weihnachten & Neujahr', dept: 'tt' },
   { id: 'fbSpieltag', label: 'Spieltag', dept: 'fb' },
   { id: 'fbErinnerung', label: 'Erinnerung', dept: 'fb' },
   { id: 'fbErgebnis', label: 'Ergebnis', dept: 'fb' }
@@ -109,6 +110,14 @@ function evKalender(txt) {
   if (!m) return null;
   return { wochentag: WTAGE_LANG[m[1]], tag: String(+m[2]), monat: MONATE[+m[3] - 1] };
 }
+/* Weihnachten & Neujahr: Training startet nach Dreikönig, am ersten
+   Dienstag oder Donnerstag ab dem 7. Januar (Trainingstage Di & Do). */
+function wnTrainingStart(jetzt) {
+  var jahr = jetzt.getMonth() === 0 && jetzt.getDate() <= 7 ? jetzt.getFullYear() : jetzt.getFullYear() + 1;
+  var d = new Date(jahr, 0, 7);
+  while (d.getDay() !== 2 && d.getDay() !== 4) d.setDate(d.getDate() + 1);
+  return d;
+}
 /* Auf-/Abstiegszonen der Tabelle (Farbstreifen vor dem Platz). */
 var TB_ZONEN = ['', 'Aufstieg', 'Relegation ↑', 'Relegation ↓', 'Abstieg'];
 var TB_ZONE_FARBEN = { Aufstieg: '#2f9e44', Relegation: '#E8A33D', Abstieg: '#8f8f8f' };
@@ -159,13 +168,15 @@ var FIELDS = [
   { id: 'titel', label: 'Titel', scope: 'occasion', max: 40, defs: {
       werbung: 'Komm zum Probetraining',
       nachricht: 'Neuigkeiten aus der Abteilung',
-      einladung: 'Vereinsmeisterschaft'
+      einladung: 'Vereinsmeisterschaft',
+      feiertage: 'Frohe Weihnachten'
     } },
   { id: 'text', label: 'Text', scope: 'occasion', textarea: true, max: 230, maxByOcc: { einladung: 400 }, defs: {
       portrait: 'Seit zwölf Jahren im Verein, seit drei Jahren in der Ersten. Aufschlag mit Seitenschnitt, Nerven aus Draht.',
       werbung: 'Schläger gibt es bei uns, Vorkenntnisse brauchst du nicht. Einfach in Sportschuhen vorbeikommen — Kinder, Jugendliche und Erwachsene willkommen.',
       nachricht: 'Kurz und knapp, was gerade wichtig ist: Termine, Beschlüsse, Danksagungen — was die Abteilung wissen sollte.',
-      einladung: 'Ob Stammspieler, Jugend oder Hobby: Wir spielen unsere Vereinsmeister aus und freuen uns auf einen spannenden Tag in der Halle.'
+      einladung: 'Ob Stammspieler, Jugend oder Hobby: Wir spielen unsere Vereinsmeister aus und freuen uns auf einen spannenden Tag in der Halle.',
+      feiertage: 'Danke an alle Spieler, Fans und Helfer für eine starke Hinrunde. Wir wünschen euch erholsame Feiertage!'
     } },
   { id: 'zeiten', label: 'Trainingszeiten', def: 'Di & Do 19:00 Uhr · Mehrzweckhalle', max: 44 },
   { id: 'kontakt', label: 'Kontakt', scope: 'dept', max: 38,
@@ -191,7 +202,8 @@ var FIELDS = [
       fbSpieltag: 'Kommt vorbei und macht Stimmung!',
       fbErinnerung: 'Kommt vorbei und unterstützt die Mannschaft!',
       fbErgebnis: 'Danke für eure Unterstützung!',
-      einladung: 'Alle sind willkommen – auch Hobbyspieler!'
+      einladung: 'Alle sind willkommen – auch Hobbyspieler!',
+      feiertage: 'Wir sehen uns im neuen Jahr an der Platte!'
     } },
   /* Wochenvorschau: bis zu sechs Spiele. Ohne Mannschaft verschwindet die
      Zeile im Bild, und die übrigen Felder dieses Spiels werden ausgeblendet. */
@@ -331,6 +343,22 @@ var FIELDS = [
   { id: 'evProg6', label: 'Punkt 6', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 6], max: 40, def: '' },
   { id: 'evProg7', label: 'Punkt 7', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 7], max: 40, def: '' },
   { id: 'evProg8', label: 'Punkt 8', group: 'Programm', optional: true, upTo: ['evProgAnzahl', 8], max: 40, def: '' },
+  /* Weihnachten & Neujahr: Gruß und „So geht's weiter“. Die Zeilen
+     füllen sich aus dem Spielplan (erstes Spiel jeder Mannschaft im neuen
+     Jahr, siehe wnVorbereiten), leere verschwinden im Bild. */
+  { id: 'wnZeile2', label: 'Zweite Zeile', subtitle: 'Erscheint rot unter dem Titel. Leer lassen geht auch.', optional: true, max: 30, def: '& einen guten Rutsch!' },
+  { id: 'wnTraining', label: 'Training', group: 'So geht’s weiter', optional: true, max: 30, def: 'ab ' + fmtTag(wnTrainingStart(HEUTE)),
+    subtitle: 'Wann das Training wieder losgeht. Leer lassen blendet die Zeile aus.' },
+  { id: 'wnTeam1', label: 'Mannschaft', group: 'Zeile 1', short: true, optional: true, max: 16, def: 'Herren 1' },
+  { id: 'wnSpiel1', label: 'Erstes Spiel', group: 'Zeile 1', optional: true, max: 44, def: 'Sa, 23.01. · bei TSV Laupheim' },
+  { id: 'wnTeam2', label: 'Mannschaft', group: 'Zeile 2', short: true, optional: true, max: 16, def: 'Herren 3' },
+  { id: 'wnSpiel2', label: 'Erstes Spiel', group: 'Zeile 2', optional: true, max: 44, def: 'Sa, 23.01. · bei TSV Meckenbeuren' },
+  { id: 'wnTeam3', label: 'Mannschaft', group: 'Zeile 3', short: true, optional: true, max: 16, def: 'Herren 2' },
+  { id: 'wnSpiel3', label: 'Erstes Spiel', group: 'Zeile 3', optional: true, max: 44, def: 'Sa, 30.01. · bei TSV Ertingen' },
+  { id: 'wnTeam4', label: 'Mannschaft', group: 'Zeile 4', short: true, optional: true, max: 16, def: '' },
+  { id: 'wnSpiel4', label: 'Erstes Spiel', group: 'Zeile 4', optional: true, max: 44, def: '' },
+  { id: 'wnTeam5', label: 'Mannschaft', group: 'Zeile 5', short: true, optional: true, max: 16, def: '' },
+  { id: 'wnSpiel5', label: 'Erstes Spiel', group: 'Zeile 5', optional: true, max: 44, def: '' },
   { id: 'verpflegung', label: 'Hinweis Bewirtung', def: 'Für Essen und Getränke ist gesorgt!', max: 40 },
   { id: 'hashtags', label: 'Hashtags', scope: 'dept', fixed: true,
     defs: {
@@ -1533,6 +1561,7 @@ function buildOccasions() {
 }
 function pickOccasion(id) {
   spWocheVorbereiten(id);
+  wnVorbereiten(id, false);
   tbVorbereiten(id);
   state.occasion = id;
   state.dept = deptOf(id);
@@ -1666,7 +1695,7 @@ var spielplan = null;      /* von Hand eingefügt (pro Gerät gespeichert) */
 var spielplanAuto = null;  /* automatisch geladen (Beta) */
 var spielplanAutoFehler = false;
 try { spielplan = JSON.parse(localStorage.getItem(SPIELPLAN_STORE) || 'null'); } catch (e) { spielplan = null; }
-var SP_ANLAESSE = { ankuendigung: 'heim', erinnerung: 'heim', ergebnis: 'ergebnis', wochenvorschau: 'woche', ergebnisse: 'woche', tabelle: 'tabelle', bilanz: 'bilanz' };
+var SP_ANLAESSE = { ankuendigung: 'heim', erinnerung: 'heim', ergebnis: 'ergebnis', wochenvorschau: 'woche', ergebnisse: 'woche', tabelle: 'tabelle', bilanz: 'bilanz', feiertage: 'weiter' };
 
 /* Ligakürzel aus click-TT („E BOL“, „J19 KLB“) in Klartext für das Feld Liga. */
 var SP_LIGEN = {
@@ -1824,6 +1853,7 @@ function spielplanLaden() {
     .catch(function (e) { console.warn(e); spielplanAutoFehler = true; })
     .then(function () {
       if (state.occasion === 'tabelle' && tbVorbereiten('tabelle')) { persist(); paintAll(); }
+      if (state.occasion === 'feiertage' && wnVorbereiten('feiertage', false)) { persist(); paintAll(); }
       /* Felder neu aufbauen, falls Schritt 3 gerade offen ist – aber nicht
          mitten im Tippen. */
       var fokus = document.activeElement;
@@ -3179,7 +3209,25 @@ function spielplanBlock(occ) {
       : 'Spielplan einfügen, dann füllen sich Gegner, Datum und Uhrzeit von selbst. Eintragen von Hand geht natürlich weiterhin.';
   }
 
-  if (aktiv && art === 'woche') {
+  if (aktiv && art === 'weiter') {
+    var wn = wnErsteSpiele(aktiv.spiele, new Date());
+    var wi = document.createElement('div');
+    wi.className = 'f-check';
+    wi.textContent = wn.length ? 'Das erste Spiel jeder Mannschaft im neuen Jahr ist unten eingetragen (' + wn.length + (wn.length === 1 ? ' Mannschaft' : ' Mannschaften') + ').'
+      : 'Im Spielplan steht noch kein Spiel im neuen Jahr – die Zeilen unten bitte von Hand füllen.';
+    box.appendChild(wi);
+    if (wn.length) {
+      var wb = document.createElement('button');
+      wb.type = 'button';
+      wb.className = 'ghost sp-b sp-b2';
+      wb.textContent = 'Änderungen verwerfen, neu aus dem Spielplan';
+      wb.addEventListener('click', function () {
+        wnVorbereiten(occ, true);
+        fertig('Neu aus dem Spielplan übernommen.');
+      });
+      box.appendChild(wb);
+    }
+  } else if (aktiv && art === 'woche') {
     /* Die Woche füllt sich von selbst (beim Wählen des Anlasses und beim
        Wechsel der Woche). Der Knopf holt nur den Spielplan-Stand zurück,
        falls man unten etwas verändert hat. */
@@ -3729,6 +3777,45 @@ function spWocheSpiele(spiele, mo, nurMitErgebnis) {
 /* Beim Wählen von Wochenvorschau / Ergebnisse der Woche: passende Woche
    einstellen und füllen – aber nur, wenn diese Woche nicht schon aus dem
    Spielplan kam. Wer dort danach etwas geändert hat, behält es. */
+/* Weihnachten & Neujahr: erstes Spiel jeder Mannschaft nach der
+   Winterpause. Im Dezember zählt erst das neue Jahr, sonst ab heute.
+   Reihenfolge nach Datum, bei gleichem Tag Herren vor Jugend. */
+function wnErsteSpiele(spiele, jetzt) {
+  var ab = isoDate(jetzt);
+  if (jetzt.getMonth() === 11) ab = (jetzt.getFullYear() + 1) + '-01-01';
+  var erste = {};
+  spiele.forEach(function (s) {
+    if (s.d < ab || s.h !== '') return;
+    if (!erste[s.team] || (s.d + s.t) < (erste[s.team].d + erste[s.team].t)) erste[s.team] = s;
+  });
+  return Object.keys(erste).map(function (k) { return erste[k]; }).sort(function (a, b) {
+    if (a.d !== b.d) return a.d < b.d ? -1 : 1;
+    return tbKurz(a.team) < tbKurz(b.team) ? -1 : 1;
+  }).slice(0, 5);
+}
+function wnSpielText(s) {
+  return fmtTag(parseIsoDate(s.d)) + ' · ' + (s.heimspiel ? 'daheim gegen ' : 'bei ') + s.gegner;
+}
+/* Füllt die Zeilen aus dem Spielplan – beim Wählen des Anlasses nur, wenn
+   sich der Spielplan seit dem letzten Mal geändert hat (sonst blieben
+   eigene Änderungen nicht stehen), mit neu = true immer. */
+function wnVorbereiten(occ, neu) {
+  if (occ !== 'feiertage') return false;
+  var aktiv = spAktiv();
+  if (!aktiv) return false;
+  var liste = wnErsteSpiele(aktiv.spiele, new Date());
+  if (!liste.length) return false;
+  var sig = liste.map(function (s) { return s.team + s.d + s.gegner; }).join('|');
+  if (!neu && state.values['wnSpielplan'] === sig) return false;
+  state.values['wnSpielplan'] = sig;
+  for (var i = 1; i <= 5; i++) {
+    var s = liste[i - 1];
+    spSetze('wnTeam' + i, occ, s ? tbKurz(s.team) : '');
+    spSetze('wnSpiel' + i, occ, s ? wnSpielText(s) : '');
+  }
+  return true;
+}
+
 function spWocheVorbereiten(occ) {
   if (occ !== 'wochenvorschau' && occ !== 'ergebnisse') return;
   var aktiv = spAktiv();
@@ -3780,11 +3867,19 @@ function anstehendeVorschlaege(spiele, jetzt) {
     .forEach(function (s) {
       out.push({ occ: 'ankuendigung', was: 'Heimspiel ankündigen', wann: fmtTag(parseIsoDate(s.d)) + ' ' + s.t + ' Uhr', text: paar(s), spiel: s });
     });
+  /* Vom 10. Dezember bis Dreikönig: Weihnachts- und Neujahrsgruß. */
+  var md = (jetzt.getMonth() + 1) * 100 + jetzt.getDate();
+  if (md >= 1210 || md <= 106) {
+    out.unshift({ occ: 'feiertage', was: 'Weihnachten & Neujahr', wann: md >= 1210 ? 'Frohe Feste' : 'Gutes neues Jahr',
+      text: 'Gruß und wann es weitergeht', gruss: true });
+  }
   return out.slice(0, 4);
 }
 
 function anstehendWaehlen(v) {
-  if (v.tabelle) {
+  if (v.gruss) {
+    wnVorbereiten(v.occ, false);
+  } else if (v.tabelle) {
     tbUebernehmen(v.occ, v.tabelle);
   } else if (v.spiel) {
     spUebernehmen(v.spiel, v.occ);
@@ -4206,6 +4301,20 @@ function captionFor(occ) {
       var prog = [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return String(v['evZeile' + i] || '').trim(); }).filter(Boolean);
       if (prog.length) { add(''); add('Programm:'); prog.forEach(function (p) { add('▪️ ' + p); }); }
       if (String(v.evAnmeldung || '').trim()) { add(''); add('✍️ Anmeldung: ' + v.evAnmeldung); }
+      add('');
+      add(zeile(v.zusatz));
+      break;
+    case 'feiertage':
+      add('🎄 ' + [v.titel, v.wnZeile2].join(' ').trim() + ' 🏓');
+      add('');
+      add(zeile(v.text));
+      var weiter = [];
+      if (String(v.wnTraining || '').trim()) weiter.push('🏓 Training ' + v.wnTraining);
+      [1, 2, 3, 4, 5].forEach(function (i) {
+        var sp = String(v['wnSpiel' + i] || '').trim();
+        if (sp) weiter.push('▪️ ' + (String(v['wnTeam' + i] || '').trim() ? v['wnTeam' + i] + ': ' : '') + sp);
+      });
+      if (weiter.length) { add(''); add('So geht’s weiter:'); weiter.forEach(add); }
       add('');
       add(zeile(v.zusatz));
       break;
