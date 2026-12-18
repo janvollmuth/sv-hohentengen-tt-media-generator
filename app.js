@@ -4102,14 +4102,68 @@ function pngHasPhoto(url, rect) {
   });
 }
 
-function renderPng(node, occ, fmt, css, bg, rect, tries) {
+/* Wappen und andere feste Bilder (alles <img> ohne data-photo): Lage relativ
+   zum Layout. Safari lässt sie im Export gelegentlich weg, obwohl die
+   Vorschau stimmt – besonders beim ersten Bild eines Karussells. */
+function imgRectsRatio(node) {
+  var n = node.getBoundingClientRect();
+  if (!n.width || !n.height) return [];
+  var out = [];
+  Array.prototype.forEach.call(node.querySelectorAll('img:not([data-photo])'), function (el) {
+    if (!el.getAttribute('src')) return;
+    var cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return;
+    var b = el.getBoundingClientRect();
+    if (b.width < 4 || b.height < 4) return;
+    out.push({ x: (b.left - n.left) / n.width, y: (b.top - n.top) / n.height, w: b.width / n.width, h: b.height / n.height });
+  });
+  return out;
+}
+
+/* Sind alle festen Bilder im Ergebnis? Ein fehlendes Wappen hinterlässt
+   eine einfarbige Fläche (Hintergrund, 1–2 Farbtöne); das echte Wappen
+   bringt mit Kanten und Farben deutlich mehr als 12. */
+function pngHasImgs(url, rects) {
+  if (!rects || !rects.length) return Promise.resolve(true);
+  return new Promise(function (res) {
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var w = 600, h = Math.max(2, Math.round(600 * im.height / im.width));
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var x = c.getContext('2d');
+        x.drawImage(im, 0, 0, w, h);
+        res(rects.every(function (r) {
+          var rx = Math.max(0, Math.round(r.x * w)), ry = Math.max(0, Math.round(r.y * h));
+          var rw = Math.max(2, Math.min(w - rx, Math.round(r.w * w)));
+          var rh = Math.max(2, Math.min(h - ry, Math.round(r.h * h)));
+          if (rw < 2 || rh < 2) return true;
+          var d = x.getImageData(rx, ry, rw, rh).data;
+          var seen = {}, n = 0;
+          for (var i = 0; i < d.length; i += 4) {
+            var kk = (d[i] >> 3) + ',' + (d[i + 1] >> 3) + ',' + (d[i + 2] >> 3);
+            if (!seen[kk]) { seen[kk] = 1; n++; if (n > 12) return true; }
+          }
+          return false;
+        }));
+      } catch (e) { res(true); }
+    };
+    im.onerror = function () { res(true); };
+    im.src = url;
+  });
+}
+
+function renderPng(node, occ, fmt, css, bg, rect, tries, imgs) {
   return window.htmlToImage.toPng(node, {
     width: fmt.w, height: fmt.h, pixelRatio: fmt.ratio,
     backgroundColor: bg, fontEmbedCSS: css
   }).then(function (url) {
-    if (!rect || tries >= 3) return url;
+    if (tries >= 3) return url;
     return pngHasPhoto(url, rect).then(function (ok) {
-      return ok ? url : renderPng(node, occ, fmt, css, bg, rect, tries + 1);
+      return ok ? pngHasImgs(url, imgs) : false;
+    }).then(function (ok) {
+      return ok ? url : renderPng(node, occ, fmt, css, bg, rect, tries + 1, imgs);
     });
   });
 }
@@ -4160,8 +4214,9 @@ function renderFile(occ, fmtId, designId) {
   return FONTS_READY.then(buildFontCSS).then(function (css) {
     return attached(node, function () {
       var rect = photoRectRatio(node, occ);
+      var imgs = imgRectsRatio(node);
       return primeRenderer(node, bg).then(function () {
-        return renderPng(node, occ, fmt, css, bg, rect, 0);
+        return renderPng(node, occ, fmt, css, bg, rect, 0, imgs);
       }).then(function (url) { return shrinkPng(url, fmt); });
     });
   })
