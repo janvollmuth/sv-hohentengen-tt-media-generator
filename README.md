@@ -422,7 +422,7 @@ die Mannschaftsmeldung. Fehlt eine Gruppe, bleibt dort der letzte Stand
 ist abgeschaltet.
 
 **Lagebericht für das Home-Widget.** `tools/pi_status.sh` läuft auf dem Pi alle
-30 Minuten per cron und schiebt mit `tools/pi_status.py` eine `status.json` in
+5 Minuten per cron und schiebt mit `tools/pi_status.py` eine `status.json` in
 den Branch **`status`** (immer genau ein Commit, per Force-Push). Darin: Zeit
 und Laufzeit des Pi, ob der Ticker-Dienst läuft, der Lagebericht des Tickers
 (`data/widget_status.json`: myTischtennis-Abfragen und Sperren, WhatsApp-Versand,

@@ -3,11 +3,11 @@
 # Home-Widget zusammen (tools/pi_status.py) und schiebt status.json in den
 # Branch „status“. Der Branch hat immer genau einen Commit (Force-Push), damit
 # kein Verlauf wächst. Wird die Datei älter als eine Stunde, zeigt das Widget
-# „Pi stumm“: dann läuft dieses Skript nicht mehr, also ist der Pi aus oder
+# „Pi stumm“ (nach 1 Std.): dann läuft dieses Skript nicht mehr, also ist der Pi aus oder
 # ohne Netz.
 #
 # Einrichten (einmalig):  crontab -e
-#   */30 * * * * $HOME/bin/pi_status.sh >> $HOME/svh-status.log 2>&1
+#   */5 * * * * $HOME/bin/pi_status.sh >> $HOME/svh-status.log 2>&1
 #
 # Nach einem erfolgreichen Lauf ersetzt sich das Skript selbst durch die
 # Fassung aus main.
