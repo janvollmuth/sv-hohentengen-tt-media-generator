@@ -378,6 +378,16 @@
   },
   {
    "datum": "2027-01-30",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLC",
+   "heim": "TSV Bad Saulgau IV",
+   "gast": "SV Hohentengen II",
+   "stand": ""
+  },
+  {
+   "datum": "2027-01-30",
    "zeit": "17:00",
    "verlegt": false,
    "ort": "3",
@@ -428,6 +438,26 @@
   },
   {
    "datum": "2027-02-13",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLC",
+   "heim": "SV Hohentengen II",
+   "gast": "TTF Altshausen II",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-13",
+   "zeit": "14:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SG Aulendorf IV",
+   "gast": "SV Hohentengen",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-13",
    "zeit": "18:00",
    "verlegt": false,
    "ort": "1",
@@ -438,12 +468,42 @@
   },
   {
    "datum": "2027-02-20",
+   "zeit": "12:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Hohentengen",
+   "gast": "TV Ostrach",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-20",
    "zeit": "18:00",
    "verlegt": false,
    "ort": "1",
    "liga": "E BK",
    "heim": "SV Hohentengen II",
    "gast": "TTF Altshausen II",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-27",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Fronhofen",
+   "gast": "SV Hohentengen",
+   "stand": ""
+  },
+  {
+   "datum": "2027-02-27",
+   "zeit": "12:30",
+   "verlegt": false,
+   "ort": "3",
+   "liga": "J19 KLC",
+   "heim": "TSV Ertingen",
+   "gast": "SV Hohentengen II",
    "stand": ""
   },
   {
@@ -468,12 +528,32 @@
   },
   {
    "datum": "2027-03-06",
+   "zeit": "12:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Hohentengen",
+   "gast": "TTG Sigmaringen/Laiz III",
+   "stand": ""
+  },
+  {
+   "datum": "2027-03-06",
    "zeit": "15:00",
    "verlegt": false,
    "ort": "1",
    "liga": "E BK",
    "heim": "SV Hohentengen II",
    "gast": "TSV Bad Saulgau II",
+   "stand": ""
+  },
+  {
+   "datum": "2027-03-13",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLC",
+   "heim": "SV Hohentengen II",
+   "gast": "SG Aulendorf V",
    "stand": ""
   },
   {
@@ -504,6 +584,26 @@
    "liga": "E BK",
    "heim": "SG Aulendorf II",
    "gast": "SV Hohentengen II",
+   "stand": ""
+  },
+  {
+   "datum": "2027-03-20",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLC",
+   "heim": "TV Ostrach II",
+   "gast": "SV Hohentengen II",
+   "stand": ""
+  },
+  {
+   "datum": "2027-03-20",
+   "zeit": "12:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SV Hohentengen",
+   "gast": "SV Baindt",
    "stand": ""
   },
   {
@@ -544,6 +644,16 @@
    "liga": "E BOL",
    "heim": "SV Hohentengen",
    "gast": "TSV Warthausen",
+   "stand": ""
+  },
+  {
+   "datum": "2027-04-10",
+   "zeit": "10:00",
+   "verlegt": false,
+   "ort": "1",
+   "liga": "J19 KLB",
+   "heim": "SVW Weingarten II",
+   "gast": "SV Hohentengen",
    "stand": ""
   },
   {
@@ -1484,6 +1594,205 @@
    "offen": []
   },
   {
+   "mannschaft": "Jugend 19",
+   "liga": "Jugend 19 Kreisliga B Gr. 2 RR",
+   "gruppe": "539458",
+   "eigen": 7,
+   "zeilen": [
+    {
+     "platz": 1,
+     "name": "TTG Sigmaringen/Laiz III",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 2,
+     "name": "SVW Weingarten II",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 3,
+     "name": "TV Ostrach",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 4,
+     "name": "SG Aulendorf IV",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 5,
+     "name": "SV Baindt",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 6,
+     "name": "SV Fronhofen",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 7,
+     "name": "SV Hohentengen",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    }
+   ],
+   "offen": [
+    {
+     "datum": "2027-01-30",
+     "heim": "TTG Sigmaringen/Laiz III",
+     "gast": "SVW Weingarten II"
+    },
+    {
+     "datum": "2027-01-30",
+     "heim": "SG Aulendorf IV",
+     "gast": "SV Fronhofen"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "SV Fronhofen",
+     "gast": "TTG Sigmaringen/Laiz III"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "TV Ostrach",
+     "gast": "SV Baindt"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "SG Aulendorf IV",
+     "gast": "SV Hohentengen"
+    },
+    {
+     "datum": "2027-02-20",
+     "heim": "SV Hohentengen",
+     "gast": "TV Ostrach"
+    },
+    {
+     "datum": "2027-02-20",
+     "heim": "SV Baindt",
+     "gast": "SVW Weingarten II"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "SV Fronhofen",
+     "gast": "SV Hohentengen"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "SVW Weingarten II",
+     "gast": "SG Aulendorf IV"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "TTG Sigmaringen/Laiz III",
+     "gast": "TV Ostrach"
+    },
+    {
+     "datum": "2027-03-06",
+     "heim": "TV Ostrach",
+     "gast": "SV Fronhofen"
+    },
+    {
+     "datum": "2027-03-06",
+     "heim": "SV Hohentengen",
+     "gast": "TTG Sigmaringen/Laiz III"
+    },
+    {
+     "datum": "2027-03-06",
+     "heim": "SV Baindt",
+     "gast": "SG Aulendorf IV"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "SVW Weingarten II",
+     "gast": "SV Fronhofen"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "SG Aulendorf IV",
+     "gast": "TV Ostrach"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "SV Baindt",
+     "gast": "TTG Sigmaringen/Laiz III"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "TV Ostrach",
+     "gast": "SVW Weingarten II"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "SV Hohentengen",
+     "gast": "SV Baindt"
+    },
+    {
+     "datum": "2027-04-03",
+     "heim": "SV Fronhofen",
+     "gast": "SV Baindt"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "SVW Weingarten II",
+     "gast": "SV Hohentengen"
+    },
+    {
+     "datum": "2027-04-10",
+     "heim": "TTG Sigmaringen/Laiz III",
+     "gast": "SG Aulendorf IV"
+    }
+   ]
+  },
+  {
    "mannschaft": "Jugend 19 II",
    "liga": "Jugend 19 Kreisliga B Gr. 3 VR",
    "gruppe": "531502",
@@ -1587,6 +1896,163 @@
     }
    ],
    "offen": []
+  },
+  {
+   "mannschaft": "Jugend 19 II",
+   "liga": "Jugend 19 Kreisliga C Gr. 2 RR",
+   "gruppe": "539464",
+   "eigen": 2,
+   "zeilen": [
+    {
+     "platz": 1,
+     "name": "TSV Ertingen",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 2,
+     "name": "SV Hohentengen II",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 3,
+     "name": "SG Aulendorf V",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 4,
+     "name": "TV Ostrach II",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 5,
+     "name": "TSV Bad Saulgau IV",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    },
+    {
+     "platz": 6,
+     "name": "TTF Altshausen II",
+     "sp": "0",
+     "s": "0",
+     "u": "0",
+     "n": "0",
+     "spiele": "0:0",
+     "diff": "0",
+     "punkte": "0:0",
+     "zone": ""
+    }
+   ],
+   "offen": [
+    {
+     "datum": "2027-01-30",
+     "heim": "TSV Bad Saulgau IV",
+     "gast": "SV Hohentengen II"
+    },
+    {
+     "datum": "2027-01-30",
+     "heim": "TV Ostrach II",
+     "gast": "TSV Ertingen"
+    },
+    {
+     "datum": "2027-01-30",
+     "heim": "TTF Altshausen II",
+     "gast": "SG Aulendorf V"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "SV Hohentengen II",
+     "gast": "TTF Altshausen II"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "TV Ostrach II",
+     "gast": "TSV Bad Saulgau IV"
+    },
+    {
+     "datum": "2027-02-13",
+     "heim": "SG Aulendorf V",
+     "gast": "TSV Ertingen"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "SG Aulendorf V",
+     "gast": "TV Ostrach II"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "TTF Altshausen II",
+     "gast": "TSV Bad Saulgau IV"
+    },
+    {
+     "datum": "2027-02-27",
+     "heim": "TSV Ertingen",
+     "gast": "SV Hohentengen II"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "SV Hohentengen II",
+     "gast": "SG Aulendorf V"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "TSV Bad Saulgau IV",
+     "gast": "TSV Ertingen"
+    },
+    {
+     "datum": "2027-03-13",
+     "heim": "TTF Altshausen II",
+     "gast": "TV Ostrach II"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "TV Ostrach II",
+     "gast": "SV Hohentengen II"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "SG Aulendorf V",
+     "gast": "TSV Bad Saulgau IV"
+    },
+    {
+     "datum": "2027-03-20",
+     "heim": "TSV Ertingen",
+     "gast": "TTF Altshausen II"
+    }
+   ]
   }
  ],
  "bilanzen": [
@@ -2728,5 +3194,5 @@
   }
  ],
  "tabellen_stand": "2026-12-14T05:07+00:00",
- "abgerufen": "2026-12-14T06:15+00:00"
+ "abgerufen": "2026-12-20T21:45+00:00"
 }
