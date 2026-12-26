@@ -1,0 +1,46 @@
+{
+ "version": 1,
+ "pi": {
+  "zeit": "2026-12-26T19:15:01+01:00",
+  "an_seit": "2026-12-16T13:23:09+01:00",
+  "temperatur_c": 38.6,
+  "speicher_frei_prozent": 68
+ },
+ "ticker": {
+  "dienst": "active",
+  "bericht": {
+   "geschrieben": "2026-12-26T19:10:49+01:00",
+   "laeuft_seit": "2026-12-20T23:11:56+01:00",
+   "mytt": {
+    "letzte_ok": "2026-12-26T07:22:44+01:00",
+    "gesperrt_seit": null,
+    "abfragen_24h": 5,
+    "sperren_24h": 0,
+    "naechster_versuch": null,
+    "sperr_stufe": 0
+   },
+   "whatsapp": {
+    "letzter_versand": "2026-12-26T10:04:48+01:00",
+    "letzter_ok": true,
+    "gesendet_24h": 0,
+    "fehlgeschlagen_24h": 0
+   },
+   "spielplan_geladen": "2026-12-26T06:22:45+01:00",
+   "spielplan_leer": [],
+   "log_24h": {
+    "fehler": 0,
+    "warnungen": 1
+   },
+   "log_2h": {
+    "fehler": 0
+   },
+   "offene_meldungen": 0
+  }
+ },
+ "spielplan_upload": {
+  "zeit": "2026-12-26T07:15:01+01:00",
+  "ok": true,
+  "code": 0,
+  "hochgeladen": false
+ }
+}
